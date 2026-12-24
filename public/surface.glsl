@@ -126,15 +126,38 @@ if(style==26){
  float joint=min(min(f.x,1.-f.x)*.078,min(f.y,1.-f.y)*.30);
  c=mix(vec3(.62,.49,.29)*light,c,smoothstep(.0012,.0030,joint));
 }
-// The same tall tile in warm ivory, for the Salon.
+// Small square tiles in warm ivory, each hand painted with a green quatrefoil, for the Salon bar.
 if(style==41){
- vec2 m=q/vec2(.078,.30);
+ vec2 m=q/.106;
  float each=fract(sin(dot(floor(m),vec2(12.9,78.2)))*4375.85);
- vec2 f=fract(m);
- float bow=f.x-.42+.10*sin(q.y*2.6+each*6.);
- c*=.88+.16*each+.05*exp(-bow*bow*60.)+.16*rim;
- float joint=min(min(f.x,1.-f.x)*.078,min(f.y,1.-f.y)*.30);
- c*=mix(vec3(.70,.64,.55),vec3(1.,1.,1.),smoothstep(.0012,.0030,joint));
+ vec2 a=abs(fract(m)-.5);
+ vec2 d=vec2(a.x+a.y,a.x-a.y)*.7071;
+ float ink=1.-smoothstep(.80,1.12,length(vec2((d.x-.165)/.115,d.y/.052)));
+ ink=max(ink,1.-smoothstep(.80,1.15,length(vec2((max(a.x,a.y)-.285)/.062,min(a.x,a.y)/.027))));
+ ink=max(ink,1.-smoothstep(.026,.040,length(a)));
+ vec2 corner=vec2(.5,.5)-a;
+ ink=max(ink,1.-smoothstep(.010,.024,abs(length(corner)-.175)));
+ ink=max(ink,1.-smoothstep(.040,.062,length(corner-vec2(.055,.055))));
+ c*=.93+.10*each+.14*rim;
+ c*=mix(vec3(1.,1.,1.),vec3(.47,.455,.315),ink*(.72+.20*each));
+ float joint=(.5-max(a.x,a.y))*.106;
+ c*=mix(vec3(.80,.77,.71),vec3(1.,1.,1.),smoothstep(.0010,.0026,joint));
+}
+// Ivory tweed: thick and thin yarns, with flecks of oat and soft green that fade with distance.
+if(style==42){
+ float nearby=clamp(1.18-length(Eye)*.0020,.22,1.);
+ vec2 m=vec2(q.x+q.y,q.y-q.x)*.7071/.0046;
+ float over=fract((floor(m.x)+floor(m.y))*.5);
+ vec2 f=abs(fract(m)-.5);
+ float strand=over>.25?f.x:f.y;
+ float yarn=fract(sin(dot(floor(m),vec2(12.9,78.2)))*4375.85);
+ float slub=fract(sin(dot(floor(m/vec2(7.,1.)),vec2(39.3,11.1)))*2718.28);
+ float weft=fract(sin(dot(floor(m/vec2(1.,7.)),vec2(17.7,53.9)))*3141.59);
+ c*=vec3(1.11,1.085,1.02);
+ c*=1.+nearby*(.03-.40*strand*strand+.10*(yarn-.5)+.13*(slub-.5)+.13*(weft-.5));
+ c*=mix(vec3(1.,1.,1.),vec3(.83,.76,.65),nearby*.8*step(.88,yarn));
+ c*=mix(vec3(1.,1.,1.),vec3(.72,.73,.58),nearby*.75*step(yarn,.05));
+ c*=1.+.05*rim;
 }
 // The Workroom damask in a softer sage, for walls and chair backs.
 if(style==30){
@@ -321,7 +344,7 @@ if(style==12){
  // The border and vines in forest and sage on a parchment field.
  if(salon){
   // In the Salon: the Library's deep green vines on a lighter, warm ivory field.
-  c*=mix(mix(vec3(.47,.55,.38),vec3(1.38,1.42,1.45),smoothstep(.20,.66,pile)),weave*1.3,.05);
+  c*=mix(mix(vec3(.44,.475,.32),vec3(1.38,1.42,1.45),smoothstep(.20,.66,pile)),weave*1.3,.05);
  }else c*=mix(mix(taupeRug?vec3(.52,.46,.38):vec3(.315,.37,.235),vec3(.93,.91,.86),smoothstep(.20,.66,pile)),weave*1.1,.16);
 }
 if(style==13){
@@ -338,9 +361,14 @@ if(style==40){
  vec2 scene=vec2(.0006+.9988*fract(along),.309019+.345490*(floor(along)+.002+.996*down));
  vec2 near=vec2(.0003,.0003);
  vec3 view=mural(scene+near)+mural(scene-near)+mural(scene+vec2(near.x,-near.y))+mural(scene+vec2(-near.x,near.y));
+ view*=.25;
+ // The leaves share the olive green of the cabinets, deepest in the shade of the trees.
+ float tone=dot(view,vec3(.34,.5,.16));
+ view.y=min(view.y,view.x*mix(.985,1.03,smoothstep(.22,.60,tone)));
+ view*=mix(.74,1.,smoothstep(.16,.50,tone));
  // Washed evenly by the lights in the crown, so the sky stays pale and airy.
  float wash=clamp(dot(c,vec3(.34,.5,.16)),0.,1.3);
- c=view*.25*mix(vec3(1.02,1.005,.965),vec3(1.,.96,.88)*wash,.1);
+ c=view*mix(vec3(1.02,1.005,.965),vec3(1.,.96,.88)*wash,.1);
 }
 if(style==14){
  float figure=dot(decor(.507+.485*fract(q*1.9)),vec3(.35,.45,.20));

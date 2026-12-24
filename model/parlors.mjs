@@ -15,7 +15,7 @@ const olive = material('888c78', 6),
   // The beige backs behind glass and in the arched display shelves.
   showcase = material('e0d1b6', 6),
   ivoryWall = material('f8f4ec', 6),
-  salonBeige = material('dfd0b5', 6),
+  salonBeige = material('f5eddf', 6),
   libraryGreen = material('7d816d', 6),
   camel = material('b8a080', 6),
   velvet = material('565d40', 6),
@@ -437,11 +437,11 @@ function ovalChair(x, y, turn) {
 }
 // A deep, fully upholstered dining chair: olive velvet wraps round a thick seat and back cushion.
 // A tall dining chair after the picture: cream velvet all over, a high back that leans and rolls
-// over at the top, sides that sweep down to the seat, green welting and tapered wood legs.
+// over at the top, sides that sweep down to the seat, ivory tweed, green welting and tapered wood legs.
 const steps = (n, fn) => Array.from({ length: n }, (_, i) => fn(i))
-const ivoryVelvet = material('fbf9f4', 6),
-  welting = material('5d6b45', 6)
-function tallChair(x, y, turn, cover = ivoryVelvet) {
+const ivoryTweed = material('fdfbf6', 42),
+  welting = material('68704d', 6)
+function tallChair(x, y, turn, cover = ivoryTweed, host = false) {
   const F = at(x, y, turn),
     P = lift(x, y, turn),
     clamp = (t) => Math.min(1, Math.max(0, t)),
@@ -455,6 +455,8 @@ function tallChair(x, y, turn, cover = ivoryVelvet) {
   // Seat: a deep upholstered rail with a crowned cushion.
   P(0, 0.02, 0.4, 0.55, 0.53, 0.17, cover, 0, 0.13)
   P(0, 0.035, 0.475, 0.5, 0.47, 0.11, cover, 0, 0.32)
+  // The host chairs at the table ends carry a patterned lumbar pillow.
+  if (host) P(0, -0.128, 0.66, 0.42, 0.13, 0.25, damask, 0, 0.42)
   // The back, swept up its own leaning profile and over into the roll.
   const line = [[-0.222, 0.34], [-0.228, 0.46], [-0.236, 0.6], [-0.252, 0.76], [-0.276, 0.92], [-0.306, 1.04], [-0.336, 1.094], [-0.37, 1.106], [-0.397, 1.088], [-0.402, 1.058], [-0.386, 1.038]]
   const on = (t) => {
@@ -569,15 +571,15 @@ function longTable(cx, cy) {
   }, tableWood, () => [0, 0, 1])
   for (const s of sides) T.box(s * (half - 0.2), 0, 0.7856, 0.005, 2 * deep - 0.06, 0.001, shade(tableWood, 0.78))
   T.box(0, 0, 0.675, 2.5, 0.42, 0.07, tableWood)
-  const seat = (u, v, t, fabric) => {
+  const seat = (u, v, t, host) => {
     const P = at(cx + u, cy + v, t)
     setting(P, -0.225, 0, 1)
     const [x, y] = P.spot(0.33, 0)
-    tallChair(x - here(0), y, t + pi / 2, fabric)
+    tallChair(x - here(0), y, t + pi / 2, ivoryTweed, host)
   }
   for (const s of sides) {
     for (const u of [-1.14, -0.38, 0.38, 1.14]) seat(u, s * deep, (s * pi) / 2)
-    seat(s * half, 0, s > 0 ? 0 : pi)
+    seat(s * half, 0, s > 0 ? 0 : pi, true)
   }
   // A long, low run of flowers with candles between the bowls.
   for (const [u, k, n] of [[0, 0.72, 11], [-0.66, 0.56, 8], [0.66, 0.56, 8]]) {
@@ -624,41 +626,96 @@ function salonBuffet(cx, cy, facing = 0) {
   }
   brassUrn(F, 0, 0, z, 1, 15)
 }
-// A serving console between the two tables: a limestone top and shelf in a soft brass frame,
-// finished on both sides and kept low, so the fire shows across it.
+// A serving console between the two tables, after an old French pastry table: a limestone top with
+// round ends and a moulded edge, on curved legs of soft brass with scrolls between them.
 function servingConsole(cx, cy) {
   const F = at(cx, cy),
-    [w, d, z] = [2.4, 0.5, 0.88],
-    t = 0.034
-  F.solid(0, 0, w, d)
-  F.box(0, 0, z - 0.02, w, d, 0.04, hearthStone)
-  F.box(0, 0, z - 0.048, w - 0.03, d - 0.03, 0.016, hearthStone)
-  F.box(0, 0, 0.21, w - 0.09, d - 0.09, 0.03, hearthStone)
-  for (const s of sides) {
-    for (const h of [z - 0.072, 0.178]) F.box(0, s * (d / 2 - 0.045), h, w - 0.09, t * 0.8, 0.032, brass)
-    F.box(s * (w / 2 - 0.045), 0, z - 0.072, t * 0.8, d - 0.09, 0.032, brass)
-    F.box(s * (w / 2 - 0.045), 0, 0.178, t * 0.8, d - 0.09, 0.032, brass)
-    for (const u of [-1, -1 / 3, 1 / 3, 1]) {
-      const c = u * (w / 2 - 0.045)
-      F.box(c, s * (d / 2 - 0.045), (z - 0.056) / 2, t, t, z - 0.056, brass)
-      F.lathe(c, s * (d / 2 - 0.045), 0, [[0.026, 0], [0.028, 0.008], [0.02, 0.03]], brass, 16)
+    [half, deep, z] = [1.24, 0.27, 0.88]
+  F.solid(0, 0, 2 * half - 0.16, 2 * deep)
+  // A point on the round-ended outline, drawn in by k, with the way it faces.
+  const p = half - deep,
+    round = 4 * p + 2 * pi * deep
+  const rim = (i, k = 0) => {
+    let d = (((i % 1) + 1) % 1) * round
+    const r = deep - k
+    for (const s of sides) {
+      if (d <= 2 * p) return [-s * (p - d), s * r, 0, s]
+      d -= 2 * p
+      if (d <= pi * deep) {
+        const t = d / deep
+        return [s * (p + Math.sin(t) * r), s * Math.cos(t) * r, s * Math.sin(t), s * Math.cos(t)]
+      }
+      d -= pi * deep
     }
-    // A brass line of arches under the top, the same on both sides.
-    for (const k of [-1, 0, 1]) {
-      const [c, r] = [k * (2 / 3) * (w / 2 - 0.045), (w / 2 - 0.045) / 3 - t / 2]
-      F.cord(steps(19, (i) => [c - Math.cos((i / 18) * pi) * r, s * (d / 2 - 0.045), 0.66 + Math.sin((i / 18) * pi) * 0.122]), 0.008, brass, 8)
-    }
-    // Ready to serve: plates and glasses above, linen and spare china below.
-    dinnerware(F, s * 0.52, 0, z, 6, 0.13, false)
-    tray(F, s * 0.94, 0, z, 0.34, 0.32)
-    for (const a of sides) for (const b of sides) stem(F, s * 0.94 + a * 0.075, b * 0.07, z + 0.012, 1)
-    folded(F, s * 0.76, 0, 0.225, 5, { cols: [linen, sheet, linen] })
+    return rim(0, k)
   }
-  // A low bowl of flowers, so the fire and the coffee table show over it.
+  const slab = (z0, k0, edge, stone) => {
+    for (let e = 1; e < edge.length; e++) {
+      const [[k1, h1], [k2, h2]] = [edge[e - 1], edge[e]]
+      F.sheet(88, 1, (i, j) => {
+        const [x, y] = rim(i, k0 + k1 + (k2 - k1) * j)
+        return [x, y, z0 + h1 + (h2 - h1) * j]
+      }, stone, (i) => {
+        const [, , nx, ny] = rim(i)
+        return [nx * (h2 - h1), ny * (h2 - h1), k2 - k1]
+      })
+    }
+    const [k, h] = edge.at(-1)
+    F.sheet(88, 3, (i, j) => {
+      const [x, y] = rim(i, k0 + k),
+        c = Math.max(-p, Math.min(p, x))
+      return [c + (x - c) * j, y * j, z0 + h]
+    }, stone, () => [0, 0, 1])
+  }
+  // Limestone top with a rounded nose over a small cove, a brass frieze below it, and a stone shelf.
+  slab(z - 0.056, 0, [[0.05, 0], ...smooth([[0.046, 0.006], [0.03, 0.014], [0.018, 0.018]], 3), [0.012, 0.02], ...smooth([[0.003, 0.027], [0, 0.038], [0.004, 0.05], [0.014, 0.056]], 4)], hearthStone)
+  slab(z - 0.108, 0.058, [[0.012, 0], [0, 0.004], [0, 0.052]], brass)
+  slab(0.17, 0.075, [[0.02, 0], [0.004, 0.006], ...smooth([[0, 0.014], [0.003, 0.024], [0.012, 0.03]], 3)], hearthStone)
+  slab(0.156, 0.082, [[0.01, 0], [0, 0.003], [0, 0.014]], brass)
+  times(92, (i) => {
+    const [x, y] = rim(i / 92, 0.054)
+    F.ball(x, y, z - 0.082, 0.0065, 0.0065, 0.0065, agedBrass, 6)
+  })
+  // Six curved legs: out at the knee, in at the ankle, and out again into a small scrolled foot.
+  const feet = [[-p, -1], [0, -1], [p, -1], [-p, 1], [0, 1], [p, 1]]
+  for (const [u, s] of feet) {
+    const lean = u === 0 ? 0 : Math.sign(u) * 0.62,
+      l = Math.hypot(1, lean),
+      [dx, dy] = [lean / l, s / l],
+      out = (k) => [u + (u === 0 ? 0 : Math.sign(u) * 0.1) + dx * (k + 0.012), s * (deep - 0.095) + dy * k]
+    const leg = smooth([[0.005, z - 0.104], [0.034, 0.7], [0.03, 0.56], [0.004, 0.38], [-0.012, 0.22], [-0.004, 0.1], [0.026, 0.028]], 4)
+    F.cord(leg.map(([k, h]) => [...out(k), h]), 0.017, brass, 10)
+    F.cord(leg.slice(0, 9).map(([k, h]) => [...out(k + 0.004), h]), 0.0225, brass, 10)
+    F.cord(steps(12, (i) => [...out(0.03 + 0.018 * Math.sin((i / 11) * 4.6)), 0.03 - 0.0 + 0.018 * Math.cos((i / 11) * 4.6)]), 0.0095, brass, 8)
+  }
+  // Scrolls that meet under the frieze between the legs.
+  for (const s of sides)
+    for (const c of sides) {
+      const m = (c * p) / 2,
+        v = s * (deep - 0.078)
+      for (const t of sides) {
+        F.cord(steps(22, (i) => {
+          const g = i / 21
+          return [m + t * (p / 2 - 0.05 - g * (p / 2 - 0.12)), v, z - 0.225 + 0.1 * Math.sin(g * pi * 0.5) + 0.02 * Math.sin(g * pi)]
+        }), 0.0085, brass, 8)
+        F.cord(steps(16, (i) => {
+          const [a, r] = [(i / 15) * 4.9, 0.034 * (1 - (0.62 * i) / 15)]
+          return [m + t * (0.07 - 0.034 + r * Math.cos(a) * 1), v, z - 0.159 + r * Math.sin(a)]
+        }), 0.007, brass, 8)
+      }
+      F.ball(m, v, z - 0.128, 0.017, 0.014, 0.02, brass, 10)
+    }
+  // Ready to serve: plates and glasses above, linen and spare china below.
+  for (const s of sides) {
+    dinnerware(F, s * 0.5, 0, z, 6, 0.13, false)
+    tray(F, s * 0.92, 0, z, 0.36, 0.32)
+    for (const a of sides) for (const b of sides) stem(F, s * 0.92 + a * 0.075, b * 0.07, z + 0.012, 1)
+    folded(F, s * 0.7, 0, 0.2, 4, { cols: [linen, sheet, linen] })
+  }
   F.lathe(0, 0, z, smooth([[0.07, 0], [0.12, 0.025], [0.145, 0.065], [0.13, 0.1], [0.115, 0.11], [0.1, 0.1], [0, 0.06]], 4), travertine, 36)
   hydrangeas(F, 0, 0, z - 0.055, 0.56, 8, { vase: false, tones: creamTones, core: 0.96, full: 1.14, florets: 130 })
   branches(F, 0, 0, z + 0.05, 0.3, false)
-  dinnerware(F, 0, 0, 0.225, 8, 0.135, false)
+  dinnerware(F, 0, 0, 0.2, 8, 0.135, false)
 }
 function roundDining(cx, cy) {
   const T = at(cx, cy),
@@ -1619,7 +1676,7 @@ function bar(G, c, { W = 3.62, paint = joinery, china = false } = {}) {
     half = W / 2 - side,
     counter = 0.94,
     edge = shade(joinery, 1.04),
-    // Ivory tile behind the lit shelves of the Salon pieces, pale stone in the Library.
+    // Small painted tile behind the lit shelves of the Salon pieces, pale stone in the Library.
     lined = paint === libraryGreen ? material('eadfca', 41) : material('f1e7d6', 25),
     caseBack = showcase
   G.solid(c, 0.3, W, 0.6)
@@ -2195,7 +2252,7 @@ function salon(daylight) {
     // A slim crystal chandelier over each table, in two stepped tiers.
     crystal(45.95, y, 2.42, { L: 1.96, turn: pi / 2, tiers: [[0.46, 1.96, 0.22, 0], [0.3, 1.74, 0.22, 0.16]], power: 1.8 })
   }
-  for (const [a, b] of [[42, 23.2], [42.2, 32], [50.2, 32]]) at(0, 0).light(a, b, 3.2, 0.3, 3.4)
+  for (const [a, b] of [[42, 23.2], [42.2, 32], [50.2, 32], [46.2, 32.1], [46.2, 21.9], [50.2, 21.9]]) at(0, 0).light(a, b, 3.1, 0.42, 3.4)
   // A built-in bar on one side of the gallery door, and the matching china cabinet on the other.
   bar(G, g(49.85), { W: 3.4, paint: libraryGreen })
   bar(G, g(42.65), { W: 3.4, paint: libraryGreen, china: true })

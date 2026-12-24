@@ -1,4 +1,8 @@
 {
   "outputDirectory": "public",
-  "git": { "deploymentEnabled": { "brand-restyle": false } }
+  "git": {
+    "deploymentEnabled": {
+      "main": false
+    }
+  }
 }

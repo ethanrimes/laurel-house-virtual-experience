@@ -37,7 +37,7 @@ const whiteTrim = material('f0eee4', 16),
   greenDamask = material('f5f2eb', 14),
   softDamask = material('f6f1e6', 30)
 export const taupe = material('ddd1c0', 6)
-const warm = new Set([taupe, material('c9c5bb', 6), material('f3ebdc', 6), material('f8f4ec', 6), material('dccfbb', 6), material('e0d1b6', 6), material('e8ddc9', 6), material('dfd0b5', 6)])
+const warm = new Set([taupe, material('c9c5bb', 6), material('f3ebdc', 6), material('f8f4ec', 6), material('dccfbb', 6), material('e0d1b6', 6), material('e8ddc9', 6), material('f5eddf', 6)])
 export const trimOf = (col) => (warm.has(col) ? whiteTrim : col)
 const same = (r, s) => Math.cos(r - s) > 0.9
 // Plan position measured in another wall's own frame.

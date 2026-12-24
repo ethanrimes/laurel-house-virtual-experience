@@ -38,7 +38,7 @@ const zones = [
   [0, 8.9, 15.4, 33, 0.68],
   [15.4, 8.9, 54, 33, 0.66],
   [17.3, 13.0452, 40.3, 29.7224, 0.52],
-  [42.1, 21, 54, 33, 0.5],
+  [42.1, 21, 54, 33, 0.82],
 ]
 export const material = (hex, style = 0) => parseInt(hex, 16) + style * 16777216
 export function shade(col, f) {

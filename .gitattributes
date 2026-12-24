@@ -1,0 +1,6 @@
+# A release archived on Windows must still run on the Linux GPU pod.
+unreal/** text=auto eol=lf
+*.lh binary
+*.woff2 binary
+*.jpg binary
+*.webp binary

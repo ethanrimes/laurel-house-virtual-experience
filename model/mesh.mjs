@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 const data = Buffer.alloc(120 * 1024 * 1024)
-const elements = new Uint32Array(12000000)
+const elements = new Uint32Array(18000000)
 let count = 0,
   indices = 0,
   seed = 52234
@@ -326,4 +326,77 @@ export function padded(x, y, z, w, d, h, color, yaw = 0, power = 0.35, tilt = 0)
     },
     color,
   )
+}
+
+// Sweep a joinery profile in elevation on both faces of a wall. Each pair
+// gives the height and depth from the wall centreline in metres. The slopes
+// retain their own normals so light follows the steps, beads and ogees.
+export function cornice(vertical, fixed, start, end, base, profile, color, faces = [-1, 1]) {
+  const steps = Math.ceil((end - start) / 0.32)
+  for (const side of faces)
+    for (let i = 1; i < profile.length; i++) {
+      const [h, d] = profile[i - 1],
+        dh = profile[i][0] - h,
+        dd = profile[i][1] - d
+      const k = 1 / Math.hypot(dh, dd)
+      grid(
+        steps,
+        1,
+        (u, v) => {
+          const p = start + (end - start) * u,
+            q = fixed + side * (d + dd * v),
+            z = base + h + dh * v
+          return vertical ? [q, p, z, side * dh * k, 0, -dd * k] : [p, q, z, 0, side * dh * k, -dd * k]
+        },
+        color,
+      )
+    }
+}
+
+// Four mitred mouldings share the corners of a raised wall panel. The
+// innermost ring bevels back down to the panel field.
+export function panelMoulding(vertical, fixed, center, z, w, h, color) {
+  const profile = [
+    [0, 0.074],
+    [0, 0.093],
+    [0.018, 0.093],
+    [0.027, 0.109],
+    [0.043, 0.114],
+    [0.06, 0.102],
+    [0.074, 0.102],
+    [0.085, 0.075],
+  ]
+  for (const side of [-1, 1])
+    for (const horizontal of [true, false])
+      for (const edge of [-1, 1]) {
+        const length = horizontal ? w : h
+        for (let i = 1; i < profile.length; i++) {
+          const [a, b] = profile[i - 1],
+            da = profile[i][0] - a,
+            db = profile[i][1] - b
+          const k = 1 / Math.hypot(da, db)
+          grid(
+            Math.ceil(length / 0.345),
+            1,
+            (u, v) => {
+              const t = a + da * v,
+                along = (length - 2 * t) * (u - 0.5)
+              const p = center + (horizontal ? along : edge * (w / 2 - t))
+              const q = fixed + side * (b + db * v)
+              const r = z + (horizontal ? edge * (h / 2 - t) : along)
+              const dx = horizontal ? 0 : edge * db * k,
+                dy = side * da * k,
+                dz = horizontal ? edge * db * k : 0
+              return vertical ? [q, p, r, dy, dx, dz] : [p, q, r, dx, dy, dz]
+            },
+            color,
+          )
+        }
+      }
+}
+
+// Semicircular glass above a transom. A continuous fan avoids the stepped
+// silhouette left by rectangular strips along the spring of the arch.
+export function fanlight(x, y, z, r, rise, c) {
+  grid(48, 1, (u, v) => [x + r * v * Math.cos(u * pi), y, z + rise * v * Math.sin(u * pi), 0, 1, 0], c)
 }

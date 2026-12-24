@@ -53,6 +53,10 @@ For a local MCP client, use SSH local forwarding to 127.0.0.1 port 8000 on the p
 
 ## Make and verify changes
 
+Interior direction takes priority over the presentation palette. Wall paint, paneling, casings, crowns and baseboards are white, with occasional green accent walls. Keep ivory off the walls. Use the neutral architectural finishes in `surface.glsl` for painted wood, white stone and whitewashed slats. Warmth comes from lamps, oak, upholstery and aged brass. Keep the substantial moulding profiles and the recessed limestone fireplaces. When changing trim, inspect close views at the door jambs and run `node model/check-paths.mjs` after generating the mesh.
+
+Use light white oak for dry floors. Finish ceilings with a perimeter crown and no exposed beams. Use recessed, low-glare studio lights with an indirect wash at the perimeter. Exterior windows have arched fanlights with continuous metal frames. Stop panel mouldings and chair rails at the reveals so they never cross the glass. Review both long galleries while moving and when still after replacing a model.
+
 The plan uses the rear left corner as the origin, X toward the social wing, Y toward the street and Z up. The footprint is 54 × 41.3 metres. The brief’s page 7 diagram takes priority for room placement where later area schedules differ. Door openings, accessible paths in the model, plantings and detailed joinery are illustrative. Design references include the bathing hall on pages 13, 28 and 42 and the Library on pages 23 and 29.
 
 - Edit `model/house.mjs` for the shell and main furniture, `model/interiors.mjs` for equipment, room dressing and built-ins, and `model/mesh.mjs` for geometry primitives. Update destinations and initial viewing angles in `public/rooms.js`. Run `node model/house.mjs` at the repository root with Node 22+ to generate the raw mesh, lights and browser collisions.

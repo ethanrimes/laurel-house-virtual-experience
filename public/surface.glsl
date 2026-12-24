@@ -10,6 +10,15 @@ float rim=pow(clamp(1.-abs(dot(n,v)),0.,1.),3.);
 vec2 uv=abs(fract(q*.21)*2.-1.)*.491+.004;
 vec3 tex=atlas(uv);
 bool hall=p.x>17.16&&p.x<40.42&&p.y>13.12&&p.y<26.68;
+// Architectural whites keep neutral diffuse light. Keep the baked occlusion,
+// stone relief and whitewashed timber grain without applying the warm grade.
+if(style>=16&&style<=18){
+ float whiteValue=.235+.705*c.r;
+ if(style==17)whiteValue*=.76+.31*tex.r;
+ if(style==18)whiteValue*=.85+.23*atlas(.004+abs(fract(q*vec2(.14,.38))*2.-1.)*.49+vec2(0.,.5)).r;
+ c=vec3(whiteValue,whiteValue,whiteValue)*(1.+.027*grit);
+}
+if(style==19)c=vec3(.71,1.,.83)*c.g*1.12*(1.+.025*grit);
 if(style==1||style==9||style==15){
  vec2 fine=abs(fract(q*.53)*2.-1.)*.491+.004;
  float textureMix=style==9?.39:(style==15?.77:(hall?.68:.12));
@@ -29,7 +38,11 @@ if(style==2||style==8){
   c*=1.-.22*step(.986,fract(q.y/.16));
  }
  vec3 wood=atlas(.004+abs(fract(q*vec2(.14,.38))*2.-1.)*.49+vec2(0.,.5));
- c*=.51+wood*vec3(.73,1.,1.55);
+ if(style==8){
+  // Pale unfinished white oak. Keep plank shading and a fine open grain.
+  float oakLight=(.095+.90*c.r)*(.81+.37*wood.r+.022*grit);
+  c=vec3(1.,.899,.748)*oakLight;
+ }else c*=.51+wood*vec3(.73,1.,1.55);
 }
 if(style==3){
  vec3 refl=reflect(-v,n);
@@ -76,7 +89,7 @@ if(style==5){
  vec3 base=vec3(.019,.118,.084)*(.85+.18*b)+caustic*vec3(.078,.092,.034);
  return mix(base,reflected*vec3(.68,.78,.68),.075+.56*rim);
 }
-c=pow(max(c,vec3(.001,.001,.001)),vec3(1.29,1.30,1.32))*vec3(.95,.918,.87);
+if(style<16&&style!=8)c=pow(max(c,vec3(.001,.001,.001)),vec3(1.29,1.30,1.32))*vec3(.95,.918,.87);
 if(hall){
  float d=p.y-13.34;
  float rayX=p.x+d*.42;
@@ -88,7 +101,8 @@ if(hall){
  sun*=.41+.59*smoothstep(.014,.12,abs(fract((rayZ-.25)/.664)-.5));
  sun*=clamp(dot(n,normalize(vec3(.42,-1.,.52)))*1.8,0.,1.);
  float leaf=atlas(vec2(.505,.006)+abs(fract(vec2(rayX*.087,rayZ*.118))*2.-1.)*.48).g;
- c*=vec3(.87,.798,.72)+sun*(.36+leaf)*vec3(.87,.89,.85);
+ if(style>=16)c*=.87+sun*(.36+leaf)*.51;
+ else c*=vec3(.87,.798,.72)+sun*(.36+leaf)*vec3(.87,.89,.85);
  c+=.015*rim;
 }
 return pow(max(c,vec3(.001,.001,.001)),vec3(2.2,2.2,2.2));

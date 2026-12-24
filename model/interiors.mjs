@@ -17,6 +17,7 @@ import {
 
 // Dress the original architectural shell. Coordinates are metres in the shared plan.
 export function fitOut({
+  whiteStone,
   cabinet,
   frame,
   chair,
@@ -288,7 +289,7 @@ export function fitOut({
       const sink = y === 31.05 || y === 17.68
       const x = 53.609
       cabinet(x, y, 0.329, 0.528, 4.12, 0.652, green)
-      box(53.825, y, 1.516, 0.096, 4.17, 1.337, limestone)
+      box(53.825, y, 1.516, 0.096, 4.17, 1.337, whiteStone)
       box(x, y, 0.081, 0.551, 4.144, 0.129, walnut)
       for (let i = 0; i < 6; i++) {
         const v = y + (i - 2.5) * 0.683
@@ -632,7 +633,7 @@ export function fitOut({
   }
 
   function tileField(x, y, z, cols, rows, dx, dz, c) {
-    box(x, y, z, cols * dx, 0.056, rows * dz, stone)
+    box(x, y, z, cols * dx, 0.056, rows * dz, whiteStone)
     for (let i = 0; i < cols; i++)
       for (let j = 0; j < rows; j++) {
         const value = 1 + 0.105 * Math.sin(i * 41 + j * 21) + 0.054 * Math.cos(i + j)
@@ -647,7 +648,8 @@ export function fitOut({
         )
       }
   }
-  function niche(x, y, z, r, top, c) {
+  function niche(x, y, z, r, top) {
+    const c = whiteStone
     vault(x, y, z, 0.184, r * 0.956, r, 0.136, c, false)
     for (const s of sides) box(x + s * (r + 0.067), y, (z + top) / 2, 0.136, 0.184, z - top, c)
     box(x, y, top, 2 * r + 0.312, 0.337, 0.097, c)
@@ -699,7 +701,7 @@ export function fitOut({
     ball(20.438, 29.176, 0.833, 0.078, 0.091, 0.058, lightwood)
     // Eucalyptus niche and tiled steam bench.
     tileField(24.2, 30.174, 1.969, 25, 11, 0.154, 0.198, celadon)
-    niche(24.2, 29.993, 1.951, 1.173, 0.961, limestone)
+    niche(24.2, 29.993, 1.951, 1.173, 0.961)
     for (let j = 0; j < 3; j++) {
       const x = 24.21 + (j - 1) * 0.296
       tube(x, 29.91, 1.081, 0.085, 0.155, glow)
@@ -713,7 +715,7 @@ export function fitOut({
     }
     // Travertine arched shower, mixer, linear drain and soap niche.
     tileField(28.8, 30.285, 1.712, 17, 11, 0.187, 0.295, material('718e7b', 1))
-    niche(28.8, 30.127, 1.99, 1.378, 0.092, limestone)
+    niche(28.8, 30.127, 1.99, 1.378, 0.092)
     for (const x of [27.129, 30.471]) sconce(x, 30.113, 2.176)
     for (const s of sides) {
       disc(28.8 + s * 0.171, 30.142, 1.211, 0.115, 0.081, bronze)
@@ -731,7 +733,7 @@ export function fitOut({
     }
     // Plunge coping, entry handrails and a wall cascade.
     tileField(33.4, 30.293, 1.897, 13, 8, 0.18, 0.283, material('618c83', 1))
-    niche(33.4, 30.081, 1.867, 0.925, 0.706, limestone)
+    niche(33.4, 30.081, 1.867, 0.925, 0.706)
     box(33.4, 29.952, 1.391, 0.794, 0.387, 0.107, gold)
     for (let j = 0; j < 32; j++) {
       const x = 33.056 + j * 0.022
@@ -756,7 +758,7 @@ export function fitOut({
       )
     // Ice flaker, metal rim and cool stone splashback.
     tileField(38, 30.29, 1.627, 21, 11, 0.151, 0.276, material('90aba6', 1))
-    niche(38, 30.073, 1.89, 1.273, 0.29, pale)
+    niche(38, 30.073, 1.89, 1.273, 0.29)
     for (const s of sides) sconce(38 + s * 1.632, 30.153, 2.128)
     tube(38, 28.84, 1.113, 0.649, 0.031, bronze, 0.661, 32)
     tube(38, 28.84, 1.137, 0.605, 0.026, material('b8dbdf', 1), 0.614, 32)
@@ -824,7 +826,7 @@ export function fitOut({
       }
     }
     tileField(11.541, 19.461, 1.727, 17, 13, 0.174, 0.251, material('325747', 1))
-    niche(11.54, 19.308, 1.93, 1.344, 0.136, limestone)
+    niche(11.54, 19.308, 1.93, 1.344, 0.136)
     for (const s of sides) sconce(11.54 + s * 1.617, 19.324, 1.91)
     for (let i = 0; i < 7; i++) {
       const y = 17.04 + i * 0.28
@@ -929,16 +931,19 @@ export function fitOut({
     ]) {
       // Back mirrors, barre brackets and a rack of spare bolsters.
       for (let j = 0; j < 5; j++) {
-        const x = a + 2.549 + ((b - a - 3.05) * j) / 4
+        const x = a + 2.78 + ((b - a - 3.26) * j) / 4
         box(x, 6.991, 1.735, 0.059, 0.066, 2.979, bronze)
         box(x, 6.888, 1.037, 0.05, 0.327, 0.051, bronze)
         box(x, 6.756, 1.073, 0.053, 0.057, 0.109, bronze)
       }
-      for (const y of [1.547, 5.526]) {
-        frame(b - 0.197, y, 1.72, 2.833, 2.998, 0.055, bronze, true)
-        box(b - 0.444, y, 1.142, 0.067, 2.798, 0.064, lightwood)
+      // Clear the full arch casing on the opening between the studios.
+      const width = b === 25.7 ? 2.047 : 2.826
+      for (const y of b === 25.7 ? [1.33, 5.87] : [1.728, 5.472]) {
+        box(b - 0.171, y, 1.778, 0.095, width, 2.908, mirror)
+        frame(b - 0.228, y, 1.778, width, 2.908, 0.055, bronze, true)
+        box(b - 0.444, y, 1.142, 0.067, width - 0.041, 0.064, lightwood)
         for (const s of sides) {
-          box(b - 0.311, y + s * 1.179, 1.109, 0.317, 0.054, 0.046, bronze)
+          box(b - 0.311, y + s * (width / 2 - 0.197), 1.109, 0.317, 0.054, 0.046, bronze)
         }
       }
       cabinet(a + 0.492, 1.472, 0.125, 0.623, 2.379, 0.239, walnut)
@@ -1048,14 +1053,10 @@ export function fitOut({
         box(x + 0.212, y + 1.204, 0.311, 0.274, 0.034, 0.296, linen)
         box(x + 0.212, y + 1.224, 0.199, 0.271, 0.009, 0.027, sage)
       }
-    // Roman shades in the movement studios and leafy window bays.
-    for (const x of [2, 5.3, 8.6, 11.9, 16, 19.7, 23.4, 27.6, 30.75, 33.9]) {
-      for (let i = 0; i < 4; i++) box(x, 0.274 + i * 0.026, 3.452 - i * 0.097, 2.233, 0.081, 0.127, silk)
-      box(x, 0.366, 3.092, 2.235, 0.069, 0.039, bronze)
-    }
+    // Keep the arched transoms clear above the planted window bays.
     for (const x of [3.644, 10.252, 17.896, 21.466, 29.202, 32.341]) fern(x, 0.467, 0.877)
     // Inset steam vault and two low infrared panels behind the sauna bench.
-    vault(24.2, 28.57, 2.68, 3.665, 0.916, 2.131, 0.136, limestone, false)
+    vault(24.2, 28.57, 2.68, 3.665, 0.916, 2.131, 0.136, whiteStone, false)
     for (const s of sides) {
       box(19.6 + s * 0.717, 29.981, 1.552, 0.862, 0.071, 0.249, walnut)
       for (let i = 0; i < 7; i++)

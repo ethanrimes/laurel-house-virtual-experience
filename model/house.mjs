@@ -16,8 +16,16 @@ import {
   handrail,
   leaf,
   padded,
+  cornice,
+  panelMoulding,
+  fanlight,
 } from './mesh.mjs'
 
+// White wall finishes are separate from warm stone furnishings and fabrics.
+const whitePaint = material('ffffff', 16),
+  whiteStone = material('ffffff', 17),
+  whiteOak = material('ffffff', 18)
+const greenPaint = material('355344', 19)
 const cream = material('f3e8d3', 1),
   stone = material('dec5a6', 1),
   pale = material('f9edd7', 1)
@@ -162,80 +170,162 @@ function tree(x, y, k = 1) {
     })
   })
 }
-function windowBay(x, y, width, dir, arch = false) {
-  const h = arch ? 3.32 : 3.15
-  const depth = dir * 0.07
-  box(x, y, 0.25 + h / 2, width, 0.054, h, daylight)
+const rearBays = [2, 5.3, 8.6, 11.9, 16, 19.7, 23.4, 27.6, 30.75, 33.9, 38.5, 44.52]
+const streetBays = [2, 5.4, 8.8, 12.2, 15.6, 19, 22.1, 27, 32, 35.5, 39, 42.5, 45.87]
+function windowBay(x, y, width, dir, thermal = false) {
   const r = width / 2
-  if (arch) {
-    for (let i = 0; i < 30; i++) {
-      const a = (pi * (i + 0.5)) / 30
-      box(
-        x + Math.cos(a) * r,
-        y,
-        0.25 + h + 0.67 * Math.sin(a),
-        (Math.abs(Math.sin(a)) * r * pi) / 30 + 0.01,
-        0.05,
-        1.34 * Math.sin(a),
-        daylight,
-      )
-    }
-    vault(x, y, 0.25 + h, 0.16, 1.34, r, 0.065, iron, false)
+  const sill = thermal ? 0.279 : 0.395
+  const spring = thermal ? 3.52 : 2.272
+  const rise = thermal ? 1.322 : 1.023
+  const h = spring - sill
+  const glass = y + dir * 0.032
+  const face = y + dir * 0.062
+  const sash = material('363225', 3)
+  box(x, glass - dir * 0.011, (sill + spring) / 2, width, 0.022, h, daylight)
+  fanlight(x, glass, spring, r, rise, daylight)
+  // Bronze sash, outer reveal and fine fillet turn continuously up the jambs.
+  for (const [inset, thickness, depth, offset, c] of [
+    [-0.014, 0.058, 0.086, 0.032, sash],
+    [0.044, 0.044, 0.06, 0.012, iron],
+    [0.042, 0.013, 0.019, 0.061, bronze],
+  ]) {
+    const v = y + dir * offset
+    vault(x, v, spring, depth, rise + inset, r + inset, thickness, c, false)
     for (const s of sides)
-      rod([x, y + depth, h + 0.25], [x + s * r * 0.74, y + depth, h + 1.13], 0.04, iron)
+      box(x + s * (r + inset + thickness / 2), v, (sill + spring) / 2, thickness, depth, h, c)
   }
-  frame(x, y + depth, h / 2 + 0.25, width, h, 0.075, iron)
-  for (const s of sides) {
-    box(x + s * width * 0.172, y + depth, h / 2 + 0.25, 0.039, 0.055, h, iron)
-    box(x + s * (width * 0.5 + 0.065), y, 0.25 + h / 2, 0.135, 0.22, h + 0.22, pale)
+  for (const z of [sill, spring]) box(x, face, z, width + 0.091, 0.068, 0.064, sash)
+  for (const s of sides) box(x + (s * width) / 6, face, (sill + spring) / 2, 0.035, 0.046, h, sash)
+  const panes = thermal ? 5 : 4
+  for (let i = 1; i < panes; i++) box(x, face, sill + (h * i) / panes, width, 0.044, 0.027, sash)
+  for (let i = 1; i < 6; i++) {
+    const a = (pi * i) / 6
+    rod([x, face, spring], [x + r * Math.cos(a), face, spring + rise * Math.sin(a)], 0.027, sash)
   }
-  repeat(4, (i) => box(x, y + depth, 0.25 + ((i + 1) * h) / 5, width, 0.06, 0.034, iron))
-  box(x, y, 0.2, width + 0.3, 0.35, 0.12, pale)
-  light(x, y + dir * 0.42, 2.3, 9, 6.8, 1)
+  vault(x, face, spring, 0.043, rise * 0.275, r * 0.275, 0.034, sash, false)
+  box(x, y + dir * 0.036, sill - 0.05, width + 0.266, 0.218, 0.068, whiteStone)
+  box(x, y + dir * 0.009, sill - 0.107, width + 0.159, 0.158, 0.053, whitePaint)
+  light(x, y + dir * 0.42, 2.3, 8.7, 6.8, 1)
 }
 // Continuous partitions. Gaps correspond to the walkable connections in the plan.
-function wall(vertical, fixed, from, to, doors = [], c = cream, height = 3.9, panel = true) {
-  const part = (u, z, len, d, h, color, off = 0) =>
-    vertical ? box(fixed + off, u, z, d, len, h, color) : box(u, fixed + off, z, len, d, h, color)
-  function span(a, b) {
+function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height = 3.9, panel = true) {
+  const c = finish === green ? greenPaint : finish === stone ? whiteStone : whitePaint
+  const part = (u, z, len, d, h, color = c) =>
+    vertical ? box(fixed, u, z, d, len, h, color) : box(u, fixed, z, len, d, h, color)
+  const trim = (a, b, z, profile) =>
+    cornice(vertical, fixed, a, b, z, profile, c, height > 5 && z > 3 ? [fixed === 13.2 ? -1 : 1] : sides)
+  // A continuous 46 cm crown returns over the doors. The cove rises
+  // from a picture rail to a deep projecting fascia and stepped bed.
+  const top = Math.min(height, 3.9)
+  trim(from, to, top, [
+    [-0.47, 0.074],
+    [-0.47, 0.111],
+    [-0.455, 0.126],
+    [-0.427, 0.126],
+    [-0.418, 0.098],
+    [-0.307, 0.098],
+    [-0.296, 0.149],
+    [-0.26, 0.149],
+    [-0.252, 0.137],
+    [-0.23, 0.146],
+    [-0.201, 0.188],
+    [-0.18, 0.201],
+    [-0.157, 0.211],
+    [-0.143, 0.244],
+    [-0.093, 0.244],
+    [-0.081, 0.276],
+    [-0.019, 0.276],
+    [-0.019, 0.075],
+  ])
+  function span(a, b, glazed = false) {
     const len = b - a,
       u = (a + b) / 2
     if (len <= 0.001) return
-    part(u, height / 2, len, 0.15, height, c)
+    part(u, height / 2, len, 0.15, height)
     solid(vertical ? fixed : u, vertical ? u : fixed, vertical ? 0.15 : len, vertical ? len : 0.15)
-    part(u, 0.105, len, 0.22, 0.21, shade(c, 0.87))
-    part(u, height - 0.17, len, 0.28, 0.18, shade(c, 1.09))
-    part(u, height - 0.31, len, 0.215, 0.07, shade(c, 1.04))
-    if (!panel || len < 0.7) return
-    part(u, 0.99, len, 0.21, 0.07, shade(c, 1.08))
-    const n = Math.max(1, Math.round(len / 1.48))
+    trim(a, b, 0, [
+      [0, 0.137],
+      [0.08, 0.137],
+      [0.099, 0.116],
+      [0.236, 0.116],
+      [0.247, 0.13],
+      [0.277, 0.13],
+      [0.286, 0.108],
+      [0.305, 0.098],
+      [0.316, 0.075],
+    ])
+    if (!panel || len < 0.68 || glazed) return
+    trim(a, b, 1.056, [
+      [-0.094, 0.074],
+      [-0.094, 0.098],
+      [-0.074, 0.114],
+      [-0.047, 0.114],
+      [-0.038, 0.132],
+      [0.024, 0.132],
+      [0.047, 0.158],
+      [0.076, 0.158],
+      [0.076, 0.074],
+    ])
+    // Larger, calmer panel bays. Keep the casing and panel profiles clear of one another.
+    const margin = Math.min(0.31, len * 0.18)
+    const n = Math.max(1, Math.round((len - 2 * margin) / 1.99))
+    const spacing = (len - 2 * margin + 0.148) / n
     repeat(n, (i) => {
-      const center = a + ((i + 0.5) * len) / n
+      const center = a + margin + (i + 0.5) * spacing - 0.074
       for (const [z, h] of [
-        [0.59, 0.56],
-        [2.29, 2.06],
+        [0.639, 0.501],
+        [(top + 0.636) / 2, top - 1.816],
       ]) {
-        for (const s of sides) {
-          part(center + (s * (len / n - 0.21)) / 2, z, 0.031, 0.19, h, shade(c, 1.07))
-          part(center, z + (s * h) / 2, len / n - 0.18, 0.19, 0.031, shade(c, 1.07))
-        }
+        panelMoulding(vertical, fixed, center, z, spacing - 0.148, h, c)
       }
     })
   }
   let prev = from
+  // Stop wall panels and chair rails at each window reveal.
+  if (!vertical && (fixed === 0 || fixed === 41.3)) {
+    const half = fixed === 0 ? 1.185 : 1.255
+    for (const x of fixed === 0 ? rearBays : streetBays) {
+      span(prev, x - half)
+      span(x - half, x + half, true)
+      prev = x + half
+    }
+  }
   for (const [at, width = 1.5] of doors) {
     span(prev, at - width / 2)
     const rise = Math.min(0.77, width * 0.5)
-    part(at, (height + 2.24 + rise) / 2, width, 0.15, height - 2.24 - rise, c)
-    vault(vertical ? fixed : at, vertical ? at : fixed, 2.24, 0.235, rise, width / 2, 0.11, c, vertical)
+    part(at, (height + 2.24 + rise) / 2, width, 0.15, height - 2.24 - rise)
+    const arch = (inset, depth, size) =>
+      vault(
+        vertical ? fixed : at,
+        vertical ? at : fixed,
+        2.24,
+        depth,
+        rise + inset,
+        width / 2 + inset,
+        size,
+        c,
+        vertical,
+      )
+    arch(0, 0.284, 0.207)
+    arch(0.018, 0.333, 0.036)
+    arch(0.147, 0.347, 0.047)
+    arch(0.193, 0.303, 0.039)
+    part(at, 2.24 + rise + 0.123, 0.156, 0.376, 0.246)
     repeat(30, (i) => {
       const t = (i + 0.5) / 15 - 1
       const gap = rise * (1 - Math.sqrt(1 - t * t))
-      part(at + (t * width) / 2, 2.24 + rise - gap * 0.5, width / 30 + 0.001, 0.149, gap + 0.02, c)
+      part(at + (t * width) / 2, 2.24 + rise - gap * 0.5, width / 30 + 0.001, 0.149, gap + 0.02)
     })
     for (const s of sides) {
-      part(at + s * (width / 2 + 0.045), 1.12, 0.116, 0.24, 2.24, c)
-      part(at + s * (width / 2 + 0.045), 2.24, 0.18, 0.29, 0.12, shade(c, 1.08))
+      const center = at + s * (width / 2 + 0.113)
+      part(center, 1.121, 0.224, 0.284, 2.242)
+      for (const fluting of [-0.081, -0.031, 0.031, 0.081])
+        part(center + fluting, 1.224, 0.022, 0.322, 1.775)
+      part(center, 0.16, 0.249, 0.356, 0.318)
+      part(center, 0.33, 0.264, 0.374, 0.046)
+      part(center, 2.106, 0.246, 0.323, 0.045)
+      part(center, 2.174, 0.265, 0.353, 0.096)
+      part(center, 2.24, 0.304, 0.405, 0.058)
     }
     prev = at + width / 2
   }
@@ -276,7 +366,7 @@ function shell() {
     5.5,
     false,
   )
-  north(30.5, 17.3, 40.3, [], stone)
+  north(30.5, 17.3, 40.3, [], green)
   for (let i = 1; i < 5; i++) east(17.3 + i * 4.6, 26.6, 30.5, [], i === 1 ? lightwood : stone)
   east(40.3, 8.9, 33.9, [[11.95, 1.4], [16.4, 2], [24.6, 2.1], [32.2]], cream, 4.3)
   east(52.2, 8.9, 33.9, [[14], [29.5]])
@@ -293,7 +383,7 @@ function shell() {
   east(30, 35.6, 41.3, [[38, 2.1]])
   for (const room of spaces) {
     const { x, y, w, h, id } = room
-    const wood = [1, 2, 7, 9, 17, 18, 19, 22, 23, 24].includes(id)
+    const wood = [0, 1, 2, 3, 7, 9, 17, 18, 19, 21, 22, 23, 24].includes(id)
     const cols = Math.ceil(w / 3.5),
       rows = Math.ceil(h / 3.6)
     box(
@@ -303,35 +393,43 @@ function shell() {
       w,
       h,
       0.16,
-      wood ? material('c0946a', 8) : material('e2ceb3', 9),
+      wood ? material('f2dcb9', 8) : material('e2ceb3', 9),
       0,
       0,
       0.19,
     )
     if (id === 15) continue
-    box(x + w / 2, y + h / 2, 3.98, w, h, 0.2, cream)
+    box(x + w / 2, y + h / 2, 3.98, w, h, 0.2, whitePaint)
     repeat(cols, (i) =>
       repeat(rows, (j) => {
         const cx = x + ((i + 0.5) * w) / cols,
           cy = y + ((j + 0.5) * h) / rows
-        if ([1, 18, 22].includes(id)) lantern(cx, cy)
-        else if ([0, 2, 7, 9, 16, 17, 19, 23, 24].includes(id))
-          pendant(cx, cy, 2.92, 3.88, id === 17 ? 0.54 : 0.31)
-        else {
+        if ([1, 18].includes(id)) lantern(cx, cy)
+        else if ([0, 2, 9, 16, 17, 19].includes(id)) pendant(cx, cy, 2.92, 3.88, id === 17 ? 0.54 : 0.31)
+        else if ([7, 22, 23, 24].includes(id)) {
+          tube(cx, cy, 3.877, 0.088, 0.017, whitePaint)
+          tube(cx, cy, 3.865, 0.063, 0.012, bronze)
+          tube(cx, cy, 3.856, 0.052, 0.009, material('c3bba2', 4))
+          light(cx, cy, 3.61, 3.93, 5.8, 1)
+        } else {
           tube(cx, cy, 3.836, 0.095, 0.028, glow)
           light(cx, cy, 3.45, 5.1, 6)
         }
       }),
     )
-    if ([0, 1, 2, 17, 18, 22, 23, 24].includes(id)) {
-      for (let i = 1; i < cols; i++) box(x + (i * w) / cols, y + h / 2, 3.74, 0.21, h, 0.28, cream)
-      for (let j = 1; j < rows; j++) box(x + w / 2, y + (j * h) / rows, 3.74, w, 0.2, 0.27, cream)
+    if ([22, 23, 24].includes(id)) {
+      // Indirect perimeter wash outside the mat and carriage sight lines.
+      for (const s of sides) {
+        const v = y + (s < 0 ? 0.222 : h - 0.222)
+        box(x + w / 2, v, 3.747, w - 0.492, 0.023, 0.018, material('c3ad87', 4))
+        repeat(cols * 2, (i) =>
+          light(x + ((i + 0.5) * w) / (cols * 2), v + s * -0.123, 3.732, 0.575, 2.264, 1),
+        )
+      }
     }
   }
-  for (const x of [2, 5.3, 8.6, 11.9, 16, 19.7, 23.4, 27.6, 30.75, 33.9, 38.5, 43, 47, 51])
-    windowBay(x, 0.125, 2.18, 1)
-  for (const x of [2, 5.4, 8.8, 12.2, 15.6, 19, 22.1, 27, 32, 35.5, 39, 42.5, 46])
-    windowBay(x, 41.17, 2.32, -1)
+  for (const x of rearBays) windowBay(x, 0.125, 2.18, 1)
+  for (const x of streetBays) windowBay(x, 41.17, 2.32, -1)
   for (let x = 2; x < 54; x += 5) {
     if (Math.abs(x - 27) > 3) sconce(x, 35.34)
     sconce(x, 7.48)
@@ -363,23 +461,29 @@ function chaise(x, y) {
   box(x + 0.62, y, 0.594, 0.33, 0.82, 0.036, cream)
 }
 function poolHall() {
-  vault(28.8, 19.9, 4.18, 23.2, 3.92, 6.61, 0.3, stone)
-  for (const x of [17.3, 40.3]) box(x, 19.9, 6.25, 0.16, 13.4, 4.2, stone)
+  vault(28.8, 19.9, 4.18, 23.2, 3.92, 6.61, 0.3, whiteStone)
+  for (const x of [17.3, 40.3]) box(x, 19.9, 6.25, 0.16, 13.4, 4.2, whiteStone)
   for (let i = 0; i <= 5; i++) {
     const x = 17.65 + i * 4.46
-    vault(x, 19.9, 4.18, 0.34, 3.72, 6.36, 0.32, shade(stone, 1.07))
     for (const s of sides) {
       const y = 19.9 + s * 6.36
-      box(x, y, 2.1, 0.65, 0.84, 4.2, stone)
-      for (const z of [3.12, 3.22, 3.35]) box(x, y, z, 0.81, 0.96, 0.075, pale)
-      for (const z of [0.19, 0.42, 3.96, 4.12]) box(x, y, z, 0.68, 0.68, z == 0.19 ? 0.38 : 0.11, cream)
+      box(x, y, 2.1, 0.65, 0.84, 4.2, whiteStone)
+      for (const [z, w] of [
+        [3.12, 0.753],
+        [3.22, 0.845],
+        [3.35, 0.961],
+      ])
+        box(x, y, z, w, 0.96, 0.09, whiteStone)
+      for (const z of [0.19, 0.42, 3.96, 4.12])
+        box(x, y, z, 0.77, 0.914, z == 0.19 ? 0.38 : 0.11, whiteStone)
       sconce(x, y - s * 0.53, 2.63)
       light(x, y - s * 0.64, 2.67, 2.25, 2.65)
     }
     if (i < 5) {
       const center = x + 2.23
       if (i > 0 && i < 4) windowBay(center, 13.34, 3.42, 1, true)
-      for (const s of sides) vault(center, 19.9 + s * 6.23, 3.22, 0.48, 1.68, 1.95, 0.22, stone, false)
+      for (const s of sides)
+        vault(center, 19.9 + s * 6.23, 3.22, 0.48, 1.68, 1.95, 0.22, whiteStone, false)
       light(center, 19.9, 5.5, 13, 9, 1)
       light(center, 19.9, 2.68, 3, 7, 1)
     }
@@ -440,9 +544,9 @@ function poolHall() {
       vault(x, y, 0.636, 0.024, 0.118, 0.089, 0.016, bronze)
     }
   }
-  vault(17.84, cy, 3.1, 0.56, 2.36, 2.42, 0.26, pale)
+  vault(17.84, cy, 3.1, 0.56, 2.36, 2.42, 0.26, whiteStone)
   for (const s of sides) {
-    box(17.84, cy + s * 2.56, 1.55, 0.56, 0.32, 3.1, pale)
+    box(17.84, cy + s * 2.56, 1.55, 0.56, 0.32, 3.1, whiteStone)
     sconce(18.22, cy + s * 2.56)
   }
   tube(18.88, cy, 0.155, 0.8, 0.31, pale, 0.8, 32)
@@ -476,10 +580,18 @@ function poolHall() {
   for (let i = 0; i < 2; i++) {
     const x = 19.6 + i * 4.6,
       c = i ? stone : lightwood
-    box(x, 30.35, 1.86, 4.42, 0.12, 3.69, c)
+    box(x, 30.35, 1.86, 4.42, 0.12, 3.69, i ? whiteStone : whiteOak)
     if (!i)
       repeat(46, (j) =>
-        box(x - 2.12 + j * 0.094, 30.23, 1.82, 0.078, 0.16, 3.64, shade(oak, 1 + random() * 0.24)),
+        box(
+          x - 2.12 + j * 0.094,
+          30.23,
+          1.82,
+          0.078,
+          0.16,
+          3.64,
+          shade(whiteOak, 0.93 + random() * 0.07),
+        ),
       )
     for (let j = 0; j < 2; j++) {
       const y = 29.22 + j * 0.68,
@@ -597,8 +709,25 @@ function bookcase(x, y, w, retail = false, c = green) {
       }
     }
   }
-  box(x, y, 3.22, w + 0.14, 0.53, 0.13, shade(c, 1.15))
-  frame(x, y + 0.19, 0.377, w - 0.16, 0.51, 0.028, shade(c, 1.33))
+  for (const [z, depth, h] of [
+    [3.146, 0.591, 0.084],
+    [3.238, 0.643, 0.132],
+    [3.32, 0.716, 0.043],
+    [3.381, 0.779, 0.084],
+  ])
+    box(x, y + 0.102, z, w + 0.117, depth, h, shade(c, 1.16))
+  for (const s of sides) {
+    const u = x + s * (w / 2 - 0.074)
+    box(u, y + 0.369, 1.578, 0.144, 0.105, 3.076, shade(c, 1.089))
+    for (const offset of [-0.044, 0, 0.044])
+      box(u + offset, y + 0.431, 1.624, 0.017, 0.021, 2.62, shade(c, 1.34))
+    for (const z of [0.187, 3.023]) box(u, y + 0.399, z, 0.186, 0.154, 0.127, shade(c, 1.23))
+    const door = x + (s * (w - 0.33)) / 4
+    box(door, y + 0.27, 0.373, (w - 0.365) / 2, 0.176, 0.593, c)
+    frame(door, y + 0.381, 0.379, (w - 0.62) / 2, 0.414, 0.047, shade(c, 1.33))
+    ball(x + s * 0.092, y + 0.411, 0.52, 0.027, 0.039, 0.028, bronze, 8)
+  }
+  box(x, y + 0.202, 0.077, w + 0.089, 0.482, 0.137, shade(c, 0.88))
 }
 function art(x, y, z = 2.3) {
   box(x, y, z, 2, 0.064, 1.5, material('ffffff', 10))
@@ -753,7 +882,7 @@ const forest = material('536041', 6),
 function hearth(x, y) {
   // Carved stone surround with a recessed firebox, layered cornice and projecting hearth.
   const front = y + 0.49
-  cabinet(x, y, 1.83, 3.37, 0.61, 3.66, shade(cream, 0.87))
+  cabinet(x, y, 1.83, 3.37, 0.61, 3.66, whitePaint)
   cabinet(x, y + 0.433, 0.103, 3.65, 1.282, 0.206, limestone)
   box(x, y + 0.443, 0.216, 3.706, 1.32, 0.062, pale)
   box(x, front + 0.013, 0.846, 1.67, 0.024, 1.24, material('b76128', 11))
@@ -1169,13 +1298,13 @@ function wellness() {
   tree(39.52, 31.16, 0.69)
   for (let i = 0; i < 4; i++) {
     const x = 17.66 + i * 0.981
-    box(x, 9.72, 1.26, 0.07, 1.38, 2.52, stone)
+    box(x, 9.72, 1.26, 0.07, 1.38, 2.52, whiteStone)
     tube(x + 0.46, 9.68, 2.41, 0.171, 0.045, gold)
     rod([x + 0.46, 9.02, 2.463], [x + 0.46, 9.68, 2.463], 0.038, gold)
     box(x + 0.46, 9.052, 1.17, 0.19, 0.19, 0.26, gold)
     solid(x, 9.72, 0.074, 1.38)
   }
-  cabinet(21.584, 9.72, 1.26, 0.07, 1.38, 2.52, stone)
+  cabinet(21.584, 9.72, 1.26, 0.07, 1.38, 2.52, whiteStone)
   repeat(24, (i) => {
     const x = 23.7 + i * 0.55
     cabinet(x, 9.32, 1.29, 0.535, 0.61, 2.58, green)
@@ -1227,9 +1356,11 @@ function movement() {
         tube(x + 0.22, y - 0.74, 0.165, 0.047, 0.277, bronze)
         box(x - 0.11, y - 0.76, 0.103, 0.21, 0.28, 0.15, oak)
       })
-    box((a + b) / 2 + 0.96, 7.065, 1.68, b - a - 2.44, 0.073, 2.955, mirror)
-    box((a + b) / 2 + 0.96, 6.76, 1.14, b - a - 2.41, 0.071, 0.075, oak)
-    for (const y of [1.67, 5.5]) box(b - 0.122, y, 1.71, 0.06, 3.097, 3.26, mirror)
+    const run = b - a - 2.918
+    const center = b - 0.302 - run / 2
+    box(center, 7.036, 1.777, run, 0.097, 2.91, mirror)
+    frame(center, 6.968, 1.777, run, 2.91, 0.056, bronze)
+    box(center, 6.76, 1.14, run, 0.071, 0.075, lightwood)
   }
   // Rowing and cable equipment, light bed and dry float
   for (const x of [2, 4.12, 6.24]) {
@@ -1273,6 +1404,7 @@ wellness()
 club()
 movement()
 fitOut({
+  whiteStone,
   cabinet,
   frame,
   chair,

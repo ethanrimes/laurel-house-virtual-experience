@@ -5,7 +5,7 @@ import { archWindow } from './windows.mjs'
 import { at, moved, here, times, sides, vary, smooth, plate, hydrangeas, gardenRoses, branches, books, candle, folded, flacon, dinnerware, tray } from './boutique.mjs'
 import { glassVase, cushion, cafeChair, teacup, teapot, scone } from './bistro.mjs'
 import { haloArch, cove, pictureLight } from './layers.mjs'
-import { curtain, cloth, across, lining, front, tap, archMirror, drumSconce, sideTable, votive, picture, woodTray, downlight } from './suites.mjs'
+import { curtain, cloth, across, lining, front, tap, archMirror, drumSconce, grandSconce, sideTable, votive, picture, woodTray, downlight } from './suites.mjs'
 
 // The Nail Salon, the Library and the Salon, dressed from their design images:
 // olive panelling, linen and olive velvet, stone fireplaces, brass and hydrangeas.
@@ -1230,11 +1230,11 @@ function polish(F, u, v, z, col) {
 
 // ---- The Nail Salon ----
 function basin(F, u, v) {
-  // Half-round oak step, and a scalloped white bowl with a brass spout.
+  // A low scalloped white footbath on a slim oak plinth, with a brass spout. The rim is a foot off the floor.
   F.solid(u, v, 0.96, 0.96)
-  const step = 0.17
-  F.lathe(u, v, 0, [[0.5, 0], [0.5, 0.128], [0.51, 0.13], [0.51, step - 0.006], [0.504, step], [0, step]], oak, 60)
-  const outer = smooth([[0.16, 0], [0.25, 0.035], [0.315, 0.13], [0.342, 0.25], [0.338, 0.36]], 4)
+  const step = 0.03
+  F.lathe(u, v, 0, [[0.42, 0], [0.426, 0.006], [0.426, step - 0.005], [0.42, step], [0, step]], oak, 60)
+  const outer = smooth([[0.23, 0], [0.31, 0.03], [0.352, 0.1], [0.366, 0.18], [0.362, 0.25]], 4)
   F.sheet(140, outer.length - 1, (i, j) => {
     const k = Math.min(outer.length - 1, Math.max(0, j * (outer.length - 1))),
       a = Math.min(outer.length - 2, Math.floor(k)),
@@ -1243,20 +1243,20 @@ function basin(F, u, v) {
       r = r0 + (r1 - r0) * (k - a),
       h = h0 + (h1 - h0) * (k - a),
       t = i * 2 * pi,
-      flute = 1 - 0.085 * (1 - Math.abs(Math.sin(t * 7))) ** 1.8 * Math.min(1, (0.372 - h) * 12)
+      flute = 1 - 0.085 * (1 - Math.abs(Math.sin(t * 7))) ** 1.8 * Math.min(1, (0.262 - h) * 14)
     return [u + Math.cos(t) * r * flute, v + Math.sin(t) * r * flute, step + h]
   }, gloss, (i) => [Math.cos(i * 2 * pi), Math.sin(i * 2 * pi), 0])
-  F.lathe(u, v, step + 0.36, [[0.338, 0], [0.34, 0.012], [0.33, 0.022], [0.312, 0.022], [0.3, 0.01], [0.285, -0.12], [0.2, -0.22]], gloss, 60)
-  F.lathe(u, v, step + 0.29, [[0.292, 0], [0.2, 0], [0.1, 0], [0, 0]], water, 40)
-  const T = [[u + 0.25, v - 0.2, 0.54], [u + 0.25, v - 0.2, 0.7]]
+  F.lathe(u, v, step + 0.25, [[0.362, 0], [0.364, 0.012], [0.354, 0.022], [0.336, 0.022], [0.324, 0.01], [0.31, -0.1], [0.24, -0.17]], gloss, 60)
+  F.lathe(u, v, step + 0.195, [[0.315, 0], [0.2, 0], [0.1, 0], [0, 0]], water, 40)
+  const T = [[u + 0.27, v - 0.215, 0.285], [u + 0.27, v - 0.215, 0.445]]
   times(9, (i) => {
     const a = pi - (i / 8) * pi
-    T.push([u + 0.25 - (0.08 + 0.08 * Math.cos(a)) * 0.78, v - 0.2 + (0.08 + 0.08 * Math.cos(a)) * 0.62, 0.72 + 0.09 * Math.sin(a)])
+    T.push([u + 0.27 - (0.08 + 0.08 * Math.cos(a)) * 0.78, v - 0.215 + (0.08 + 0.08 * Math.cos(a)) * 0.62, 0.465 + 0.09 * Math.sin(a)])
   })
-  T.push([T[10][0], T[10][1], 0.67])
+  T.push([T[10][0], T[10][1], 0.415])
   F.cord(T, 0.0145, brass, 14)
-  F.lathe(u + 0.25, v - 0.2, 0.535, [[0.026, 0], [0.026, 0.02], [0.016, 0.03]], brass, 16)
-  F.cord([[u + 0.25, v - 0.2, 0.585], [u + 0.315, v - 0.215, 0.592]], 0.008, brass, 8)
+  F.lathe(u + 0.27, v - 0.215, 0.28, [[0.026, 0], [0.026, 0.02], [0.016, 0.03]], brass, 16)
+  F.cord([[u + 0.27, v - 0.215, 0.33], [u + 0.335, v - 0.23, 0.337]], 0.008, brass, 8)
 }
 function manicureTable(x, y, turn, flowers) {
   // Top runs along u: the guest sits on the -v side and the technician on +v.
@@ -1286,15 +1286,15 @@ function manicureTable(x, y, turn, flowers) {
   if (flowers) glassVase(F, 0.44, 0.08, z, 0.72, 7)
   else votive(F, 0.42, 0.13, z, 1.1), candle(F, 0.5, 0.08, z, 0.035, 0.08)
 }
-// A narrow landscape in oils, framed in brass under its own picture light.
-function portrait(F, u, z = 2.06, w = 0.62, h = 0.98) {
+// A narrow landscape in oils, framed in brass. In the Nail Salon the sconces alone light it.
+function portrait(F, u, z = 2.06, w = 0.62, h = 0.98, lamp = false) {
   feature(F, 'art', u, FACE + 0.03, w + 0.1, z - h / 2 - 0.05, z + h / 2 + 0.05)
   F.box(u, FACE + 0.035, z, w, 0.03, h, material('ffffff', 10))
   for (const s of sides) {
     F.box(u + s * (w / 2 + 0.018), FACE + 0.04, z, 0.036, 0.06, h + 0.072, brass)
     F.box(u, FACE + 0.04, z + s * (h / 2 + 0.018), w, 0.06, 0.036, brass)
   }
-  pictureLight(F, u, FACE + 0.05, z + h / 2 + 0.09, Math.min(0.5, w * 0.62))
+  if (lamp) pictureLight(F, u, FACE + 0.05, z + h / 2 + 0.09, Math.min(0.5, w * 0.62))
   F.light(u, FACE + 0.6, z + 0.4, 0.4, 1.8)
 }
 function nailSalon() {
@@ -1307,7 +1307,7 @@ function nailSalon() {
   const [B, b] = clad('east', E, S + 0.08, N - 0.08, [], col)
   // A landscape closes the view at the far end.
   portrait(B, b(32.2), 2.2, 0.92, 1.28)
-  for (const s of sides) drumSconce(B, b(32.2) + s * 0.72, FACE, 1.86, 0.9)
+  for (const s of sides) grandSconce(B, b(32.2) + s * 0.72, FACE, 1.92, 1)
   // Linen drapes, tied to the crown on brass rods, beside the doors at both ends.
   const drape = (Q, p, q, v) => {
     curtain(Q, p, q, v, sheet, 3.24)
@@ -1340,7 +1340,7 @@ function nailSalon() {
       drape(Q, q(y) - w, q(y) + w, FACE + 0.1)
     }
   // Six matching stations, evenly spaced. Each has a deep armchair, a white basin and a wall
-  // panel of its own, with a narrow landscape under a picture light. Sconces stand between them.
+  // panel of its own, with a narrow landscape between a pair of grand brass sconces.
   times(6, (i) => {
     const x = 19.3 + i * 1.9
     loungeChair(x, S + 0.68, 0, i % 2 ? 1 : -1)
@@ -1349,12 +1349,12 @@ function nailSalon() {
     portrait(F, x)
     if (i) sideTable(F, x - 0.95, 0.62, i % 2 === 1)
   })
-  times(7, (i) => drumSconce(F, 18.35 + i * 1.9, FACE, 1.86, 1))
+  times(7, (i) => grandSconce(F, 18.35 + i * 1.9, FACE, 1.92, 1.1))
   oliveTree(F, 17.86, 0.6, 1)
   // Built-in shelves face the chairs, as in the image.
   shelving(G, g(22), 2.6, 2, salonShelf, { col, depth: 0.28, lit: true, rows: 4 })
   for (const x of [19.35, 25.2]) picture(G, g(x), FACE + 0.03, 2.2, 0.8, 1.16)
-  for (const x of [18.45, 20.25, 24.1, 26.3]) drumSconce(G, g(x), FACE, 1.86, 0.9)
+  for (const x of [18.45, 20.25, 24.1, 26.3]) grandSconce(G, g(x), FACE, 1.92, 1)
   carpet(at(0, 0), 23.95, S + 2.46, 11.6, 1.24, wool)
   for (const x of [20.25, 24.05, 27.85]) drum(at(0, 0), x, S + 1.85, 2.62, 0.5, 0.32, 6.4)
   // Six manicure tables in the second room, end on to the walk.
@@ -1371,12 +1371,12 @@ function nailSalon() {
   glassVase(F, mid, FACE + 0.14, 1.08, 0.72, 8)
   for (const s of sides) {
     votive(F, mid + s * 0.42, FACE + 0.13, 1.08, 1.2)
-    drumSconce(F, mid + s * 1.3, FACE, 1.85, 1)
+    grandSconce(F, mid + s * 1.3, FACE, 1.92, 1.1)
   }
   carpet(at(0, 0), mid, S + 2.5, 8.9, 1.2, wool)
-  // The same narrow picture and picture light across from every manicure table.
+  // The same narrow picture across from every manicure table.
   times(6, (i) => portrait(G, g(31.32 + i * 1.6)))
-  times(5, (i) => drumSconce(G, g(32.12 + i * 1.6), FACE, 1.86, 0.9))
+  times(5, (i) => grandSconce(G, g(32.12 + i * 1.6), FACE, 1.92, 1))
   for (const x of [32.2, 35.4, 38.6]) drum(at(0, 0), x, S + 1.7, 2.62, 0.5, 0.32, 6.4)
   cove(G, g(M) + 0.3, g(W) - 0.3, FACE, col, { z: 3.37 })
   cove(F, W + 0.3, M - 0.3, FACE, col, { z: 3.37 })
@@ -1987,7 +1987,7 @@ function library(daylight) {
   // Low bookcases between white columns divide the room and leave a wide way through.
   divider(44.7625, 12.38, 15.22)
   divider(44.7625, 17.38, 19.42)
-  portrait(L, l(16.3), 2.24)
+  portrait(L, l(16.3), 2.24, 0.62, 0.98, true)
   for (const s of sides) drumSconce(L, l(16.3 + s * 0.8), FACE, 1.85)
   for (const y of [13.2, 18.35]) picture(L, l(y), FACE + 0.03, 1.95, 0.6, 0.8)
   staffDoor(W, 19.9, 1.4)

@@ -61,16 +61,16 @@ export function underglow(F, u, v, z, w, { along = false, power = 0.24, radius =
   })
 }
 // A glazed brass lantern with a pillar candle.
-export function lantern(F, u, v, z = 0, k = 1, blocks = false) {
+export function lantern(F, u, v, z = 0, k = 1, blocks = false, metal = agedBrass) {
   const w = 0.27 * k,
     h = 0.44 * k
   if (blocks) F.solid(u, v, w, w)
-  F.box(u, v, z + 0.012 * k, w + 0.03 * k, w + 0.03 * k, 0.024 * k, agedBrass)
-  F.box(u, v, z + h, w + 0.03 * k, w + 0.03 * k, 0.02 * k, agedBrass)
-  F.box(u, v, z + h + 0.025 * k, w * 0.6, w * 0.6, 0.03 * k, agedBrass)
+  F.box(u, v, z + 0.012 * k, w + 0.03 * k, w + 0.03 * k, 0.024 * k, metal)
+  F.box(u, v, z + h, w + 0.03 * k, w + 0.03 * k, 0.02 * k, metal)
+  F.box(u, v, z + h + 0.025 * k, w * 0.6, w * 0.6, 0.03 * k, metal)
   for (const s of sides)
     for (const t of sides) {
-      F.box(u + (s * w) / 2, v + (t * w) / 2, z + h / 2, 0.015 * k, 0.015 * k, h, agedBrass)
+      F.box(u + (s * w) / 2, v + (t * w) / 2, z + h / 2, 0.015 * k, 0.015 * k, h, metal)
     }
   for (const s of sides) {
     F.sheet(1, 1, (i, j) => [u + (i - 0.5) * w, v + (s * w) / 2, z + 0.03 * k + (h - 0.05 * k) * j], clear, () => [0, s, 0])

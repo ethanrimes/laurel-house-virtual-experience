@@ -271,6 +271,25 @@ function drumSconce(F, u, v, z = 1.72, power = 0.8) {
   F.lathe(u, v + 0.115, z + 0.1, [[0.083, 0], [0.083, 0.006]], agedBrass, 30)
   F.light(u, v + 0.2, z + 0.2, power, 2.3)
 }
+// A grand two-arm wall light: a tall shaped brass plate with finials, swept arms and wide pleated shades.
+export function grandSconce(F, u, v, z = 1.9, power = 1.1) {
+  feature(F, 'stile', u, v, 0.14, z - 0.34, z + 0.4)
+  F.padded(u, v + 0.012, z, 0.115, 0.026, 0.5, brass, 0, 0.55)
+  F.padded(u, v + 0.03, z, 0.07, 0.024, 0.4, agedBrass, 0, 0.55)
+  for (const s of sides) {
+    F.lathe(u, v + 0.03, z + (s > 0 ? 0.24 : -0.31), [[0.012, 0], [0.024, 0.02], [0.014, 0.04], [0.008, 0.06], [0, 0.07]], brass, 16)
+    // Each arm dips, then climbs to its shade.
+    F.cord([[u, v + 0.045, z - 0.1], [u + s * 0.05, v + 0.1, z - 0.165], [u + s * 0.125, v + 0.14, z - 0.165], [u + s * 0.17, v + 0.15, z - 0.1], [u + s * 0.172, v + 0.15, z - 0.02]], 0.0095, brass, 10)
+    F.lathe(u + s * 0.172, v + 0.15, z - 0.03, [[0.012, 0], [0.036, 0.012], [0.038, 0.02], [0.014, 0.026], [0.014, 0.1]], brass, 20)
+    F.sheet(96, 1, (i, j) => {
+      const t = i * 2 * pi,
+        r = (0.118 - 0.042 * j) * (1 + 0.022 * Math.cos(t * 24))
+      return [u + s * 0.172 + Math.cos(t) * r, v + 0.15 + Math.sin(t) * r, z + 0.06 + 0.2 * j]
+    }, shadeGlow, (i) => [Math.cos(i * 2 * pi), Math.sin(i * 2 * pi), 0])
+    for (const [r, h] of [[0.119, 0.058], [0.078, 0.258]]) F.lathe(u + s * 0.172, v + 0.15, z + h, [[r, 0], [r + 0.002, 0.004], [r, 0.008]], brass, 32)
+  }
+  F.light(u, v + 0.24, z + 0.2, power, 2.5)
+}
 // Black divided-light window onto the garden, with linen curtains on a brass rod.
 function gardenWindow(F, daylight, u, half, v, { base = 0.72, top = 2.98, drapes = linen, gather = 0.42, power = 3.4 } = {}) {
   feature(F, 'gap', u, v, 2 * (half + (drapes ? gather + 0.12 : 0.04)), 0, top, { low: 2 * half + 0.14 })

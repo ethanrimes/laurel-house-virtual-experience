@@ -94,9 +94,9 @@ function towelStack(F, u, v, z, len) {
   towelRoll(F, u, v, z + 0.112, len)
 }
 // A large weathered jar holding an olive tree.
-function jarTree(F, u, v, k = 1, tree = 1.3) {
+function jarTree(F, u, v, k = 1, tree = 1.3, pot = weathered) {
   F.solid(u, v, 0.6 * k, 0.6 * k)
-  F.lathe(u, v, 0, smooth([[0.17, 0], [0.22, 0.08], [0.32, 0.32], [0.33, 0.48], [0.25, 0.68], [0.17, 0.77], [0.21, 0.83], [0.215, 0.85], [0.18, 0.85], [0.15, 0.78]], 4).map(([r, h]) => [r * k, h * k]), weathered, 40)
+  F.lathe(u, v, 0, smooth([[0.17, 0], [0.22, 0.08], [0.32, 0.32], [0.33, 0.48], [0.25, 0.68], [0.17, 0.77], [0.21, 0.83], [0.215, 0.85], [0.18, 0.85], [0.15, 0.78]], 4).map(([r, h]) => [r * k, h * k]), pot, 40)
   F.lathe(u, v, 0.78 * k, [[0.16 * k, 0], [0, 0.01]], soot, 18)
   oliveTree(F, u, v, tree, { pot: false, base: 0.76 * k })
 }
@@ -721,8 +721,10 @@ function iceRoom(x) {
   // Brass scoop, resting in the ice, and small bowls to carry it in.
   F.cord([[0.3, v + 0.3, 1.005], [0.5, v + 0.5, 1.135]], 0.011, brass, 10)
   F.ball(0.265, v + 0.265, 1.0, 0.078, 0.068, 0.036, brass, 18)
-  // Meltwater runs to a ring drain round the basin.
-  F.lathe(0, v, 0.004, [[0.74, 0.004], [0.8, 0.004]], agedBrass, 72)
+  // Meltwater runs to a ring drain round the basin, set in a band of green penny rounds edged in brass.
+  F.lathe(0, v, 0.004, [[0.8, 0.002], [1.02, 0.002]], penny, 96)
+  for (const r of [0.8, 1.02]) F.lathe(0, v, 0.004, [[r - 0.006, 0.004], [r + 0.006, 0.004]], brass, 96)
+  F.lathe(0, v, 0.004, [[0.74, 0.004], [0.8, 0.004]], brass, 72)
   times(72, (i) => {
     const a = (i / 72) * 2 * pi
     F.box(Math.cos(a) * 0.77, v + Math.sin(a) * 0.77, 0.0095, 0.04, 0.012, 0.003, iron, a)
@@ -736,8 +738,9 @@ function iceRoom(x) {
   haloArch(K, k(28.9), FACE, { half: 0.4, base: 1.2, spring: 1.95, fill: deep, trim: travertine, ring: 0.08, proud: 0.1, power: 0.7 })
   glassVase(K, k(28.9), FACE + 0.1, 1.2, 0.62, 7)
   for (const y of [28.55, 29.25]) robeHook(E, e(y), 1.98)
-  jarTree(F, -1.72, 0.62, 0.8, 1.05)
-  lantern(F, 1.7, 0.6, 0, 1.2, true)
+  // The planter and lantern are the same warm brass as the scoop and bowls.
+  jarTree(F, -1.72, 0.62, 0.8, 1.05, brass)
+  lantern(F, 1.7, 0.6, 0, 1.2, true, brass)
   for (const s of sides) wallLight(F, s * 1.72, 2.1)
   downlight(F, 0, 2.6, 1.3)
 }

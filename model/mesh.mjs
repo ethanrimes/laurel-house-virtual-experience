@@ -198,6 +198,7 @@ export function vault(x, y, z, length, rise, radius, thick, c, alongX = true) {
     )
 }
 export function write() {
+  if (indices > elements.length) throw new Error('Mesh exceeds the index buffer')
   data.writeUInt32LE(count, 0)
   data.writeUInt32LE(indices, 4)
   const mesh = Buffer.concat([
@@ -216,6 +217,34 @@ export function write() {
     'lights',
     obstacles.length,
     'colliders',
+  )
+}
+// A turned profile facing along the Y axis, or X for a side elevation.
+export function disc(x, y, z, r, d, c, side = false, segments = 22) {
+  grid(
+    segments,
+    3,
+    (u, v) => {
+      const t = 2 * pi * u,
+        s = Math.sin(t),
+        a = Math.cos(t),
+        i = Math.round(v * 3)
+      const radial = i === 0 || i === 3 ? 0 : r,
+        axis = i < 2 ? -1 : 1
+      const dx = a * radial,
+        dy = (axis * d) / 2,
+        nx = radial ? a : 0,
+        ny = radial ? 0 : axis
+      return [
+        x + (side ? dy : dx),
+        y + (side ? dx : dy),
+        z + s * radial,
+        side ? ny : nx,
+        side ? nx : ny,
+        radial ? s : 0,
+      ]
+    },
+    c,
   )
 }
 

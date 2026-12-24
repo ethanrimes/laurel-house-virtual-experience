@@ -325,7 +325,7 @@ export async function start(unavailable) {
         y: r.py,
         yaw: r.yaw,
         height: 1.58,
-        pitch: r.id === 15 ? -4 : -8,
+        pitch: r.pitch,
         fov: r.id === 15 ? 84 : 90,
       })
       update()

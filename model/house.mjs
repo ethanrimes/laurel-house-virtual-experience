@@ -1,4 +1,5 @@
 import { spaces } from '../public/rooms.js'
+import { fitOut } from './interiors.mjs'
 import {
   box,
   ball,
@@ -622,7 +623,6 @@ function arrival() {
   }
   bouquet(25.84, 37.24, 1.1, 1.18)
   art(26, 35.77)
-  box(27.02, 37.19, 1.155, 0.55, 0.2, 0.107, velvet)
   tree(24.84, 40.32, 0.94)
   tree(29.13, 40.32, 0.94)
   for (const x of [1.75, 4.7, 7.65, 15.4, 18.4, 21.5]) bookcase(x, 35.89, 2.72, true)
@@ -968,7 +968,6 @@ function club() {
     table(x, 9.34, 0.73, 1.66, 0.46)
     chair(x, 10.21)
   }
-  for (const y of [12, 19, 24, 32]) cabinet(53.69, y, 0.49, 0.43, 2.85, 0.98, mirror)
 }
 function therapy(x, y, kind) {
   const ritual = kind === 'vichy' || kind === 'head'
@@ -1145,15 +1144,6 @@ function wellness() {
     }
   }
   dressingRoom()
-  for (const x of [2, 5, 8, 11]) {
-    cabinet(x, 20.13, 1.16, 2.79, 0.68, 2.32, lightwood)
-    cabinet(x, 21.92, 0.5, 2.79, 0.5, 1, mirror)
-    for (const s of sides) {
-      frame(x + s * 0.678, 20.49, 1.19, 1.14, 2.08, 0.039, oak)
-      box(x + s * 0.148, 20.54, 1.07, 0.041, 0.051, 0.306, gold)
-      for (let j = 0; j < 4; j++) box(x + s * 0.73, 21.943, 1.07 + j * 0.103, 0.706, 0.37, 0.094, linen)
-    }
-  }
 }
 function movement() {
   for (let row = 0; row < 2; row++) {
@@ -1214,10 +1204,7 @@ function movement() {
   for (const s of sides) rod([8.62, 9.46, 1.23], [8.62 + s * 0.35, 9.89, 1.23], 0.044, iron)
   north(12.88, 7.66, 15.4, [[9.24], [12.76]], lightwood, 3.85, false)
   east(10.86, 12.88, 16, [], lightwood)
-  for (const x of [39.65, 44.53, 49.41]) {
-    table(x, 2, 0.76, 3.26, 0.91, oak)
-    chair(x, 2.83)
-    box(x, 2, 1.133, 0.813, 0.08, 0.511, iron)
+  for (const x of [39.65, 44.53]) {
     cabinet(x, 6.68, 1.1, 2.84, 0.51, 2.2, green)
     for (const s of sides) {
       frame(x + s * 0.678, 6.37, 1.19, 1.14, 1.91, 0.039, moss)
@@ -1233,4 +1220,39 @@ arrival()
 wellness()
 club()
 movement()
+fitOut({
+  cabinet,
+  frame,
+  chair,
+  table,
+  tableLamp,
+  bouquet,
+  bottles,
+  stack,
+  tea,
+  fern,
+  sconce,
+  art,
+  cream,
+  stone,
+  pale,
+  oak,
+  walnut,
+  lightwood,
+  gold,
+  iron,
+  porcelain,
+  green,
+  moss,
+  velvet,
+  linen,
+  sage,
+  glow,
+  bronze,
+  dark,
+  leaves,
+  mirror,
+  silk,
+  limestone,
+})
 write()

@@ -5,7 +5,7 @@ import { archWindow } from './windows.mjs'
 import { at, moved, here, times, sides, vary, smooth, plate, hydrangeas, gardenRoses, branches, books, candle, folded, flacon, dinnerware, tray } from './boutique.mjs'
 import { glassVase, cushion, cafeChair, teacup, teapot, scone } from './bistro.mjs'
 import { haloArch, cove, pictureLight } from './layers.mjs'
-import { curtain, cloth, across, lining, front, tap, archMirror, drumSconce, grandSconce, sideTable, votive, picture, woodTray, downlight } from './suites.mjs'
+import { curtain, cloth, across, lining, front, tap, archMirror, drumSconce, grandSconce, grandPull, sideTable, votive, picture, woodTray, downlight } from './suites.mjs'
 
 // The Nail Salon, the Library and the Salon, dressed from their design images:
 // olive panelling, linen and olive velvet, stone fireplaces, brass and hydrangeas.
@@ -1147,7 +1147,7 @@ function jar(F, u, v, z, k = 1, col = travertine) {
   F.lathe(u, v, z, smooth([[0.05, 0], [0.1, 0.06], [0.115, 0.13], [0.085, 0.2], [0.05, 0.225], [0.062, 0.25], [0.05, 0.252], [0.04, 0.22], [0, 0.2]], 3).map(([r, h]) => [r * k, h * k]), col, 26)
 }
 // Built-in shelves over cupboards, painted olive.
-function shelving(F, u, w, bays, fill, { col = joinery, depth = 0.4, rows = 5, lit = false } = {}) {
+function shelving(F, u, w, bays, fill, { col = joinery, depth = 0.4, rows = 5, lit = false, grand = false } = {}) {
   const v0 = 0.08,
     f = v0 + depth,
     up = f - 0.08,
@@ -1164,7 +1164,10 @@ function shelving(F, u, w, bays, fill, { col = joinery, depth = 0.4, rows = 5, l
   times(bays + 1, (i) => F.box(u - w / 2 + i * each + (i ? (i === bays ? -0.03 : 0) : 0.03), (v0 + up) / 2 + 0.004, 2, i && i < bays ? 0.07 : 0.06, up - v0, 2.24, col))
   times(bays, (b) => {
     const c = u - w / 2 + (b + 0.5) * each
-    for (const s of sides) front(F, c + (s * each) / 4, 0.49, each / 2, 0.7, f, col, { pull: [-s, 1] })
+    for (const s of sides) {
+      front(F, c + (s * each) / 4, 0.49, each / 2, 0.7, f, col, { pull: grand ? '' : [-s, 1] })
+      if (grand) grandPull(F, c + s * 0.036, f + 0.024, 0.58, 0.3)
+    }
     times(rows, (r) => {
       const h = (z1 - z0) / rows,
         z = z0 + r * h

@@ -94,6 +94,37 @@ function towelStack(F, u, v, z, len) {
   towelRoll(F, u, v, z + 0.112, len)
 }
 // A large weathered jar holding an olive tree.
+// A round brass chandelier in two tiers, set with open candles and hung on a long stem.
+const taper = material('fbf1dc', 6),
+  flame = material('fff0c4', 4)
+function candleRings(F, u, v, z) {
+  const spot = (a, r, h) => [u + Math.cos(a) * r, v + Math.sin(a) * r, z + h]
+  // Arms are drawn through their points as one smooth curve.
+  const arm = (a, list) => F.cord(smooth(list, 4).map(([r, h]) => spot(a, r, h)), 0.0105, brass, 8)
+  for (const [r, h, n, off] of [[0.98, 0, 16, 0], [0.56, 0.62, 9, 0.2]]) {
+    // A deep hoop with a bead along each edge.
+    F.lathe(u, v, z + h, [[r - 0.008, 0], [r + 0.008, 0], [r + 0.014, 0.008], [r + 0.008, 0.016], [r + 0.008, 0.066], [r + 0.014, 0.074], [r + 0.008, 0.082], [r - 0.008, 0.082], [r - 0.008, 0]], brass, 72)
+    times(n, (i) => {
+      const a = (i / n) * 2 * pi + off,
+        [x, y, q] = spot(a, r, h + 0.08)
+      F.lathe(x, y, q, [[0.012, 0], [0.018, 0.012], [0.05, 0.022], [0.056, 0.034], [0.05, 0.034], [0.024, 0.028], [0.024, 0.06], [0, 0.06]], brass, 14)
+      F.lathe(x, y, q + 0.055, [[0.0175, 0], [0.0175, 0.155], [0.013, 0.161], [0, 0.156]], taper, 12)
+      F.lathe(x, y, q + 0.214, [[0.002, 0], [0.011, 0.016], [0.0085, 0.038], [0, 0.074]], flame, 8)
+    })
+  }
+  // Six swept arms carry both rings from the turned stem.
+  times(6, (i) => {
+    const a = (i / 6) * 2 * pi + 0.1
+    arm(a, [[0.03, 1.16], [0.16, 1.2], [0.34, 1.05], [0.5, 0.82], [0.56, 0.68]])
+    arm(a, [[0.56, 0.64], [0.66, 0.5], [0.86, 0.3], [0.96, 0.16], [0.98, 0.06]])
+    arm(a, [[0.03, -0.1], [0.3, -0.16], [0.66, -0.13], [0.9, -0.04], [0.98, 0.02]])
+  })
+  F.lathe(u, v, z, [[0, -0.26], [0.02, -0.245], [0.03, -0.215], [0.014, -0.19], [0.05, -0.15], [0.066, -0.1], [0.04, -0.05], [0.018, 0], [0.018, 0.42], [0.036, 0.46], [0.02, 0.5], [0.02, 0.98], [0.05, 1.05], [0.062, 1.14], [0.04, 1.22], [0.014, 1.27]], brass, 24)
+  F.cord([[u, v, z + 1.26], [u, v, 6.46]], 0.011, brass, 8)
+  F.lathe(u, v, 6.38, [[0.13, 0], [0.13, 0.03], [0.05, 0.06]], brass, 28)
+  F.light(u, v, z - 0.35, 1.3, 5.4)
+  times(4, (i) => F.light(...spot((i * pi) / 2 + 0.4, 0.8, 0.5), 0.42, 2.6))
+}
 function jarTree(F, u, v, k = 1, tree = 1.3, pot = weathered) {
   F.solid(u, v, 0.6 * k, 0.6 * k)
   F.lathe(u, v, 0, smooth([[0.17, 0], [0.22, 0.08], [0.32, 0.32], [0.33, 0.48], [0.25, 0.68], [0.17, 0.77], [0.21, 0.83], [0.215, 0.85], [0.18, 0.85], [0.15, 0.78]], 4).map(([r, h]) => [r * k, h * k]), pot, 40)
@@ -286,14 +317,9 @@ export function caldarium() {
   }
   times(4, (i) => light(20.6 + i * 5.46, cy, 4.7, 1.7, 6.4))
 
-  // Tall brass lanterns hang on long chains down the middle of the room.
+  // Three great two-tier candle chandeliers hang down the middle of the room.
   const H = at(0, cy)
-  for (const x of [28.9, 33.2, 37.5]) {
-    lantern(H, x, 0, 3.25, 1.9)
-    H.cord([[x, 0, 4.28], [x, 0, 6.46]], 0.009, agedBrass, 8)
-    H.lathe(x, 0, 6.4, [[0.1, 0], [0.1, 0.03], [0.03, 0.05]], agedBrass, 24)
-    H.light(x, 0, 3.1, 1.7, 5.4)
-  }
+  for (const x of [28.4, 32.9, 37.4]) candleRings(H, x, 0, 3.3)
   // A border of green penny rounds edged in brass frames the pool like a rug.
   for (const s of sides) {
     box(cx, cy + s * 2.93, -0.001, 15.12, 0.28, 0.012, penny)
@@ -722,9 +748,9 @@ function iceRoom(x) {
   F.cord([[0.3, v + 0.3, 1.005], [0.5, v + 0.5, 1.135]], 0.011, brass, 10)
   F.ball(0.265, v + 0.265, 1.0, 0.078, 0.068, 0.036, brass, 18)
   // Meltwater runs to a ring drain round the basin, set in a band of green penny rounds edged in brass.
-  F.lathe(0, v, 0.004, [[0.8, 0.002], [1.02, 0.002]], penny, 96)
-  for (const r of [0.8, 1.02]) F.lathe(0, v, 0.004, [[r - 0.006, 0.004], [r + 0.006, 0.004]], brass, 96)
-  F.lathe(0, v, 0.004, [[0.74, 0.004], [0.8, 0.004]], brass, 72)
+  F.lathe(0, v, 0.004, [[1.02, 0.002], [0.8, 0.002]], material('7fa274', 46), 96)
+  for (const r of [0.8, 1.02]) F.lathe(0, v, 0.004, [[r + 0.006, 0.004], [r - 0.006, 0.004]], brass, 96)
+  F.lathe(0, v, 0.004, [[0.8, 0.004], [0.74, 0.004]], brass, 72)
   times(72, (i) => {
     const a = (i / 72) * 2 * pi
     F.box(Math.cos(a) * 0.77, v + Math.sin(a) * 0.77, 0.0095, 0.04, 0.012, 0.003, iron, a)
@@ -740,7 +766,7 @@ function iceRoom(x) {
   for (const y of [28.55, 29.25]) robeHook(E, e(y), 1.98)
   // The planter and lantern are the same warm brass as the scoop and bowls.
   jarTree(F, -1.72, 0.62, 0.8, 1.05, brass)
-  lantern(F, 1.7, 0.6, 0, 1.2, true, brass)
+  lantern(F, 1.7, 0.6, 0, 1.2, true, material('f0d79a', 3))
   for (const s of sides) wallLight(F, s * 1.72, 2.1)
   downlight(F, 0, 2.6, 1.3)
 }

@@ -181,14 +181,18 @@ function bar(F, u, v, z, w, tall = false) {
   for (const s of sides) F.box(u + (tall ? 0 : (s * w) / 2.6), v + 0.014, z + (tall ? (s * w) / 2.6 : 0), 0.009, 0.028, 0.009, brass)
 }
 // One door or drawer front. Shaker frames for oak, plain slabs for the taupe rooms.
-function front(F, u, z, w, h, v, col, { flat = false, pull = 'bar' } = {}) {
+function front(F, u, z, w, h, v, col, { flat = false, pull = 'bar', reed = false } = {}) {
   w -= 0.006
   h -= 0.006
   if (flat) F.box(u, v + 0.005, z, w, 0.01, h, col)
   else {
     const k = 0.058
     const [pw, ph] = [w - 2 * k, h - 2 * k]
-    F.sheet(Math.max(6, Math.ceil(pw / 0.05)), Math.max(6, Math.ceil(ph / 0.08)), (i, j) => [u + (i - 0.5) * pw, v + 0.012, z + (j - 0.5) * ph], col, () => [0, 1, 0])
+    if (reed) {
+      // Upright half-round reeds in place of the flat panel.
+      const n = Math.round(pw / 0.026)
+      F.sheet(n * 4, 5, (i, j) => [u + (i - 0.5) * pw, v + 0.005 + 0.011 * Math.sqrt(Math.abs(Math.sin(pi * n * i))), z + (j - 0.5) * ph], col, () => [0, 1, 0])
+    } else F.sheet(Math.max(6, Math.ceil(pw / 0.05)), Math.max(6, Math.ceil(ph / 0.08)), (i, j) => [u + (i - 0.5) * pw, v + 0.012, z + (j - 0.5) * ph], col, () => [0, 1, 0])
     for (const s of sides) {
       F.box(u + s * (w / 2 - k / 2), v + 0.012, z, k, 0.022, h, shade(col, 1.03))
       F.box(u, v + 0.012, z + s * (h / 2 - k / 2), w - 2 * k, 0.022, k, shade(col, 1.03))
@@ -197,7 +201,16 @@ function front(F, u, z, w, h, v, col, { flat = false, pull = 'bar' } = {}) {
   const f = v + (flat ? 0.01 : 0.023)
   if (pull === 'bar') bar(F, u, f, z + h / 2 - (flat ? 0.07 : 0.029), Math.min(0.2, w * 0.4))
   if (pull === 'left' || pull === 'right') bar(F, u + (pull === 'left' ? -1 : 1) * (w / 2 - 0.03), f, z, 0.32, true)
-  if (Array.isArray(pull)) F.ball(u + pull[0] * (w / 2 - 0.03), f + 0.014, z + pull[1] * (h / 2 - 0.09), 0.012, 0.014, 0.012, brass, 10)
+  if (Array.isArray(pull)) F.ball(u + pull[0] * (w / 2 - 0.03), f + 0.018, z + pull[1] * (h / 2 - 0.09), 0.018, 0.018, 0.018, brass, 10)
+}
+// A long, solid brass pull on two posts, with ball ends.
+export function grandPull(F, u, v, z, len = 0.34, r = 0.0115) {
+  F.cord([[u, v + 0.045, z - len / 2], [u, v + 0.045, z + len / 2]], r, brass, 12)
+  for (const s of sides) {
+    F.ball(u, v + 0.045, z + (s * len) / 2, r * 1.5, r * 1.5, r * 1.5, brass, 12)
+    F.cord([[u, v, z + s * (len / 2 - 0.045)], [u, v + 0.045, z + s * (len / 2 - 0.045)]], r * 0.8, brass, 10)
+    F.ball(u, v + 0.003, z + s * (len / 2 - 0.045), r * 1.8, 0.005, r * 1.8, brass, 12)
+  }
 }
 function tap(F, u, v, z) {
   F.lathe(u, v, z, [[0.026, 0], [0.026, 0.008], [0.017, 0.012], [0.017, 0.09], [0.012, 0.096]], brass, 18)
@@ -676,8 +689,8 @@ function suite({ x, back, dir, half, c, aesthetic, art, daylight }) {
 function slabs(x0, x1, y0, y1, n, m) {
   const F = at(0, 0),
     [w, d] = [(x1 - x0) / n, (y1 - y0) / m]
-  F.box((x0 + x1) / 2, (y0 + y1) / 2, 0, x1 - x0, y1 - y0, 0.006, material('e6e1d6', 17))
-  times(n, (i) => times(m, (j) => F.box(x0 + (i + 0.5) * w, y0 + (j + 0.5) * d, 0.002, w - 0.005, d - 0.005, 0.008, shade(material('fdfcf9', 17), vary(0.985, 1)))))
+  F.box((x0 + x1) / 2, (y0 + y1) / 2, 0.004, x1 - x0, y1 - y0, 0.008, material('e6e1d6', 17))
+  times(n, (i) => times(m, (j) => F.box(x0 + (i + 0.5) * w, y0 + (j + 0.5) * d, 0.007, w - 0.005, d - 0.005, 0.008, shade(material('fdfcf9', 17), vary(0.985, 1)))))
 }
 function vichy() {
   const F = at(11.55, 16),

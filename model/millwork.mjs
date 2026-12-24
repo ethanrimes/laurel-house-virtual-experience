@@ -235,7 +235,7 @@ const inFront = (x, y) => y > 35.6 && y < 41.3 && x < 47.3,
 const FEATURES = [
   [0, 21.9, 15.4, 22.32],
   [0, 19.2, 15.4, 19.6],
-  [0, 8.92, 15.4, 9.35],
+  [0, 9.0, 0.42, 15.95],
   [17.3, 12.75, 40.3, 13.16],
   [0, 6.8, 14, 7.19],
 ]
@@ -329,10 +329,11 @@ export function runner(F, u, v, w, d) {
 const porcelain = material('f7f5ee', 29),
   gilt = material('cbb584', 3)
 // A lidded ginger jar in white porcelain, hand painted with green branches.
-export function gingerJar(F, u, v, z, k = 1, lid = true) {
+export function gingerJar(F, u, v, z, k = 1, lid = true, tall = 1) {
   const body = smooth([[0.066, 0], [0.07, 0.012], [0.078, 0.05], [0.112, 0.14], [0.126, 0.205], [0.112, 0.265], [0.07, 0.298], [0.056, 0.305], [0.056, 0.33]], 3)
-  F.lathe(u, v, z, [[0, 0.002], [0.064, 0.002], ...body].map(([r, h]) => [r * k, h * k]), porcelain, 24)
-  if (!lid) return z + 0.32 * k
+  F.lathe(u, v, z, [[0, 0.002], [0.064, 0.002], ...body].map(([r, h]) => [r * k, h * k * tall]), porcelain, 24)
+  if (!lid) return z + 0.32 * k * tall
+  z += 0.33 * k * (tall - 1)
   F.lathe(u, v, z + 0.322 * k, smooth([[0.066, 0], [0.071, 0.012], [0.069, 0.03], [0.05, 0.058], [0.018, 0.072], [0.01, 0.078]], 2).map(([r, h]) => [r * k, h * k]), porcelain, 24)
   F.ball(u, v, z + 0.412 * k, 0.017 * k, 0.017 * k, 0.017 * k, porcelain, 12)
   return z + 0.43 * k
@@ -342,7 +343,7 @@ export function wallNiche(F, u, kind, haloArch, { half = 0.43, back = 0.084, fac
   const
     rise = half,
     ringed = 0.085,
-    deep = back < face ? face - back + 0.05 : 0.13
+    deep = back < face ? face - back + 0.07 : 0.19
   feature(F, 'gap', u, face, 2 * (half + ringed) + 0.02, 1, spring + rise + 0.1, back < face ? { recess: true, half, base, spring, rise } : {})
   haloArch(F, u, back, { half, base, spring, rise, fill: paper ?? softDamask, trim, ring: ringed, proud: deep, sill: false, power: 0.8, quiet: true })
   const out = back + deep
@@ -353,18 +354,19 @@ export function wallNiche(F, u, kind, haloArch, { half = 0.43, back = 0.084, fac
   F.box(u, (back + reach) / 2, base - 0.014, 2 * half + 0.26, reach - back, 0.028, trim)
   F.box(u, (back + reach) / 2 - 0.012, base - 0.04, 2 * half + 0.22, reach - back - 0.024, 0.026, trim)
   if (base < 1.2) for (const s of sides) F.cord([[u + s * (half - 0.04), out - 0.035, base - 0.2], [u + s * (half - 0.04), out - 0.02, base - 0.15], [u + s * (half - 0.04), out + 0.025, base - 0.06]], 0.028, trim, 10)
-  const v = back + 0.145
+  // Every jar is narrower than the niche is deep, so it stands fully inside.
+  const v = back + 0.012 + Math.min(0.094, (deep - 0.012) / 2)
   if (kind % 3 === 0) {
     // One tall jar between two small ones.
-    gingerJar(F, u, v, base, 1.5)
-    for (const s of sides) gingerJar(F, u + s * 0.285, v + 0.01, base, 0.78)
+    gingerJar(F, u, v, base, 0.7, true, 1.75)
+    for (const s of sides) gingerJar(F, u + s * 0.225, v, base, 0.56, true, 1.1)
   } else if (kind % 3 === 1) {
-    gingerJar(F, u, v, base, 0.98, false)
-    hydrangeas(F, u, v, base + 0.13, 0.82, 9, { vase: false })
+    gingerJar(F, u, v, base, 0.7, false, 1.35)
+    hydrangeas(F, u, v, base + 0.16, 0.6, 7, { vase: false })
   } else {
-    gingerJar(F, u - 0.1, v, base, 1.2, false)
-    branches(F, u - 0.1, v, base + 0.3, 0.5, false)
-    gingerJar(F, u + 0.22, v + 0.01, base, 0.86)
+    gingerJar(F, u - 0.1, v, base, 0.7, false, 1.5)
+    branches(F, u - 0.1, v, base + 0.3, 0.42, false)
+    gingerJar(F, u + 0.17, v, base, 0.62, true, 1.05)
   }
   F.box(u, back + 0.02, base + 0.006, 2 * half - 0.05, 0.012, 0.01, gilt)
 }

@@ -51,7 +51,7 @@ for (const r of spaces) {
             ? 'hall vertical'
             : r.id === 3 || r.id === 21
               ? 'hall'
-              : r.id <= 9
+              : r.id <= 9 || r.id > 25
                 ? 'spa'
                 : ''
   Object.assign(button.style, {
@@ -99,11 +99,17 @@ async function prepare(room) {
   loading.hidden = true
   enter.textContent = 'Checking availability…'
   let url
-  try {
-    url = await checkRenderer(room ?? spaces[15])
-  } catch {
-    if (request === generation) unavailable(room)
-    return
+  // Loading a new version takes the renderer away for under a minute, so wait for it to return.
+  for (let tries = 0; !url; tries++) {
+    try {
+      url = await checkRenderer(room ?? spaces[15])
+    } catch {
+      if (request !== generation) return
+      if (tries === 9) return unavailable(room)
+      enter.textContent = 'Refreshing the house…'
+      await new Promise((done) => setTimeout(done, 5000))
+      if (request !== generation) return
+    }
   }
   if (request !== generation) return
   retryRoom = null

@@ -86,10 +86,10 @@ export const layout = [
     8.9,
     15.4,
     7.1,
-    9.6,
-    11.9,
-    -66,
-    'Walnut NOHRD towers stand between lit shelves of weights, with a WaterRower, Power Plate and assisted-stretch table. Beyond are the red-light room and the dry float room.',
+    14.3,
+    11.75,
+    -80,
+    'Green built-ins with arched openings and reeded doors hold the weights, between walnut NOHRD towers, with a WaterRower, Power Plate and assisted-stretch table. Two pairs of doors open to the private red light and dry float rooms.',
   ],
   [
     'Spa Gallery',
@@ -289,6 +289,28 @@ export const layout = [
     40,
     'Deliveries arrive at an outside loading door. An industrial laundry, open shelves of folded linens and robes, a folding table and four screened workstations keep the house running.',
   ],
+  [
+    'Red Light Room',
+    7.66,
+    12.88,
+    3.2,
+    3.12,
+    9.26,
+    13.4,
+    180,
+    'A private room with its own doors. Members lie beneath an open canopy of red and near-infrared light, with no attendant.',
+  ],
+  [
+    'Dry Float Room',
+    10.86,
+    12.88,
+    4.54,
+    3.12,
+    11.3,
+    13.5,
+    112,
+    'A private room with its own doors. A warm membrane holds each member weightless while they stay dry, with no attendant.',
+  ],
 ].map(([name, x, y, w, h, px, py, yaw, description], id) => ({
   id,
   name,
@@ -308,5 +330,6 @@ export const spaces = layout.map((r) => ({
   h: plan(r.y + r.h) - plan(r.y),
   py: r.id === 3 ? r.py : plan(r.py),
 }))
+// The two private rooms lie inside the Longevity Studio, so the last match wins.
 export const findRoom = (x, y) =>
-  spaces.find((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h) || spaces[0]
+  spaces.filter((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h).pop() || spaces[0]

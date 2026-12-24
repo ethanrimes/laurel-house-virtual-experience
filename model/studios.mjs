@@ -1,7 +1,7 @@
-import { material, shade, box, padded, light, solid, pi } from './mesh.mjs'
+import { material, shade, box, padded, light, solid, letterQuads, pi } from './mesh.mjs'
 import { at, times, sides, vary, smooth, branches, folded, books, weave } from './boutique.mjs'
 import { glassVase, cushion, gardenArch } from './bistro.mjs'
-import { outline, cloth, across, front, drumSconce, gardenWindow, votive, rug, picture, downlight, slabs } from './suites.mjs'
+import { outline, cloth, across, front, grandPull, drumSconce, gardenWindow, votive, rug, picture, downlight, slabs } from './suites.mjs'
 import { clad, drum, oliveTree, cageLantern, jar, ivy, FACE } from './parlors.mjs'
 import { haloArch, cove, pictureLight, underglow, glow, ember } from './layers.mjs'
 import { feature } from './millwork.mjs'
@@ -104,22 +104,23 @@ const props = {
   },
 }
 // Arched white nook, papered at the back: cupboards below, open shelves above, each lit from beneath.
-function nook(F, u, half, rows, { spring = 2.2, depth = 0.34 } = {}) {
+function nook(F, u, half, rows, { spring = 2.2, depth = 0.34, col = joinery, fill = paper, grand = false } = {}) {
   const base = 0.86,
     top = spring + half * 0.8,
     v0 = FACE + 0.04,
     w = 2 * half
-  haloArch(F, u, v0, { half, base, spring, rise: half * 0.8, fill: paper, trim: joinery, ring: 0.1, proud: depth, sill: false, power: 0.9 })
+  haloArch(F, u, v0, { half, base, spring, rise: half * 0.8, fill, trim: col, ring: 0.1, proud: depth, sill: false, power: 0.9 })
   F.solid(u, v0 + depth / 2 + 0.03, w + 0.24, depth + 0.06)
-  F.box(u, v0 + depth / 2 + 0.02, base / 2, w + 0.2, depth + 0.04, base, joinery)
-  F.box(u, v0 + depth / 2 + 0.03, base - 0.015, w + 0.26, depth + 0.1, 0.04, joinery)
-  times(4, (i) => front(F, u - half * 1.1 + ((i + 0.5) * w * 1.1) / 4, 0.45, (w * 1.1) / 4, 0.72, v0 + depth + 0.04, joinery, { pull: [i % 2 ? -1 : 1, 1] }))
+  F.box(u, v0 + depth / 2 + 0.02, base / 2, w + 0.2, depth + 0.04, base, col)
+  F.box(u, v0 + depth / 2 + 0.03, base - 0.015, w + 0.26, depth + 0.1, 0.04, col)
+  times(4, (i) => front(F, u - half * 1.1 + ((i + 0.5) * w * 1.1) / 4, 0.45, (w * 1.1) / 4, 0.72, v0 + depth + 0.04, col, { pull: grand ? '' : [i % 2 ? -1 : 1, 1], reed: grand }))
+  if (grand) for (const s of sides) for (const t of sides) grandPull(F, u + s * half * 0.55 + t * 0.03, v0 + depth + 0.064, 0.5, 0.36, 0.0125)
   const step = (top - base - 0.18) / rows.length
   rows.forEach((name, r) => {
     const z = base + 0.005 + r * step,
       reach = z + 0.02 < spring ? half : half * Math.sqrt(Math.max(0, 1 - ((z + 0.02 - spring) / (half * 0.8)) ** 2))
     if (r) {
-      F.box(u, v0 + depth / 2 - 0.02, z - 0.02, 2 * reach, depth - 0.05, 0.035, joinery)
+      F.box(u, v0 + depth / 2 - 0.02, z - 0.02, 2 * reach, depth - 0.05, 0.035, col)
       F.box(u, v0 + 0.05, z - 0.042, 2 * reach - 0.06, 0.014, 0.01, ember)
       times(2, (i) => F.light(u + (i - 0.5) * reach, v0 + 0.13, z - 0.1, 0.24, 0.95))
     }
@@ -384,6 +385,78 @@ function stretchTable(x, y) {
   for (const s of sides) F.sheet(26, 2, (i, j) => [s * (0.35 + 0.015 * (1 - j * j)), -0.78 + Math.cos(i * 2 * pi) * 0.1 * j, 0.72 + Math.sin(i * 2 * pi) * 0.1 * j], sheet, () => [s, 0, 0])
   across(F, 0, 0.2, 0.8, { half: 0.43, top: 0.63, edge: 0.07, crown: 0, lift: 0.014, drop: 0.4, col: sage, fringe: true, slant: 0.05 })
 }
+const laurel = material('3c4a2c', 19),
+  softWhite = material('f0eee4', 16),
+  ivoryInk = material('fbf3df', 4)
+// A green built-in with an arched, moulded opening over reeded shaker doors.
+function archCabinet(F, u, w, set) {
+  const [back, face, deck, top] = [FACE + 0.02, 0.5, 0.84, 3.36],
+    half = w / 2 - 0.115,
+    spring = 2.42,
+    rise = 0.5,
+    arch = (t) => [-half * Math.cos(t * pi), spring + rise * Math.sin(t * pi)]
+  F.solid(u, 0.26, w, 0.52)
+  F.box(u, (back + face - 0.03) / 2, 0.05, w - 0.02, face - back - 0.03, 0.1, laurel)
+  F.box(u, (back + face) / 2, 0.45, w, face - back, 0.72, laurel)
+  F.box(u, (back + face) / 2 + 0.012, deck - 0.018, w + 0.03, face - back + 0.03, 0.036, laurel)
+  for (const s of sides) {
+    front(F, u + (s * (w - 0.04)) / 4, 0.455, (w - 0.04) / 2, 0.67, face, laurel, { pull: '', reed: true })
+    grandPull(F, u + s * 0.034, face + 0.024, 0.52, 0.42, 0.0135)
+    // Sides, and the front stiles beside the opening.
+    F.box(u + s * (w / 2 - 0.02), (back + face) / 2, (deck + top) / 2, 0.04, face - back, top - deck, laurel)
+    F.box(u + s * (w / 2 - 0.0575), face - 0.012, (deck + top) / 2, 0.115, 0.03, top - deck, laurel)
+    F.box(u + s * (w / 2 - 0.0575), face + 0.008, 0.93, 0.13, 0.03, 0.15, laurel)
+    F.box(u + s * (w / 2 - 0.0575), face + 0.01, spring - 0.01, 0.135, 0.036, 0.05, laurel)
+    F.box(u + s * (w / 2 - 0.0575), face + 0.006, (1.0 + spring) / 2, 0.055, 0.014, spring - 1.16, laurel)
+  }
+  // The back stands clear of the chair rail on the wall behind it.
+  F.box(u, back + 0.04, (deck + top) / 2, w - 0.06, 0.08, top - deck, shade(laurel, 1.12))
+  // The wall of the cabinet above the arch, the curved reveal, and two mouldings round it.
+  F.sheet(44, 5, (i, j) => { const [x, h] = arch(Math.min(1, Math.max(0, i))); return [u + x, face + 0.003, h + (top - h) * j] }, laurel, () => [0, 1, 0])
+  F.sheet(44, 2, (i, j) => { const [x, h] = arch(Math.min(1, Math.max(0, i))); return [u + x, face - 0.09 + 0.093 * j, h] }, laurel, (i, j, q) => [u - q[0], 0, spring - q[2] - 0.01])
+  for (const [g, r] of [[0.022, 0.011], [0.062, 0.016]]) F.cord(Array.from({ length: 41 }, (_, k) => { const a = (k / 40) * pi; return [u - (half + g) * Math.cos(a), face + 0.006, spring + (rise + g) * Math.sin(a)] }), r, laurel, 8)
+  F.box(u, face + 0.016, spring + rise + 0.045, 0.085, 0.045, 0.17, laurel)
+  for (const [q, d, t] of [[top - 0.02, 0.02, 0.05], [top + 0.03, 0.045, 0.05], [top + 0.075, 0.075, 0.04]]) F.box(u, (back + face + d) / 2, q, w + 2 * d - 0.02, face - back + d, t, laurel)
+  set.forEach((name, r) => {
+    const z = deck + r * 0.5
+    if (r) F.box(u, (back + face) / 2 - 0.045, z - 0.016, w - 0.07, face - back - 0.09, 0.034, laurel)
+    F.box(u, back + 0.1, z + 0.455, w - 0.12, 0.014, 0.01, ember)
+    for (const s of sides) F.light(u + s * 0.32, back + 0.2, z + 0.4, 0.5, 1.15)
+    props[name](F, u, w - 0.3, 0.29, z + 0.002)
+  })
+  F.light(u, face + 0.5, 2.7, 0.35, 1.8)
+}
+// A private treatment room: a pair of arched doors standing open, with a brass name plate outside.
+function privateDoors(x, y, name, plate, folded = false) {
+  const [W, spring, rise] = [0.72, 2.24, 0.75]
+  // A stone saddle where the oak meets the tile.
+  at(x, y).box(0, 0, 0.006, 1.5, 0.2, 0.014, material('ece6da', 17))
+  for (const s of sides) {
+    // One leaf of the float room's pair lies back against the wall, clear of the bed.
+    const flat = folded && s < 0,
+      G = at(x + s * (flat ? 0.76 : 0.725), y + (flat ? 0.14 : 0.1), flat ? pi - 0.03 : Math.atan2(0.985, s * 0.17)),
+      head = (d) => spring + rise * Math.sqrt(Math.max(0, 1 - ((W - d) / 0.75) ** 2)) - 0.02
+    G.solid(W / 2, 0, W, 0.05)
+    for (const t of sides) {
+      G.sheet(14, 16, (i, j) => [W * i, t * 0.022, 0.012 + (head(W * i) - 0.012) * j], softWhite, () => [0, t, 0])
+      const bead = (pts) => G.cord(pts.map(([d, h]) => [d, t * 0.022, h]), 0.0095, softWhite, 6)
+      for (const [a, b] of [[0.18, 0.92], [1.1, 2.1]]) for (const [p, q] of [[[0.11, a], [0.61, a]], [[0.61, a], [0.61, b]], [[0.61, b], [0.11, b]], [[0.11, b], [0.11, a]]]) bead([p, q])
+      // The lower panel is reeded, like the cabinets.
+      G.sheet(76, 4, (i, j) => [0.13 + 0.46 * i, t * (0.0225 + 0.009 * Math.sqrt(Math.abs(Math.sin(pi * 19 * i)))), 0.2 + 0.7 * j], softWhite, () => [0, t, 0])
+      G.box(W - 0.06, t * 0.027, 1.05, 0.055, 0.01, 0.34, brass)
+      G.cord([[W - 0.06, t * 0.03, 1.09], [W - 0.06, t * 0.08, 1.09], [W - 0.085, t * 0.088, 1.09], [W - 0.2, t * 0.088, 1.092]], 0.0115, brass, 12)
+    }
+    G.sheet(14, 1, (i, j) => [W * i, (j - 0.5) * 0.044, head(W * i)], softWhite, () => [0, 0, 1])
+    for (const d of [0, W]) G.sheet(1, 10, (i, j) => [d, (i - 0.5) * 0.044, 0.012 + (head(d) - 0.012) * j], softWhite, () => [d ? 1 : -1, 0, 0])
+    for (const h of [0.35, 1.25, 2.1]) G.lathe(0, 0, h, [[0.014, 0], [0.014, 0.13]], brass, 12)
+  }
+  const [D, u] = plate
+  feature(D, 'stile', u, FACE, 0.34, 1.42, 1.64)
+  D.box(u, FACE + 0.02, 1.53, 0.3, 0.014, 0.14, brass)
+  D.box(u, FACE + 0.026, 1.53, 0.28, 0.012, 0.12, laurel)
+  D.print(u, FACE + 0.0335, 1.54, 1, letterQuads(name, 0.034), ivoryInk)
+  D.print(u, FACE + 0.0335, 1.494, 1, letterQuads('Private', 0.018), ivoryInk)
+}
 function redLightBed(F) {
   // Local frame: u along the bed, v out from the back wall.
   F.solid(0, 0.78, 2.4, 1.06)
@@ -484,31 +557,19 @@ function trainingBench(x, y, turn) {
 }
 function longevity() {
   const [W, E, S, N, M] = [0, 15.4, 8.9, 16, 12.88]
-  const [A] = clad('south', S, W + 0.08, E - 0.08, [[12, 1.5]], cream)
+  const [A] = clad('south', S, W + 0.08, E - 0.08, [[12, 1.5]], softWhite)
   const [B, b] = clad('west', W, S + 0.08, N - 0.08, [], cream)
-  const [C, c] = clad('north', N, W + 0.08, 7.58, [], cream)
-  const [D, d] = clad('north', M, 7.74, E - 0.08, [[9.24, 1.5], [12.76, 1.5]], cream)
-  const [H, h] = clad('east', E, S + 0.08, M - 0.08, [[12, 1.5]], cream)
-  const [K, k] = clad('east', 7.66, M + 0.08, N - 0.08, [], cream)
+  const [C, c] = clad('north', N, W + 0.08, 7.58, [], softWhite)
+  const [D, d] = clad('north', M, 7.74, E - 0.08, [[9.24, 1.5], [12.76, 1.5]], softWhite)
+  const [H, h] = clad('east', E, S + 0.08, M - 0.08, [[12, 1.5]], softWhite)
+  const [K, k] = clad('east', 7.66, M + 0.08, N - 0.08, [], softWhite)
   const F = at(0, 0)
-  // Cable towers between lit shelves of weights.
-  for (const [i, u] of [0.95, 3.4, 5.9, 8.4].entries()) {
-    const w = 1.36,
-      set = [['chrome', 'chrome', 'bells', 'urn'], ['bells', 'chrome', 'balls', 'ivy'], ['chrome', 'chrome', 'bells', 'urn'], ['mats', 'bells', 'towels', 'ivy']][i]
-    F.solid(u, S + 0.28, w, 0.4)
-    A.box(u, 0.28, 0.38, w, 0.4, 0.76, white)
-    for (const s of sides) front(A, u + (s * w) / 4, 0.4, w / 2, 0.66, 0.48, white, { pull: [-s, 1] })
-    A.box(u, 0.28, 3.1, w, 0.4, 0.62, white)
-    for (const s of sides) A.box(u + s * (w / 2 - 0.02), 0.28, 1.78, 0.04, 0.4, 2.06, white)
-    A.box(u, FACE + 0.064, 1.78, w - 0.06, 0.028, 2.04, paper)
-    set.forEach((name, r) => {
-      const z = 0.76 + r * 0.51
-      A.box(u, 0.3, z + 0.012, w - 0.07, 0.36, 0.026, white)
-      A.box(u, FACE + 0.09, z + 0.488, w - 0.12, 0.014, 0.01, ember)
-      for (const s of sides) A.light(u + s * 0.32, FACE + 0.18, z + 0.4, 0.42, 1.1)
-      props[name](A, u, w - 0.2, 0.33, z + 0.026)
-    })
-  }
+  // Cable towers between four green built-ins, each with an arched opening and reeded doors.
+  for (const [i, u] of [0.95, 3.4, 5.9, 8.4].entries())
+    archCabinet(A, u, 1.42, [['chrome', 'chrome', 'bells', 'urn'], ['bells', 'chrome', 'balls', 'ivy'], ['chrome', 'chrome', 'bells', 'urn'], ['mats', 'bells', 'towels', 'ivy']][i])
+  // Two private rooms, each entered through its own pair of doors.
+  privateDoors(9.24, M, 'Red Light', [D, d(8.05)])
+  privateDoors(12.76, M, 'Dry Float', [D, d(13.95)], true)
   for (const u of [2.17, 4.65, 7.15]) {
     tower(A, u)
     A.light(u, 0.75, 3.1, 0.8, 2.6)
@@ -530,7 +591,7 @@ function longevity() {
   // Stretching beside the outside wall, where the windows are real.
   for (const y of [10.75, 14.35]) gardenWindow(B, daylight, b(y), 0.86, FACE + 0.055, { base: 0.5, top: 3, gather: 0.42 })
   stretchTable(3.55, 13.75)
-  nook(C, c(3.7), 1, ['floorwork', 'free', 'boxes', 'trailing'], { spring: 2.24 })
+  nook(C, c(3.7), 1, ['floorwork', 'free', 'boxes', 'trailing'], { spring: 2.24, col: laurel, fill: laurel, grand: true })
   for (const x of [2.1, 5.3]) drumSconce(C, c(x), FACE, 1.85)
   picture(C, c(6.3), FACE + 0.03, 1.95, 0.66, 0.9)
   const M2 = k(14.44)
@@ -554,7 +615,7 @@ function longevity() {
 
   // The red-light room.
   const R = at(9.26, N, pi)
-  for (const [G, u, w, v] of [[at(9.26, N, pi), 0, 3.1, 0], [at(7.66, 14.44, -pi / 2), 0, 3, 0], [at(10.86, 14.44, pi / 2), 0, 3, 0]]) G.box(u, 0.125, 1.725, w, 0.09, 3.45, honed)
+  for (const [G, u, w, v] of [[at(9.26, N, pi), 0, 3.1, 0], [at(7.66, 14.44, -pi / 2), 0, 3, 0], [at(10.86, 14.44, pi / 2), 0, 3, 0]]) G.box(u, 0.125, 1.82, w, 0.09, 3.64, material('d9d0c2', 15))
   slabs(7.76, 10.76, 12.97, 15.9, 3, 3)
   // An oil landscape under its own light, hung beside the open canopy.
   R.box(-0.74, 0.2, 2.3, 1.2, 0.05, 0.86, material('ffffff', 10))
@@ -563,7 +624,7 @@ function longevity() {
     R.box(-0.74, 0.215, 2.3 + s * 0.465, 1.33, 0.09, 0.07, brass)
   }
   pictureLight(R, -0.74, 0.25, 2.86, 0.6)
-  drumSconce(R, 0.95, 0.17, 1.95)
+  drumSconce(R, 0.95, 0.17, 1.95, 0.4)
   redLightBed(at(9.26, N - 0.2, pi))
   const V = at(10.86, 14.44, pi / 2)
   for (const s of [1]) {
@@ -571,27 +632,29 @@ function longevity() {
     R.lathe(-1.28, 2.1, 0, [[0.17, 0], [0.17, 0.488], [0.176, 0.49], [0.176, 0.5], [0, 0.5]], brass, 32)
     glassVase(R, -1.28, 2.1, 0.5, 0.66, 7)
   }
-  drumSconce(V, -0.75, 0.17, 1.85)
+  drumSconce(V, -0.75, 0.17, 1.85, 0.4)
   downlight(F, 9.26, 13.6, 0.9)
   const Y = at(7.66, 14.44, -pi / 2)
-  drumSconce(Y, 0.75, 0.17, 1.85)
+  drumSconce(Y, 0.75, 0.17, 1.85, 0.4)
 
   // The dry float room.
-  clad('north', N, 10.94, 15.32, [], cream)
-  clad('south', M, 10.94, 15.32, [[12.76, 1.5]], cream)
-  clad('west', 10.86, 12.96, 15.92, [], cream)
-  clad('east', E, 12.96, 15.92, [], cream)
+  clad('north', N, 10.94, 15.32, [], softWhite)
+  clad('south', M, 10.94, 15.32, [[12.76, 1.5]], softWhite)
+  clad('west', 10.86, 12.96, 15.92, [], softWhite)
+  clad('east', E, 12.96, 15.92, [], softWhite)
   slabs(10.96, 15.3, 12.97, 15.9, 4, 3)
-  dryFloat(12.75, 14.15)
+  dryFloat(12.75, 14.44)
   const O = at(13.13, N, pi)
   O.solid(0, 0.4, 3.2, 0.46)
-  O.box(0, 0.4, 0.45, 3.2, 0.44, 0.82, joinery)
-  times(6, (i) => front(O, -1.6 + ((i + 0.5) * 3.2) / 6, 0.47, 3.2 / 6, 0.74, 0.625, joinery, { pull: [i % 2 ? -1 : 1, 1] }))
+  O.box(0, 0.4, 0.45, 3.2, 0.44, 0.82, laurel)
+  times(6, (i) => front(O, -1.6 + ((i + 0.5) * 3.2) / 6, 0.47, 3.2 / 6, 0.74, 0.625, laurel, { pull: '', reed: true }))
+  times(6, (i) => grandPull(O, -1.6 + ((i + 0.5) * 3.2) / 6 + (i % 2 ? -1 : 1) * 0.234, 0.649, 0.52, 0.34, 0.0125))
   O.box(0, 0.41, 0.885, 3.26, 0.5, 0.045, stone)
-  for (const s of sides) O.box(s * 1.05, 0.195, 1.25, 1.1, 0.03, 0.7, stone)
+  for (const s of sides) O.box(s * 1.05, 0.205, 1.25, 1.1, 0.09, 0.7, stone)
   for (const s of sides) {
-    O.box(s * 1.05, 0.33, 2.3, 1.1, 0.32, 1.3, joinery)
-    for (const t of sides) front(O, s * 1.05 + t * 0.275, 2.3, 0.55, 1.24, 0.49, joinery, { pull: [-t, -1] })
+    O.box(s * 1.05, 0.33, 2.3, 1.1, 0.32, 1.3, laurel)
+    for (const t of sides) front(O, s * 1.05 + t * 0.275, 2.3, 0.55, 1.24, 0.49, laurel, { pull: '' })
+    for (const t of sides) grandPull(O, s * 1.05 + t * 0.032, 0.514, 1.95, 0.3, 0.0125)
     underglow(O, s * 1.05, 0.3, 1.64, 1, { power: 0.34 })
   }
   haloArch(O, 0, 0.19, { half: 0.44, base: 0.908, spring: 2.1, fill: stone, trim: cream, ring: 0.05, proud: 0.05, sill: false, power: 0.7 })

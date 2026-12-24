@@ -1,5 +1,5 @@
 import { material, shade, letterQuads, pi } from './mesh.mjs'
-import { at, times, sides, vary, smooth, scaled, plate, bowl, hydrangeas, gardenRoses, branches, sprig, topiary, candle } from './boutique.mjs'
+import { at, times, sides, vary, smooth, scaled, plate, bowl, hydrangeas, branches, weave, sprig, topiary, candle } from './boutique.mjs'
 import { softDamask } from './millwork.mjs'
 import { feature, gingerJar } from './millwork.mjs'
 import { clad } from './parlors.mjs'
@@ -28,10 +28,10 @@ const marble = material('ffffff', 23),
   paper = material('fbf8f1'),
   foliage = material('5d7a4a')
 // Bakery colours
-const crust = material('dba458'),
-  golden = material('c98840'),
-  crumb = material('f6e8c8'),
-  biscuit = material('e5bd7c'),
+const crust = material('d49a55', 49),
+  golden = material('bd7d3e', 49),
+  crumb = material('efdcb4', 49),
+  biscuit = material('dcb277', 49),
   cream = material('fffaf0'),
   chocolate = material('5a3a2a'),
   raspberry = material('bb2f40'),
@@ -237,13 +237,6 @@ export function glassVase(F, u, v, z, k, heads, options = {}) {
   })
   if (!options.bare) hydrangeas(F, u, v, z, k, heads, { vase: false, tones: creamTones, core: 0.96, full: 1.14, ...options })
 }
-// The Bistro's cut flowers: garden roses in coral, pink, butter, apricot and lavender.
-const garden = ['eeaea6', 'f3d98c', 'ea8f78', 'f8eedd', 'c3b4dc', 'f2bd8e', 'd97b8c']
-function posy(F, u, v, z, k, blooms = 6, from = 0) {
-  glassVase(F, u, v, z, k, 5, { bare: true })
-  gardenRoses(F, u, v, z + 0.27 * k, 0.25 * k, { blooms, buds: 4, tall: 1, tones: garden.map((_, i) => garden[(i * 3 + from) % 7]) })
-}
-
 // ---- The bakery ----
 function berry(F, u, v, z, r = 0.011) {
   F.ball(u, v, z + r, r, r, r * 1.1, raspberry, 8)
@@ -570,26 +563,21 @@ function banquette(F, from, to, pillows) {
 // ---- The marble counter ----
 const black = material('23221f', 6)
 // A low porcelain bowl of garden flowers in pink, coral, butter yellow, lavender and cream.
-function gardenBowl(F, u, v, z) {
-  F.lathe(u, v, z, smooth([[0.075, 0], [0.08, 0.012], [0.135, 0.05], [0.165, 0.11], [0.158, 0.112], [0.12, 0.06], [0, 0.04]], 3), porcelain, 40)
-  goldLine(F, u, v, z + 0.111, 0.163, 0.003)
-  gardenRoses(F, u, v, z + 0.105, 0.24, { blooms: 17, buds: 11, tall: 0.95, tones: garden })
-}
 // ---- The kitchen shelves ----
 // A lidded glass jar filled with one kind of fruit.
 const fruits = {
-  lemon: ['ecc94f', 0.0235, 1.22],
-  orange: ['e08b30', 0.0285, 1],
-  lime: ['8fae45', 0.0235, 1.1],
-  apple: ['b13a30', 0.0295, 1],
-  plum: ['6b3a5a', 0.0235, 1.05],
-  pear: ['b9bd62', 0.027, 1],
-  cherry: ['94202b', 0.0155, 1],
-  apricot: ['eba65a', 0.025, 1],
+  lemon: ['d4b356', 0.0235, 1.22],
+  orange: ['bf7633', 0.0285, 1],
+  lime: ['74843f', 0.0235, 1.1],
+  apple: ['8a332a', 0.0295, 1],
+  plum: ['46303a', 0.0235, 1.05],
+  pear: ['a5a566', 0.027, 1],
+  cherry: ['5e1d20', 0.0155, 1],
+  apricot: ['cf9a62', 0.025, 1],
 }
 function fruitJar(F, u, v, z, kind, k = 1) {
   const [hex, r, long] = fruits[kind],
-    col = material(hex),
+    col = material(hex, 50),
     [R, H] = [0.082 * k, 0.225 * k]
   F.lathe(u, v, z, [[0, 0.003], [R * 0.94, 0.003], [R, 0.012], [R, H], [R * 0.9, H + 0.014], [R * 0.9, H + 0.022]], glass, 30)
   F.lathe(u, v, z + H + 0.02, [[R * 0.97, 0], [R * 0.97, 0.02], [R * 0.92, 0.024], [0, 0.024]], shelfWood, 28)
@@ -610,7 +598,7 @@ function fruitJar(F, u, v, z, kind, k = 1) {
 }
 // A pot of living herbs: basil, rosemary, thyme, mint or chives.
 function herbPot(F, u, v, z, kind, k = 1) {
-  const clay = kind % 2 ? material('f3eee2') : material('c98f6b')
+  const clay = kind % 2 ? material('f3eee2') : material('a98a72')
   F.lathe(u, v, z, scaled([[0.05, 0], [0.066, 0.085], [0.073, 0.087], [0.073, 0.108], [0.064, 0.108], [0.062, 0.096], [0, 0.096]], k), clay, 26)
   F.lathe(u, v, z + 0.094 * k, [[0.062 * k, 0], [0, 0.004]], material('4a3a2c'), 18)
   const up = z + 0.095 * k,
@@ -633,101 +621,137 @@ function herbPot(F, u, v, z, kind, k = 1) {
     })
   })
 }
-// A glass case with a front that arches out and over, divided into sections by slim black bars.
-function pastryCase(F, u, z, w) {
-  const d = 0.5,
-    v = 0.12,
-    h = 0.42,
-    front = v + d / 2,
-    back = v - d / 2,
-    lip = 0.13,
-    crest = 0.1,
-    lanes = 4,
-    lane = (w - 0.1) / lanes
-  // The front runs straight up a little, then sweeps back to the flat top.
-  const angle = (t) => (Math.max(0, t - 0.2) / 0.8) * (pi / 2)
+// A pastry case built into the counter, as in a patisserie: a marble base, a front of glass
+// that arches back to a marble ledge, slim black divisions, and three lit levels inside.
+const tin = material('d8d9d4', 3),
+  slate = material('5b5c55'),
+  board = material('b08d66', 2)
+function pastryCase(F, u, w, side) {
+  const [z, h, front, back, crest, lip] = [0.47, 0.8, 0.385, -0.37, 0.06, 0.34],
+    lanes = 3,
+    lane = w / lanes
+  const angle = (t) => (Math.max(0, t - 0.36) / 0.64) * (pi / 2)
   const sweep = (t, off = 0) => {
     const a = angle(t)
-    return t < 0.2 ? [front - 0.008 + off, z + 0.034 + (lip - 0.034) * (t / 0.2)] : [crest + (front - 0.008 - crest + off) * Math.cos(a), z + lip + (h - 0.006 - lip + off) * Math.sin(a)]
+    return t < 0.36 ? [front + off, z + lip * (t / 0.36)] : [crest + (front - crest + off) * Math.cos(a), z + lip + (h - lip + off) * Math.sin(a)]
   }
-  F.box(u, v, z + 0.016, w, d, 0.032, black)
-  F.box(u, v, z + 0.036, w - 0.05, d - 0.05, 0.01, marble)
-  F.sheet(4, 20, (i, j) => {
-    const [y, q] = sweep(j)
-    return [u + (i - 0.5) * (w - 0.03), y, q]
-  }, glass, (i, j) => [0, Math.cos(angle(j)), Math.sin(angle(j))])
-  for (const s of sides) F.sheet(3, 20, (i, j) => {
-    const [y, q] = sweep(j)
-    return [u + s * (w / 2 - 0.006), back + (y - back) * i, q]
-  }, glass, () => [s, 0, 0])
-  F.sheet(4, 1, (i, j) => [u + (i - 0.5) * (w - 0.03), back + (crest - back) * j, z + h - 0.006], glass, () => [0, 0, 1])
-  // Black bars follow the curve between the sections, with one along the middle and the crest.
+  F.box(u, 0, z - 0.012, w, 0.77, 0.03, marble)
+  F.box(u, -0.02, z + 0.006, w - 0.03, 0.7, 0.008, tin)
+  // The curved front, and glass at each end.
+  F.sheet(6, 26, (i, j) => { const [y, q] = sweep(j); return [u + (i - 0.5) * (w - 0.01), y, q] }, glass, (i, j) => [0, Math.cos(angle(j)), Math.sin(angle(j))])
+  for (const s of sides) F.sheet(4, 26, (i, j) => { const [y, q] = sweep(j); return [u + s * (w / 2 - 0.004), back + (y - back) * i, q] }, glass, () => [s, 0, 0])
   for (let n = 0; n <= lanes; n++) {
-    const x = n === 0 ? u - w / 2 + 0.008 : n === lanes ? u + w / 2 - 0.008 : u - w / 2 + 0.05 + lane * n,
-      thick = n % lanes ? 0.0062 : 0.0088
-    F.cord(Array.from({ length: 19 }, (_, k) => { const [y, q] = sweep(k / 18, 0.002); return [x, y, q] }), thick, black, 8)
-    F.cord([[x, crest, z + h - 0.004], [x, back + 0.008, z + h - 0.004]], thick, black, 8)
-    F.box(x, back + 0.008, z + h / 2, thick * 2, 0.014, h, black)
+    const x = u - w / 2 + 0.008 + ((w - 0.016) * n) / lanes
+    F.cord(Array.from({ length: 27 }, (_, k) => { const [y, q] = sweep(k / 26, 0.002); return [x, y, q] }), 0.0075, black, 8)
+    F.box(x, back, z + h / 2, 0.022, 0.022, h, black)
   }
-  for (const [y, q] of [sweep(0.56, 0.002), [crest, z + h - 0.004], [back + 0.008, z + h - 0.004]]) F.cord([[u - w / 2 + 0.008, y, q], [u + w / 2 - 0.008, y, q]], 0.0062, black, 8)
-  // Glass shelf on a slim edge, with warm light under the top and the shelf.
-  const shelf = z + 0.225
-  F.sheet(4, 1, (i, j) => [u + (i - 0.5) * (w - 0.04), v - 0.04 + (j - 0.5) * (d - 0.16), shelf], glass, () => [0, 0, 1])
-  for (const s of sides) F.box(u, v - 0.04 + (s * (d - 0.16)) / 2, shelf - 0.003, w - 0.034, 0.007, 0.01, black)
-  F.box(u, crest - 0.02, z + h - 0.018, w - 0.06, 0.014, 0.008, glow)
-  F.box(u, v + 0.12, shelf - 0.012, w - 0.06, 0.01, 0.007, glow)
-  for (const k of [-0.33, 0, 0.33]) F.light(u + k * w, v + 0.1, z + h - 0.05, 0.5, 1.2)
-  // Bakes set out in trays, two rows to a shelf.
-  for (const [level, y, depth, start] of [[z + 0.042, v + 0.02, 0.36, u > 0 ? 0 : 3], [shelf + 0.003, v - 0.04, 0.29, u > 0 ? 5 : 1]])
-    times(lanes, (n) => {
-      const mid = u - w / 2 + 0.05 + lane * (n + 0.5)
-      F.lathe(mid, y, level, [[0, 0.002], [0.96, 0.002], [1, 0.011], [0.98, 0.012], [0.94, 0.005], [0, 0.005]], porcelain, 28, lane * 0.47, depth / 2)
-      const draw = bakes[(start + n * 2 + (level > shelf ? 1 : 0)) % bakes.length]
-      for (const row of sides) times(3, (i) => draw(F, mid + (i - 1) * lane * 0.27, y + row * depth * 0.215, level + 0.0055, i + n))
-      F.box(mid, y + depth * 0.5 + 0.004, level + 0.017, 0.05, 0.002, 0.028, paper, 0, 0.25)
+  for (const [y, q] of [[front + 0.002, z + 0.008], sweep(0.36, 0.002)]) F.cord([[u - w / 2 + 0.008, y, q], [u + w / 2 - 0.008, y, q]], 0.0065, black, 8)
+  // Sliding glass doors for the staff.
+  F.sheet(4, 4, (i, j) => [u + (i - 0.5) * w, back, z + h * j], glass, () => [0, -1, 0])
+  F.box(u, back, z + h - 0.012, w, 0.024, 0.024, black)
+  // Marble ledge along the top, with the light hidden behind its front edge.
+  F.box(u, (back + crest) / 2 - 0.01, z + h + 0.014, w + 0.02, crest - back + 0.06, 0.03, marble)
+  F.box(u, crest - 0.01, z + h - 0.006, w - 0.02, 0.022, 0.012, black)
+  F.box(u, crest - 0.035, z + h - 0.008, w - 0.05, 0.016, 0.008, glow)
+  // Two glass shelves on slim brackets, each shallower than the one below.
+  const levels = [[z + 0.012, 0.0, 0.62], [z + 0.29, -0.06, 0.48], [z + 0.55, -0.13, 0.36]]
+  levels.forEach(([q, y, d], n) => {
+    if (n) {
+      F.sheet(4, 2, (i, j) => [u + (i - 0.5) * (w - 0.03), y + (j - 0.5) * d, q], glass, () => [0, 0, 1])
+      F.box(u, y + d / 2, q - 0.004, w - 0.03, 0.006, 0.012, tin)
+      F.box(u, y + d / 2 - 0.02, q - 0.012, w - 0.06, 0.01, 0.006, glow)
+      for (let k = 0; k <= lanes; k++) F.box(u - w / 2 + 0.015 + ((w - 0.03) * k) / lanes, y - 0.02, q - 0.01, 0.008, d - 0.06, 0.014, black)
+    }
+    times(3, (k) => F.light(u + (k - 1) * lane, y + d / 2 - 0.08, q + 0.21, 0.36, 0.62))
+    times(lanes, (k) => {
+      const mid = u - w / 2 + lane * (k + 0.5),
+        pick = side * 9 + n * 3 + k,
+        tray = [porcelain, board, slate][(k + n + side) % 3],
+        deep = Math.min(d - 0.08, 0.4)
+      F.box(mid, y, q + 0.009, lane - 0.07, deep, 0.012, tray)
+      const up = q + 0.0155
+      if (n === 0 && k !== 1) {
+        // A whole cake on a low stand, with small pastries in front.
+        F.lathe(mid, y - 0.07, up, [[0.07, 0], [0.072, 0.006], [0.03, 0.014], [0.03, 0.03], [0.13, 0.036], [0.134, 0.042], [0, 0.042]], porcelain, 30)
+        cakes[[0, 5, 4, 2][side * 2 + k / 2]](F, mid, y - 0.07, up + 0.043)
+        times(5, (i) => bakes[[3, 6, 5, 2][side * 2 + k / 2]](F, mid + (i - 2) * 0.084, y + 0.145 + 0.006 * (i % 2), up, i))
+      } else {
+        const draw = bakes[[0, 4, 1, 7, 2, 0, 3, 6, 5, 1, 7, 4, 2, 5, 0, 6, 3, 1][pick % 18]],
+          rows = d > 0.4 ? 3 : 2
+        times(rows, (r) => times(4, (i) => draw(F, mid + (i - 1.5) * 0.112 + vary(-0.005, 0.005), y + (r - (rows - 1) / 2) * 0.115 + vary(-0.005, 0.005), up, i + r)))
+      }
+      // A small card in a brass holder names each one.
+      F.box(mid, y + d / 2 - 0.012, q + 0.03, 0.062, 0.002, 0.036, paper)
+      for (const g of [0.006, -0.004]) F.box(mid, y + d / 2 - 0.0105, q + 0.03 + g, 0.036, 0.0008, 0.0022, slate)
+      F.box(mid, y + d / 2 - 0.012, q + 0.01, 0.066, 0.008, 0.005, agedBrass)
     })
+  })
+}
+// A flat screen leaning back on its stand. `s` is the way it faces along v.
+function tablet(F, u, v, z, w, h, s, lean, col, screen) {
+  const [c, d] = [Math.cos(lean), Math.sin(lean)],
+    on = (x, y, off) => [u + x, v + s * (off * c - y * d), z + y * c + off * d],
+    pane = (x0, x1, y0, y1, off, m, dir = 1) => F.sheet(1, 1, (i, j) => on(x0 + (x1 - x0) * i, y0 + (y1 - y0) * j, off), m, () => [0, dir * s * c, dir * d])
+  pane(-w / 2, w / 2, 0, h, 0.007, col)
+  pane(-w / 2, w / 2, 0, h, -0.007, col, -1)
+  F.cord([on(-w / 2, 0, 0), on(w / 2, 0, 0), on(w / 2, h, 0), on(-w / 2, h, 0), on(-w / 2, 0, 0)].flatMap((p, i, l) => (i ? [l[i - 1].map((q, k) => q + (p[k] - q) * 0.98), p] : [p])), 0.0072, col, 8)
+  pane(-w / 2 + 0.01, w / 2 - 0.01, 0.01, h - 0.01, 0.0078, screen)
+  return pane
+}
+// Square Register: the team's screen on its stand, and the guest's card display beside it.
+function squareRegister(F, u, v, z) {
+  const body = material('4b4d4a'),
+    white = material('f7f8f6', 4),
+    ink = material('3a3b39'),
+    grey = material('d5d8d3', 4)
+  F.padded(u, v - 0.02, z + 0.012, 0.2, 0.15, 0.024, body, 0, 0.3)
+  F.box(u, v - 0.005, z + 0.06, 0.09, 0.03, 0.1, body)
+  const team = tablet(F, u, v - 0.035, z + 0.05, 0.315, 0.205, -1, 0.5, body, white)
+  times(9, (i) => team(-0.145 + (i % 3) * 0.058, -0.095 + (i % 3) * 0.058, 0.13 - Math.floor(i / 3) * 0.052, 0.174 - Math.floor(i / 3) * 0.052, 0.0082, grey))
+  F.padded(u + 0.02, v + 0.16, z + 0.008, 0.12, 0.1, 0.016, body, 0, 0.3)
+  const guest = tablet(F, u + 0.02, v + 0.2, z + 0.012, 0.176, 0.125, 1, 0.62, body, white)
+  // The maker's mark: a square within a square.
+  for (const [r, m, o] of [[0.021, ink, 0.0082], [0.0145, white, 0.0085], [0.0068, ink, 0.0088]]) guest(-r, r, 0.066 - r, 0.066 + r, o, m)
+  F.box(u - 0.07, v + 0.19, z + 0.004, 0.012, 0.09, 0.006, body)
 }
 function counter() {
   // u runs across the room and v faces the guests as they walk in.
   const F = at(44.62, 38.45, pi / 2),
-    w = 4.3,
-    top = 0.93
+    w = 4.3
   F.solid(0, 0.03, w + 0.06, 0.98)
   F.box(0, 0, 0.055, w - 0.05, 0.72, 0.11, brass)
-  F.box(0, 0, 0.495, w, 0.78, 0.79, marble)
-  F.box(0, 0.005, 0.125, w + 0.024, 0.804, 0.03, marble)
-  F.box(0, 0.005, top - 0.045, w + 0.024, 0.804, 0.026, marble)
-  F.box(0, 0.01, top - 0.014, w + 0.07, 0.87, 0.036, marble)
-  // Raised marble panels, outlined by a fine brass bead.
-  const panel = (u, z, pw, ph) => {
-    for (const s of sides) {
-      F.box(u + s * (pw / 2 - 0.018), 0.396, z, 0.036, 0.016, ph, marble)
-      F.box(u, 0.396, z + s * (ph / 2 - 0.018), pw - 0.072, 0.016, 0.036, marble)
-      F.box(u + s * (pw / 2 - 0.039), 0.3935, z, 0.005, 0.011, ph - 0.076, brass)
-      F.box(u, 0.3935, z + s * (ph / 2 - 0.039), pw - 0.076, 0.011, 0.005, brass)
+  for (const s of sides) {
+    const u = s * 1.33,
+      W = 1.62
+    F.box(u, 0, 0.285, W, 0.78, 0.35, marble)
+    F.box(u, 0.005, 0.125, W + 0.02, 0.804, 0.03, marble)
+    // One long marble panel, outlined by a fine brass bead.
+    for (const t of sides) {
+      F.box(u + t * (W / 2 - 0.09), 0.3935, 0.295, 0.005, 0.011, 0.2, brass)
+      F.box(u, 0.3935, 0.295 + t * 0.1, W - 0.18, 0.011, 0.005, brass)
     }
+    pastryCase(F, u, W, s > 0 ? 1 : 0)
+    // On the ledge: one covered cake, and plates ready for service.
+    cakeDome(F, s * 1.75, -0.17, 1.3, s > 0 ? 1 : 3)
+    for (const [k, n, r] of [[0.8, 9, 0.098], [1.03, 12, 0.076]]) times(n, (i) => F.lathe(s * k, -0.17, 1.3 + i * 0.0085, plate(r), porcelain, 26))
   }
-  for (const s of sides) times(2, (i) => panel(s * (0.93 + i * 0.8), 0.5, 0.74, 0.62))
-  // Centre bay stands proud and taller, for the flowers.
-  F.box(0, 0.075, 0.66, 1.0, 0.88, 1.12, marble)
-  F.box(0, 0.075, 0.125, 1.03, 0.91, 0.03, marble)
-  F.box(0, 0.075, 0.07, 0.98, 0.86, 0.09, brass)
-  F.box(0, 0.075, 1.205, 1.024, 0.904, 0.024, marble)
-  F.box(0, 0.075, 1.236, 1.07, 0.95, 0.038, marble)
+  // The pay station stands proud between the cases.
+  F.box(0, 0.075, 0.565, 1.02, 0.88, 0.93, marble)
+  F.box(0, 0.075, 0.125, 1.05, 0.91, 0.03, marble)
+  F.box(0, 0.075, 0.07, 1.0, 0.86, 0.09, brass)
+  F.box(0, 0.075, 1.04, 1.044, 0.904, 0.024, marble)
+  F.box(0, 0.075, 1.07, 1.09, 0.95, 0.038, marble)
   for (const s of sides) {
-    F.box(s * 0.42, 0.521, 0.66, 0.006, 0.012, 0.9, brass)
-    F.box(0, 0.521, 0.66 + s * 0.45, 0.846, 0.012, 0.006, brass)
+    F.box(s * 0.43, 0.521, 0.57, 0.006, 0.012, 0.74, brass)
+    F.box(0, 0.521, 0.57 + s * 0.37, 0.866, 0.012, 0.006, brass)
   }
-  F.print(0, 0.5185, 0.72, 1, letterQuads('The Bistro', 0.098), agedBrass)
-  sprig(F, 0, 0.5185, 0.93, 0.17, 1, agedBrass)
-  F.box(0, 0.52, 0.595, 0.2, 0.004, 0.004, brass)
-  for (const s of sides) {
-    pastryCase(F, s * 1.325, top + 0.005, 1.58)
-    times(3, (i) => cakeDome(F, s * (0.8 + i * 0.52), 0.015, top + 0.421, i + (s > 0 ? 3 : 0)))
-  }
-  gardenBowl(F, 0, 0.06, 1.255)
-  // Plates and napkins ready beside the flowers.
-  for (const s of sides) times(6, (i) => F.lathe(s * 0.4, 0.2, 1.256 + i * 0.008, plate(0.085), porcelain, 26))
+  F.print(0, 0.5185, 0.6, 1, letterQuads('The Bistro', 0.098), agedBrass)
+  sprig(F, 0, 0.5185, 0.8, 0.16, 1, agedBrass)
+  F.box(0, 0.52, 0.475, 0.2, 0.004, 0.004, brass)
+  squareRegister(F, 0.12, 0.1, 1.089)
+  // Folded menus in a small oak holder.
+  F.box(-0.33, 0.3, 1.097, 0.15, 0.06, 0.016, shelfWood)
+  times(3, (i) => F.box(-0.33, 0.288 + i * 0.012, 1.19, 0.125, 0.004, 0.18, i === 2 ? paper : linen))
 }
 // A tall arched window or mirror with a slim bronze grid.
 export function gardenArch(F, daylight, { half, base, spring, rise, rows = 5, frame = brass }) {
@@ -752,65 +776,114 @@ export function gardenArch(F, daylight, { half, base, spring, rise, rows = 5, fr
     F.box(0, 0.043, z, half * 2 * k, 0.02, 0.015, frame)
   })
 }
+// ---- China and pantry for the oak shelves ----
+const plates = (F, u, v, z, n, r) => times(n, (i) => F.lathe(u + vary(-0.002, 0.002), v + vary(-0.002, 0.002), z + i * 0.0105, [[r * 0.5, 0], [r * 0.56, 0.003], [r, 0.014], [r * 0.985, 0.0165], [r * 0.6, 0.006], [0, 0.006]], porcelain, 30))
+const bowls = (F, u, v, z, n, r) => times(n, (i) => F.lathe(u + vary(-0.002, 0.002), v, z + i * r * 0.27, bowl(r), porcelain, 28))
+const mug = (F, u, v, z, turn) => {
+  F.lathe(u, v, z, [[0.03, 0], [0.034, 0.004], [0.04, 0.03], [0.041, 0.078], [0.038, 0.079], [0.036, 0.03], [0, 0.012]], porcelain, 20)
+  F.cord(Array.from({ length: 9 }, (_, i) => { const a = -1.2 + (i / 8) * 2.4, r = 0.036 + 0.026 * Math.cos(a); return [u + Math.cos(turn) * r, v + Math.sin(turn) * r, z + 0.042 + 0.026 * Math.sin(a)] }), 0.0042, porcelain, 6)
+}
+const jug = (F, u, v, z, k) => {
+  F.lathe(u, v, z, scaled(smooth([[0.055, 0], [0.062, 0.01], [0.085, 0.07], [0.082, 0.13], [0.055, 0.2], [0.052, 0.235], [0.064, 0.26]], 3), k), porcelain, 28)
+  F.cord([[u + 0.055 * k, v, z + 0.235 * k], [u + 0.11 * k, v, z + 0.225 * k], [u + 0.125 * k, v, z + 0.16 * k], [u + 0.083 * k, v, z + 0.09 * k]], 0.008 * k, porcelain, 8)
+}
+// A platter standing on its edge against the wall.
+const platter = (F, u, z, r, k = 1) => F.sheet(44, 7, (i, j) => { const a = i * TAU, dip = j < 0.62 ? 0 : 0.02 * ((j - 0.62) / 0.38); return [u + Math.cos(a) * r * j, 0.05 + dip + 0.06 * (0.5 - 0.5 * Math.sin(a) * j), z + r * k + Math.sin(a) * r * k * j] }, porcelain, () => [0, 1, 0])
+// Maple and walnut boards leaning at the back of a shelf.
+const boards = (F, u, z) => [[0, 0.3, 0.2, 'a38766'], [0.13, 0.24, 0.26, '715a48'], [-0.12, 0.19, 0.17, 'b99b7c']].forEach(([x, h, w, hex], i) => {
+  F.padded(u + x, 0.055 + i * 0.026, z + h / 2, w, 0.02, h, material(hex, 24), 0, 0.12)
+  F.padded(u + x, 0.055 + i * 0.026, z + h + 0.035, 0.045, 0.018, 0.09, material(hex, 24), 0, 0.3)
+})
+function breadBasket(F, u, v, z) {
+  weave(F, u, v, z, 0.42, 0.24, 0.13)
+  F.padded(u, v, z + 0.1, 0.39, 0.21, 0.06, linen, 0, 0.3)
+  times(5, (i) => F.ball(u - 0.13 + i * 0.065, v + 0.03 * Math.sin(i * 2.2), z + 0.165 + 0.012 * (i % 2), 0.045, 0.11, 0.036, i % 2 ? golden : crust, 16, 0.3 * Math.sin(i * 1.7)))
+}
 function backBar() {
   // The whole end wall is panelled in Laurel House green, as the feature of the room.
-  const forest = material('3c4a2c', 19)
-  clad('east', 47.34, 35.68, 41.22, [[36.55, 1.3]], forest)
+  const forest = material('3c4a2c', 19),
+    upright = material('a98b6b', 24)
+  clad('east', 47.34, 35.68, 41.22, [[36.84, 1.2]], forest)
   const F = at(47.18, 38.45, pi / 2),
-    mid = 0.9
-  feature(F, 'gap', mid, 0.02, 3.56, 0.9, 3.12)
-  // Open shelving across the whole wall, built entirely of natural oak.
-  const [bottom, top] = [0.918, 3.1],
-    w = 1.15
-  for (const e of [-1.5, -0.5, 0.5, 1.5])
-    for (const v of [0.035, 0.285]) F.box(mid + e * w, v, (bottom + top) / 2, 0.038, 0.034, top - bottom, shelfWood)
-  for (const e of [-1.5, -0.5, 0.5, 1.5]) F.box(mid + e * w, 0.16, top + 0.012, 0.05, 0.3, 0.024, shelfWood)
-  const order = ['lemon', 'plum', 'orange', 'lime', 'apple', 'apricot', 'cherry', 'pear']
-  for (const s of [-1, 0, 1]) {
-    const c = mid + s * w
-    ;[1.6, 2.02, 2.44, 2.86].forEach((z, i) => {
-      F.box(c, 0.16, z - 0.012, w - 0.038, 0.3, 0.036, shelfWood)
-      F.box(c, 0.045, z - 0.036, w - 0.08, 0.012, 0.008, glow)
-      for (const t of sides) F.light(c + t * 0.27, 0.17, z - 0.1, 0.3, 1.3)
-      const at0 = z + 0.006,
-        k = (i + s + 4) % 3
-      if (k === 0) {
-        // Stacks of dinner plates and bowls.
-        for (const t of sides) times(10, (j) => F.lathe(c + t * 0.33, 0.16, at0 + j * 0.0125, [[0.05, 0], [0.122, 0.012], [0.117, 0.014], [0, 0.006]], porcelain, 30))
-        times(5, (j) => F.lathe(c, 0.16, at0 + j * 0.026, bowl(0.088), porcelain, 28))
-        times(7, (j) => F.lathe(c + 0.165 * (i % 2 ? 1 : -1), 0.2, at0 + j * 0.01, [[0.03, 0], [0.07, 0.01], [0.066, 0.012], [0, 0.005]], porcelain, 24))
-      } else if (k === 1) times(4, (j) => fruitJar(F, c + (j - 1.5) * 0.262, 0.16, at0, order[(j + i * 2 + s * 3 + 9) % 8], j % 2 ? 0.94 : 1.08))
-      else times(4, (j) => herbPot(F, c + (j - 1.5) * 0.262, 0.17, at0, (j + i + s + 3) % 5, 1.06))
+    mid = 0.93,
+    w = 1.03,
+    half = w * 1.5,
+    [bottom, top] = [0.918, 3.2]
+  feature(F, 'gap', mid, 0.02, 2 * half + 0.12, 0.9, 3.42)
+  // A built-in oak hutch: four posts, three deep shelves and a moulded cornice.
+  for (const e of [-1.5, -0.5, 0.5, 1.5]) {
+    F.box(mid + e * w, 0.165, (bottom + top) / 2, 0.05, 0.31, top - bottom, upright)
+    F.box(mid + e * w, 0.326, (bottom + top) / 2, 0.082, 0.022, top - bottom, upright)
+    F.box(mid + e * w, 0.332, bottom + 0.06, 0.1, 0.03, 0.12, upright)
+    F.box(mid + e * w, 0.332, top - 0.05, 0.1, 0.03, 0.06, shelfWood)
+  }
+  F.box(mid, 0.18, top + 0.03, 2 * half + 0.08, 0.36, 0.08, shelfWood)
+  for (const [z, d, t] of [[top + 0.085, 0.03, 0.03], [top + 0.115, 0.055, 0.035], [top + 0.145, 0.08, 0.03]]) F.box(mid, 0.18 + d / 2, z, 2 * half + 0.08 + 2 * d, 0.36 + d, t, shelfWood)
+  // Marble runs up the wall behind the working counter.
+  F.box(mid, 0.03, 1.21, 2 * half - 0.05, 0.02, 0.55, marble)
+  const rows = [1.52, 2.06, 2.6]
+  const jars = (c, z, list) => list.forEach(([kind, k], i) => fruitJar(F, c + (i - (list.length - 1) / 2) * 0.29 + vary(-0.012, 0.012), 0.165, z, kind, k))
+  const trough = (c, z) => {
+    F.box(c, 0.2, z + 0.055, 0.82, 0.17, 0.11, shelfWood)
+    times(4, (i) => herbPot(F, c + (i - 1.5) * 0.195, 0.2, z + 0.02, [0, 1, 3, 4][i], 1.05))
+  }
+  const dress = [
+    [(c, z) => { plates(F, c - 0.29, 0.175, z, 14, 0.135); plates(F, c + 0.02, 0.18, z, 9, 0.105); bowls(F, c + 0.3, 0.175, z, 5, 0.1) },
+      (c, z) => { times(4, (i) => { mug(F, c - 0.36 + i * 0.115, 0.13, z, 0.5); mug(F, c - 0.36 + i * 0.115, 0.13, z + 0.08, 0.7); if (i < 3) mug(F, c - 0.31 + i * 0.115, 0.24, z, 0.4) }); jug(F, c + 0.27, 0.18, z, 1) },
+      (c, z) => { boards(F, c - 0.2, z); bowls(F, c + 0.12, 0.2, z, 4, 0.115); plates(F, c + 0.36, 0.18, z, 11, 0.1) }],
+    [(c, z) => jars(c, z, [['lemon', 1.3], ['lime', 1.12], ['orange', 1.3]]), trough, (c, z) => jars(c, z, [['pear', 1.12], ['apple', 1.3], ['plum', 1.12]])],
+    [(c, z) => { platter(F, c - 0.23, z, 0.17); platter(F, c + 0.12, z, 0.14); jug(F, c + 0.36, 0.2, z, 1.1) },
+      (c, z) => { jars(c - 0.22, z, [['apricot', 1.12], ['cherry', 1.12]]); herbPot(F, c + 0.3, 0.2, z, 1, 1.35) },
+      (c, z) => { breadBasket(F, c - 0.18, 0.18, z); bowls(F, c + 0.27, 0.18, z, 4, 0.125) }],
+  ]
+  for (const s of [0, 1, 2]) {
+    const c = mid + (s - 1) * w
+    rows.forEach((z, i) => {
+      F.box(c, 0.165, z - 0.02, w - 0.05, 0.3, 0.036, shelfWood)
+      F.box(c, 0.318, z - 0.022, w - 0.08, 0.016, 0.048, shelfWood)
+      F.box(c, 0.296, z - 0.043, w - 0.1, 0.012, 0.006, glow)
+      for (const t of sides) F.light(c + t * 0.27, 0.26, z - 0.08, 0.34, 1.15)
+      dress[i][s](c, z)
     })
-    F.light(c, 0.42, 3.05, 0.5, 1.8)
+    F.box(c, 0.296, top - 0.014, w - 0.1, 0.012, 0.006, glow)
+    for (const t of sides) F.light(c + t * 0.27, 0.27, top - 0.06, 0.34, 1.15)
+    F.light(c, 0.5, 3.05, 0.3, 1.8)
   }
-  gingerJar(F, 0.05, 0.3, 0.918, 1.35)
-  herbPot(F, -0.42, 0.3, 0.918, 0, 1.5)
-  herbPot(F, -0.2, 0.32, 0.918, 1, 1.35)
-  // Working counter behind, with the espresso machine and china.
-  F.solid(0.9, 0.3, 3.5, 0.6)
-  F.box(0.9, 0.29, 0.47, 3.5, 0.52, 0.82, paper)
-  F.box(0.9, 0.29, 0.05, 3.46, 0.48, 0.1, brass)
-  F.box(0.9, 0.3, 0.9, 3.56, 0.58, 0.036, marble)
-  times(5, (i) => {
-    const u = -0.5 + i * 0.7
+  // Working counter behind, with the espresso machine, grinder and cups.
+  F.solid(mid, 0.3, 2 * half + 0.1, 0.6)
+  F.box(mid, 0.29, 0.47, 2 * half + 0.06, 0.52, 0.82, upright)
+  F.box(mid, 0.29, 0.05, 2 * half + 0.02, 0.48, 0.1, agedBrass)
+  F.box(mid, 0.3, 0.9, 2 * half + 0.12, 0.58, 0.036, marble)
+  times(6, (i) => {
+    const u = mid - half + ((i + 0.5) * half) / 3
     for (const s of sides) {
-      F.box(u + s * 0.29, 0.556, 0.48, 0.016, 0.014, 0.6, shade(paper, 0.95))
-      F.box(u, 0.556, 0.48 + s * 0.3, 0.58, 0.014, 0.016, shade(paper, 0.95))
+      F.box(u + s * 0.235, 0.556, 0.48, 0.05, 0.014, 0.7, upright)
+      F.box(u, 0.556, 0.48 + s * 0.325, 0.42, 0.014, 0.05, shelfWood)
     }
-    F.ball(u + 0.24, 0.57, 0.62, 0.012, 0.014, 0.012, brass, 8)
+    F.cord([[u + (i % 2 ? -0.2 : 0.2), 0.59, 0.5], [u + (i % 2 ? -0.2 : 0.2), 0.59, 0.76]], 0.009, brass, 8)
   })
-  const m = 1.85,
+  const m = 1.68,
     z = 0.918
-  F.padded(m, 0.28, z + 0.27, 0.86, 0.42, 0.4, porcelain, 0, 0.16)
-  F.box(m, 0.29, z + 0.04, 0.84, 0.44, 0.06, brass)
+  // Two-group machine in brushed steel: body, cup rail, group heads and drip tray.
+  F.padded(m, 0.27, z + 0.29, 0.8, 0.4, 0.3, tin, 0, 0.1)
+  F.box(m, 0.3, z + 0.05, 0.78, 0.46, 0.07, tin)
+  F.box(m, 0.42, z + 0.088, 0.7, 0.2, 0.006, slate)
+  F.cord([[m - 0.38, 0.1, z + 0.49], [m - 0.38, 0.45, z + 0.49], [m + 0.38, 0.45, z + 0.49], [m + 0.38, 0.1, z + 0.49]], 0.006, tin, 8)
   for (const s of sides) {
-    F.box(m + s * 0.44, 0.28, z + 0.26, 0.018, 0.44, 0.44, brass)
-    F.lathe(m + s * 0.2, 0.49, z + 0.16, [[0.028, 0], [0.034, 0.012], [0.034, 0.05], [0.026, 0.06]], brass, 16)
-    F.cord([[m + s * 0.2, 0.5, z + 0.18], [m + s * 0.2, 0.6, z + 0.172]], 0.011, walnut, 8)
-    F.lathe(m + s * 0.2, 0.49, z + 0.075, [[0.02, 0], [0.032, 0.05], [0.03, 0.05], [0, 0.01]], porcelain, 16)
+    F.box(m + s * 0.41, 0.28, z + 0.24, 0.02, 0.44, 0.42, shelfWood)
+    F.lathe(m + s * 0.19, 0.48, z + 0.17, [[0.03, 0], [0.036, 0.012], [0.036, 0.06], [0.028, 0.07]], tin, 18)
+    F.cord([[m + s * 0.19, 0.5, z + 0.185], [m + s * 0.19, 0.61, z + 0.175]], 0.012, walnut, 8)
+    F.cord([[m + s * 0.35, 0.47, z + 0.27], [m + s * 0.37, 0.52, z + 0.2], [m + s * 0.37, 0.53, z + 0.1]], 0.005, tin, 6)
+    F.lathe(m + s * 0.19, 0.46, z + 0.092, [[0.02, 0], [0.032, 0.05], [0.03, 0.05], [0, 0.01]], porcelain, 16)
   }
-  times(5, (i) => times(2, (j) => F.lathe(m - 0.3 + i * 0.15, 0.26, z + 0.47 + j * 0.035, [[0.022, 0], [0.042, 0.05], [0.04, 0.05], [0.02, 0.008]], porcelain, 16)))
+  times(6, (i) => times(2, (j) => F.lathe(m - 0.31 + i * 0.124, 0.2 + j * 0.12, z + 0.442, [[0.022, 0], [0.042, 0.05], [0.04, 0.05], [0.02, 0.008]], porcelain, 16)))
+  // The grinder, with beans in its glass hopper.
+  const g = 2.24
+  F.padded(g, 0.27, z + 0.17, 0.16, 0.22, 0.34, tin, 0, 0.14)
+  F.lathe(g, 0.27, z + 0.34, [[0.05, 0], [0.085, 0.05], [0.088, 0.19], [0, 0.19]], glass, 24)
+  F.lathe(g, 0.27, z + 0.342, [[0.048, 0], [0.08, 0.05], [0.08, 0.12], [0, 0.125]], material('4a3222', 49), 20)
+  jug(F, 0.98, 0.3, z, 0.9)
+  times(5, (i) => F.box(0.25, 0.3, z + 0.012 + i * 0.022, 0.3, 0.22, 0.02, i % 2 ? linen : sage))
 }
 function domePendant(x, y, z = 2.45, r = 0.29) {
   const F = at(x, y)
@@ -863,9 +936,9 @@ export function bistro({ daylight }) {
     if (kind % 3 === 1 && w > 1) {
       teaStand(F, -0.06, 0.02, z, 0.94)
       teapot(F, 0.2, 0.03, z, 2.4)
-      posy(F, -0.42, 0.02, z, 0.42, 5, kind)
+      candle(F, -0.42, 0.02, z, 0.03, 0.06, { lit: true })
     } else {
-      posy(F, 0, 0.05, z, 0.52, 6, kind)
+      herbPot(F, 0, 0.05, z, [1, 2, 0][kind % 3], 0.66)
       if (w > 1) for (const s of sides) candle(F, s * 0.3, 0.02, z, 0.03, 0.06, { lit: true })
     }
   }
@@ -883,11 +956,10 @@ export function bistro({ daylight }) {
     if (x > 37) {
       // Laid for afternoon tea for two.
       teaStand(F, 0, -0.03, z, 1.08)
-      posy(F, -0.25, -0.17, z, 0.5, 6, 2)
       teapot(F, 0.24, -0.15, z, 2.75)
       preserve(F, -0.035, 0.185, z, jam)
       preserve(F, 0.05, 0.19, z, cream)
-    } else posy(F, 0, -0.1, z, 0.58, 7, 1)
+    } else herbPot(F, 0, -0.08, z, 2, 0.7)
   }
   for (const x of [32.9, 35.6, 38.4, 41.4]) for (const y of [37.025, 39.875]) domePendant(x, y)
   for (const u of [-5.55, -2.35, 1.15, 6.3]) twinSconce(wall, u)

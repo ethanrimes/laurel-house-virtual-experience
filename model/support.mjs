@@ -2,7 +2,7 @@ import { material, shade, pi } from './mesh.mjs'
 import { feature } from './millwork.mjs'
 import { at, times, sides, weave, folded, flacon, branches } from './boutique.mjs'
 import { glassVase } from './bistro.mjs'
-import { counter, front, drumSconce, gardenWindow, picture, trolley } from './suites.mjs'
+import { counter, front, grandPull, drumSconce, gardenWindow, picture, trolley } from './suites.mjs'
 import { clad, drum, jar, oliveTree, shelving, FACE } from './parlors.mjs'
 import { lockers } from './dressing.mjs'
 import { haloArch, cove, underglow } from './layers.mjs'
@@ -71,11 +71,16 @@ function staffGate(F, a, b) {
     u = (a + b) / 2
   F.box(u, 0, 0.53, w, 0.04, 0.8, paint)
   for (const s of sides) front(s > 0 ? F : F.back, s * u, 0.53, w, 0.8, 0.02, paint, { pull: '' })
-  F.box(u, 0, 0.95, w + 0.02, 0.075, 0.035, oak)
+  // The top rail is painted the same green as the gate.
+  F.box(u, 0, 0.95, w + 0.02, 0.075, 0.035, paint)
+  F.box(u, 0, 0.928, w + 0.01, 0.06, 0.012, paint)
   const inner = Math.abs(a) < Math.abs(b) ? a : b,
     side = Math.sign(u)
-  F.ball(inner + side * 0.06, 0.05, 0.84, 0.018, 0.02, 0.018, brass, 12)
-  for (const z of [0.28, 0.78]) F.lathe(u + side * (w / 2 + 0.008), 0, z, [[0.012, 0], [0.012, 0.09]], brass, 12)
+  for (const [G, m] of [[F, 1], [F.back, -1]]) grandPull(G, m * (inner + side * 0.075), 0.044, 0.62, 0.36, 0.0125)
+  for (const z of [0.24, 0.74]) {
+    F.lathe(u + side * (w / 2 + 0.006), 0.012, z, [[0.0, -0.014], [0.012, -0.006], [0.017, 0], [0.017, 0.12], [0.012, 0.126], [0, 0.134]], brass, 14)
+    F.box(u + side * (w / 2 - 0.05), 0.047, z + 0.06, 0.1, 0.005, 0.1, brass)
+  }
 }
 // Fruit for guests in a woven basket: apples, pears, oranges and lemons.
 function fruitBasket(F, u, v, z) {
@@ -95,36 +100,66 @@ function fruitBasket(F, u, v, z) {
     if (col === apple || col === pear) F.cord([[x, y, h + k * 0.8], [x + 0.004, y, h + k + (col === pear ? 0.038 : 0.012)]], 0.0016, dark, 5)
   })
 }
-// Locker keys on brass hooks in a framed board, each on a ring with its own green tag.
+// The laurel wreath of the house, as a ring of small leaves.
+const wreath = (r) => {
+  const quads = []
+  for (const s of sides) times(7, (k) => {
+    const a = -pi / 2 + s * (0.3 + k * 0.37),
+      [x, h] = [Math.cos(a) * r, Math.sin(a) * r],
+      t = a + s * (pi / 2) - s * (k % 2 ? 0.5 : -0.5),
+      [l, w] = [r * 0.3, r * 0.17],
+      [c, d] = [Math.cos(t), Math.sin(t)]
+    const leaf = [[x - c * l, h - d * l], [x + d * w, h - c * w], [x + c * l, h + d * l], [x - d * w, h + c * w]]
+    quads.push(leaf)
+  })
+  return quads
+}
+// A single laurel sprig stands inside the wreath.
+const sprigQuads = (s) => {
+  const quads = [[[-0.02 * s, -0.5 * s], [0.02 * s, -0.5 * s], [0.02 * s, 0.4 * s], [-0.02 * s, 0.4 * s]]]
+  for (const [x, h, a] of [[0, 0.42, pi / 2], [0.16, 0.2, 0.8], [-0.16, 0.2, pi - 0.8], [0.18, -0.08, 0.7], [-0.18, -0.08, pi - 0.7]]) {
+    const [c, d, l, w] = [Math.cos(a), Math.sin(a), 0.2 * s, 0.085 * s]
+    quads.push([[x * s - c * l, h * s - d * l], [x * s + d * w, h * s - c * w], [x * s + c * l, h * s + d * l], [x * s - d * w, h * s + c * w]])
+  }
+  return quads
+}
+const tweed = material('9fae80', 42),
+  enamel = material('53633a'),
+  tassel = material('f1e7d0', 6)
+// Round locker keys on a brass board backed in green tweed: each a green enamel medallion
+// with the brass laurel, hung with a curtain tassel.
 function keyBoard(F, u, v, z, w = 0.96, h = 1.16) {
   feature(F, 'art', u, v, w, z - h / 2, z + h / 2)
-  F.box(u, v + 0.012, z, w - 0.06, 0.02, h - 0.06, linen)
+  F.box(u, v + 0.012, z, w - 0.06, 0.02, h - 0.06, tweed)
   for (const s of sides) {
-    F.box(u + s * (w / 2 - 0.03), v + 0.028, z, 0.06, 0.056, h, oak)
-    F.box(u, v + 0.028, z + s * (h / 2 - 0.03), w, 0.056, 0.06, oak)
-    F.box(u + s * (w / 2 - 0.064), v + 0.026, z, 0.008, 0.03, h - 0.12, brass)
-    F.box(u, v + 0.026, z + s * (h / 2 - 0.064), w - 0.12, 0.03, 0.008, brass)
+    for (const [k, t, d] of [[0.0, 0.03, 0.05], [0.026, 0.026, 0.066], [0.05, 0.018, 0.044]]) {
+      F.box(u + s * (w / 2 - 0.015 - k), v + d / 2, z, t, d, h - 2 * k, brass)
+      F.box(u, v + d / 2, z + s * (h / 2 - 0.015 - k), w - 2 * k, d, t, brass)
+    }
   }
-  const [n, m] = [7, 5]
-  times(m, (j) => {
-    const q = z + h / 2 - 0.14 - j * 0.2
-    F.box(u, v + 0.026, q, w - 0.16, 0.014, 0.034, oak)
-    times(n, (i) => {
-      const x = u + (i - (n - 1) / 2) * 0.112
-      F.cord([[x, v + 0.03, q], [x, v + 0.052, q - 0.004], [x, v + 0.056, q + 0.008]], 0.0032, brass, 6)
-      if ((i * 3 + j * 5) % 11 === 4) return
-      const tilt = 0.05 * Math.sin(i * 2.7 + j * 4.1)
-      F.cord(Array.from({ length: 13 }, (_, k) => [x + Math.cos((k / 6) * pi) * 0.011, v + 0.047, q - 0.011 + Math.sin((k / 6) * pi) * 0.011]), 0.0014, agedBrass, 5)
-      // The key: a round bow, a shaft and its teeth.
-      const down = (d, side = 0) => [x - 0.012 + side + tilt * d, v + 0.046, q - 0.02 - d]
-      F.cord(Array.from({ length: 13 }, (_, k) => { const p = down(0.012); return [p[0] + Math.cos((k / 6) * pi) * 0.0095, p[1], p[2] + Math.sin((k / 6) * pi) * 0.0095] }), 0.0026, brass, 6)
-      F.cord([down(0.022), down(0.075)], 0.0028, brass, 6)
-      for (const d of [0.062, 0.072]) F.cord([down(d), down(d, 0.012)], 0.0026, brass, 5)
-      F.box(x + 0.017 + tilt * 0.05, v + 0.043, q - 0.062, 0.026, 0.005, 0.058, belt)
-      F.box(x + 0.017 + tilt * 0.05, v + 0.0462, q - 0.066, 0.016, 0.002, 0.022, sheet)
-    })
-  })
-  F.light(u, v + 0.42, z + 0.5, 0.45, 1.7)
+  const [n, m, f] = [6, 4, v + 0.024],
+    out = () => [0, 1, 0]
+  times(m, (j) => times(n, (i) => {
+    const x = u + (i - (n - 1) / 2) * 0.137,
+      q = z + h / 2 - 0.115 - j * 0.256
+    F.ball(x, f + 0.002, q, 0.013, 0.005, 0.013, brass, 12)
+    F.cord([[x, f, q], [x, f + 0.026, q - 0.006], [x, f + 0.034, q + 0.006]], 0.0042, brass, 7)
+    if ((i * 3 + j * 5) % 11 === 4) return
+    const y = f + 0.026,
+      c = q - 0.066,
+      r = 0.041
+    for (const s of sides) F.cord([[x, y, q - 0.003], [x + s * 0.007, y, q - 0.014], [x, y, q - 0.026]], 0.0018, tassel, 5)
+    F.sheet(28, 1, (a, b) => [x + Math.cos(a * 2 * pi) * r * b, y + 0.003, c + Math.sin(a * 2 * pi) * r * b], enamel, out)
+    F.cord(Array.from({ length: 29 }, (_, k) => [x + Math.cos((k / 14) * pi) * r, y + 0.002, c + Math.sin((k / 14) * pi) * r]), 0.0042, brass, 6)
+    F.print(x, y + 0.0045, c, 1, wreath(r * 0.68), brass)
+    F.print(x, y + 0.0045, c, 1, sprigQuads(r * 0.85), brass)
+    // The tassel: a cord, a gold-bound head and a soft skirt.
+    F.cord([[x, y, c - r], [x, y, c - r - 0.018]], 0.0022, tassel, 5)
+    F.ball(x, y, c - r - 0.025, 0.0125, 0.0125, 0.0125, tassel, 10)
+    F.lathe(x, y, c - r - 0.042, [[0.0095, 0], [0.0105, 0.004], [0.0095, 0.008]], brass, 12)
+    F.lathe(x, y, c - r - 0.105, [[0, 0.003], [0.017, 0], [0.0155, 0.022], [0.012, 0.05], [0.008, 0.064]], tassel, 14)
+  }))
+  F.light(u, v + 0.42, z + 0.5, 0.5, 1.7)
 }
 function deskRoom() {
   const [W, E] = [10.4, 15.4],
@@ -135,8 +170,8 @@ function deskRoom() {
   clad('west', W, S + 0.08, N - 0.08, WAY, cream)
   clad('east', E, S + 0.08, N - 0.08, [[21, 1.5]], cream)
   // Built-in storage behind the desk, in view of the guests it serves.
-  shelving(A, 11.24, 1.3, 2, robeShelf, { col: oak, depth: 0.4, rows: 5, lit: true })
-  shelving(B, b(11.24), 1.3, 2, slipperShelf, { col: oak, depth: 0.4, rows: 5, lit: true })
+  shelving(A, 11.24, 1.3, 2, robeShelf, { col: oak, depth: 0.4, rows: 5, lit: true, grand: true })
+  shelving(B, b(11.24), 1.3, 2, slipperShelf, { col: oak, depth: 0.4, rows: 5, lit: true, grand: true })
   // The check-in desk faces the door. F looks toward guests, K toward the team.
   const F = at(line, middle, -pi / 2),
     K = at(line, middle, pi / 2),

@@ -143,6 +143,22 @@ if(style==47){
  c*=float3(1.01,.985,.945)*(1.+.055*grain*nearby+.045*dye);
  c+=c*float3(1.,.93,.82)*(.75*rim);
 }
+// Baked goods brown unevenly, with a fine crumb. Fruit has a softer mottle and a little shine.
+if(style==49||style==50){
+ float3 a=p*61.;
+ float blotch=.5+.25*sin(a.x*2.3+2.1*sin(a.z*1.7+a.y))+.25*sin(a.y*2.9+1.9*sin(a.x*1.3-a.z*2.1));
+ float speck=frac(sin(dot(floor(p*1100.),float3(12.9,78.2,37.7)))*43758.5)-.5;
+ float nearby=clamp(1.6-length(Eye)*.0032,0.,1.);
+ if(style==49){
+  c=lerp(c*float3(.84,.74,.62),c*float3(1.07,1.05,1.),smoothstep(.10,.80,blotch));
+  c*=1.+.20*speck*nearby;
+  c+=c*(.35*rim)+.07*pow(max(0.,dot(reflect(-v,n),normalize(float3(.2,-.4,.9)))),14.);
+ }else{
+  c*=.86+.20*blotch;
+  c*=1.+.09*speck*nearby;
+  c+=c*(.30*rim)+.16*pow(max(0.,dot(reflect(-v,n),normalize(float3(.2,-.4,.9)))),26.);
+ }
+}
 // Penny rounds in green glass, matched to the tall tile, with pale sage joints.
 if(style==46){
  float light=c.g*2.15;

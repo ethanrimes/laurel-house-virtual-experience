@@ -61,7 +61,7 @@ export function underglow(F, u, v, z, w, { along = false, power = 0.24, radius =
   })
 }
 // A glazed brass lantern with a pillar candle.
-export function lantern(F, u, v, z = 0, k = 1, blocks = false, metal = agedBrass) {
+export function lantern(F, u, v, z = 0, k = 1, blocks = false, metal = brass) {
   const w = 0.27 * k,
     h = 0.44 * k
   if (blocks) F.solid(u, v, w, w)

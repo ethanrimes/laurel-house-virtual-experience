@@ -678,7 +678,7 @@ function arrival() {
   bistro({ daylight })
   reseed(1541844536)
   // The kitchen door sits to one side, leaving the end wall for the arched mirror.
-  east(47.34, 35.6, 41.3, [[36.55, 1.3]], cream)
+  east(47.34, 35.6, 41.3, [[36.84, 1.2]], cream)
   cabinet(50.9, 40.77, 0.49, 5.85, 0.75, 0.98, green)
   box(50.9, 40.75, 0.985, 5.9, 0.82, 0.03, pale)
   cabinet(51, 36.26, 0.5, 3.2, 0.8, 1, green)

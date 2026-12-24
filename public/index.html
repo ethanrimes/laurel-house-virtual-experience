@@ -1,14 +1,30 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Laurel House | Virtual Walkthrough</title>
-  </head>
-  <body>
-    <main>
-      <h1>Laurel House</h1>
-      <p>The virtual walkthrough is in preparation.</p>
-    </main>
-  </body>
-</html>
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d352c">
+<title>The Laurel House · A Virtual Visit</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main>
+ <div id="stage"></div>
+ <section id="cover">
+ <div class="intro"><div class="eyebrow">Northern Virginia</div>
+ <h1>The Laurel House</h1><p>A private wellness &amp; social club</p>
+ <button id="enter" class="primary">Explore the floor plan <span>⟶</span></button></div>
+ <footer><span>The Caldarium &nbsp; / &nbsp; Concept view</span><span>24,000 sq ft</span></footer>
+ </section>
+ <header><button id="home" aria-label="Laurel House home"><canvas width="224" height="184" id="crest"></canvas></button>
+ <button id="plan" class="glass"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 2H18V18H2Z M9 2V9H2M13 9H18M9 14V18"/></svg>Floor plan</button></header>
+ <dialog id="map">
+ <button class="close" aria-label="Close">×</button>
+ <h2>The floor plan</h2>
+ <div class="eyebrow">Rear gallery</div>
+ <div id="drawing"></div>
+ <div class="eyebrow">▲ &nbsp; Front entrance</div>
+ <div class="detail"><div><h3></h3><p></p></div><button id="visit" hidden class="primary">Visit <span>⟶</span></button></div>
+ </dialog>
+</main>
+<script type="module" src="/site.js"></script>
+</body></html>

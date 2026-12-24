@@ -1,0 +1,30 @@
+// Metres, measured from the rear left corner. Heading increases clockwise from north.
+export const spaces = [
+  ['Concierge',24,35.6,6,5.7,27,40.25,0,'A paneled reception hall with a green concierge desk, marble counter and brass plinth. The side arches lead to the public rooms.'],
+  ['The Boutique',0,35.6,24,5.7,22.5,38,-90,'Street-facing windows and painted built-ins frame an edit of linens, apothecary goods and gifts, with a dedicated wrapping station.'],
+  ['Bistro & Kitchen',30,35.6,24,5.7,31,38,90,'A neighborhood bistro for coffee, lunch and afternoon tea. Look for the marble pastry counter, velvet banquette and tiered tea service.'],
+  ['Welcome Gallery',0,33.9,54,1.7,27,34.75,-90,'The front gallery connects the private spa wing with the social rooms.'],
+  ['Treatment Suites',0,22.3,15.4,11.6,14.7,28.1,-90,'Five signature treatment rooms and two advanced aesthetics suites surround a quiet central passage.'],
+  ['Wellness Support',0,19.6,15.4,2.7,14,21,-90,'Linen storage, supply cabinets and laundry staging support the treatment rooms.'],
+  ['Ritual Suites',0,16,15.4,3.6,12.8,18,-80,'A brass rain bar spans the Vichy table. The adjoining Japanese head spa pairs a reclining station with a water halo.'],
+  ['Longevity Studio',0,8.9,15.4,7.1,13.7,12,-90,'A strength and recovery studio with timber exercise towers, a rowing machine, assessment equipment, dry float and red-light therapy.'],
+  ['Spa Gallery',15.4,8.9,1.9,25,16.35,32.6,0,'The quiet passage between treatments and the water.'],
+  ['Nail Salon',17.3,30.5,23,3.4,28.8,32.2,-90,'Six upholstered pedicure seats with individual basins face a row of manicure stations.'],
+  ['Hinoki Sauna',17.3,26.6,4.6,3.9,19.6,27.5,180,'Tiered benches and slatted cypress walls enclose the warmest stop on the circuit.'],
+  ['Steam Room',21.9,26.6,4.6,3.9,24.2,27.5,180,'Stone benches wrap a softly lit eucalyptus steam room.'],
+  ['Rain Shower',26.5,26.6,4.6,3.9,28.1,27.3,150,'A cool cascade between the heat rooms and the plunge.'],
+  ['Cold Plunge',31.1,26.6,4.6,3.9,33.4,27.2,180,'A small immersion pool for a cold interval between rounds of heat.'],
+  ['Ice Fountain',35.7,26.6,4.6,3.9,38,27.4,180,'A proposed bowl of crushed ice completes the thermal sequence.'],
+  ['The Caldarium',17.3,13.2,23,13.4,38.6,19.9,-90,'At the heart of the house, a vaulted limestone hall surrounds roughly 600 square feet of mineral water. The planned 98–100°F pool is flanked by heated loungers and the five thermal stations.'],
+  ['Dressing Suite',17.3,8.9,23,4.3,19,11,90,'Private lockers, vanities and showers between the movement studios and thermal circuit.'],
+  ['The Salon',40.3,21.5,11.9,12.4,46.25,32.55,0,'A private dining table for twenty, candlelight and a stone fireplace. The wide pocket doors connect directly to the Library.'],
+  ['The Library',40.3,11.1,11.9,10.4,46.2,20.7,0,'Built-in bookcases, herringbone oak, a coffered ceiling and fireside seating for conversations and games.'],
+  ['The Workroom',40.3,8.9,11.9,2.2,46.4,10.65,0,'A small meeting table between two quiet call rooms.'],
+  ['Scullery',52.2,8.9,1.8,25,53.1,32,0,'A service passage for dishwashing, tea service and event support.'],
+  ['Rear Gallery',0,7.2,54,1.7,26,8.05,-90,'The three studios share this passage behind the dressing suite.'],
+  ['Reformer Studio',0,0,14,7.2,7,6.45,0,'Twelve maple reformers beneath lantern pendants and beamed ceilings, lit by tall divided-light windows.'],
+  ['Movement A',14,0,11.7,7.2,15.25,6.5,45,'A mirrored partition links two movement studios for barre, mat Pilates, yoga and larger workshops.'],
+  ['Movement B',25.7,0,10,7.2,27,6.5,45,'A second studio with ballet barres, cushioned flooring and storage for small equipment.'],
+  ['Back of House',35.7,0,18.3,7.2,37.2,5.8,70,'Offices, staff facilities, laundry and storage by the rear service entrance.']
+].map(([name,x,y,w,h,px,py,yaw,description],id)=>({id,name,x,y,w,h,px,py,yaw,description}))
+export const findRoom=(x,y)=> spaces.find(r=>x>=r.x&&x<r.x+r.w&&y>=r.y&&y<r.y+r.h) || spaces[0]

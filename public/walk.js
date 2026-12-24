@@ -58,9 +58,9 @@ function connectUnreal(){
     if(time-pending.time>4200)socket.close()
     return
    }
-   if(img.classList.contains('live')&&findRoom(pose.x,pose.y).id!==15)return
-   const {x,y,yaw,pitch,fov}=pose
-   socket.send(JSON.stringify([x,y,yaw,pitch,fov]))
+   if(img.classList.contains('live')&&![15,17,18].includes(findRoom(pose.x,pose.y).id))return
+   const {x,y,yaw,pitch,fov,height}=pose
+   socket.send(JSON.stringify([x,y,yaw,pitch,fov,height]))
    pending={revision,time}
    next=time+175
   },
@@ -73,7 +73,16 @@ export async function start(){
  const [draw,obstacles]=await Promise.all([createRenderer(canvas),fetch('/collision.json').then(r=>r.json())])
  const unreal=connectUnreal()
  const pressed=new Set()
- const pose={x:0,y:0,yaw:0,pitch:-5,fov:87}
+ const pose={x:0,y:0,yaw:0,pitch:-5,fov:87,height:1.58}
+ const seats={
+  2:[[35.66,40.61,184],[40.34,40.61,197],[44.34,40.61,204]],
+  9:[[19.98,31.04,164],[24.42,31.04,192]],
+  15:[22,26.62,31.16,35.67].flatMap(x=>[[x-.14,14.93,132],[x-.14,25.01,55]]),
+  16:[[25.52,10.99,105],[30.79,10.99,255],[35.98,10.99,253]],
+  17:[[45.15,26.48,120],[47.41,29.37,-46]],
+  18:[[42.59,15.92,31],[45.67,17.23,-26],[45.11,14.57,-133]]
+ }
+ let standing
  let dragging,joystick,mx=0,my=0,active=false,dirty=false,room
  let previous=0,changed=0,drawn=0,guideTimer,settled=false
  const blocked=(x,y)=>obstacles.some(([l,t,r,b])=>x>l-.215&&x<r+.215&&y>t-.215&&y<b+.215)
@@ -94,7 +103,25 @@ export async function start(){
   settled=false
   unreal.invalidate()
   room=findRoom(pose.x,pose.y)
+  el('sit').hidden=!seats[room.id]
+  el('sit').textContent=standing?'Stand up':'Take a seat'
   if(el('room-name').textContent!==room.name)el('room-name').textContent=room.name
+ }
+ function stand(){
+  if(!standing)return
+  Object.assign(pose,standing)
+  standing=null
+  update()
+ }
+ el('sit').onclick=()=>{
+  if(standing){stand();return}
+  const distance=([x,y])=>Math.hypot(x-pose.x,y-pose.y)
+  const [x,y,yaw]=seats[room.id].reduce((a,b)=>distance(a)<distance(b)?a:b)
+  standing={...pose}
+  Object.assign(pose,{x,y,yaw:angle(yaw),height:1.16,pitch:-3})
+  guide.hidden=true
+  update()
+  canvas.focus()
  }
  function walk(dt){
   const down=(...codes)=>codes.some(k=>pressed.has(k))?1:0
@@ -103,6 +130,7 @@ export async function start(){
   const turn=down('KeyE')-down('KeyQ')
   if(turn)pose.yaw=angle(pose.yaw+turn*dt*88)
   if(!forward&&!across&&!turn)return
+  if(forward||across)stand()
   const a=pose.yaw*Math.PI/180
   const speed=dt*(down('ShiftLeft','ShiftRight')?4.35:2.38)/Math.max(1,Math.hypot(across,forward))
   const x=pose.x+(Math.sin(a)*forward+Math.cos(a)*across)*speed
@@ -125,12 +153,12 @@ export async function start(){
    draw(pose,time,touch?560000:1250000)
    drawn=time
   }else if(time-changed>125){
-   if(!settled||(room.id===15&&time-drawn>55&&!el('remote').classList.contains('live'))){
+   if(!settled||([15,17,18].includes(room.id)&&time-drawn>75&&!el('remote').classList.contains('live'))){
     draw(pose,time,touch?1050000:2250000)
     settled=true
     drawn=time
    }
-   unreal.sample(pose,time)
+   if(time-changed<20000||!el('remote').classList.contains('live'))unreal.sample(pose,time)
   }
  }
  canvas.onpointerdown=e=>{
@@ -180,7 +208,8 @@ export async function start(){
  return {
   visit(r){
    clear()
-   Object.assign(pose,{x:r.px,y:r.py,yaw:r.yaw,pitch:r.id===15?-4:-8,fov:r.id===15?84:90})
+   standing=null
+   Object.assign(pose,{x:r.px,y:r.py,yaw:r.yaw,height:1.58,pitch:r.id===15?-4:-8,fov:r.id===15?84:90})
    update()
    canvas.focus({preventScroll:true})
    unreal.open()

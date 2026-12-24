@@ -28,7 +28,8 @@ uniform float Seconds;
 uniform vec2 size;
 uniform sampler2D finishes, pool;
 out vec4 outColor;
-vec3 atlas(vec2 uv){return textureLod(finishes,uv,0.).rgb;}
+vec3 atlas(vec2 uv){return textureLod(finishes,uv*vec2(.5,1.),0.).rgb;}
+vec3 decor(vec2 uv){return textureLod(finishes,uv*vec2(.5,1.)+vec2(.5,0.),0.).rgb;}
 vec3 reflection(vec2 uv){return pow(texture(pool,vec2(uv.x,1.-uv.y)).rgb,vec3(2.2));}
 vec3 shade(){
  vec2 ScreenUV=vec2(gl_FragCoord.x/size.x,1.-gl_FragCoord.y/size.y);
@@ -96,7 +97,7 @@ export async function createRenderer(canvas){
  if(!gl)throw Error('Enable WebGL 2 to walk through the house.')
  const [bytes,body,atlas]=await Promise.all([
   model(),fetch('/surface.glsl').then(r=>r.text()),
-  fetch('/finishes.jpg').then(r=>r.blob()).then(blob=>createImageBitmap(blob))
+  fetch('/estate.jpg').then(r=>r.blob()).then(blob=>createImageBitmap(blob))
  ])
  const program=gl.createProgram()
  for(const [kind,src] of [[gl.VERTEX_SHADER,vertexSource],[gl.FRAGMENT_SHADER,fragmentSource(body)]]){
@@ -138,7 +139,7 @@ export async function createRenderer(canvas){
  const dummy=texture(1)
  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([50,95,80,255]))
  let rw=0,rh=0
- return function draw({x,y,yaw,pitch,fov},time,quality){
+ return function draw({x,y,yaw,pitch,fov,height},time,quality){
   const aspect=innerWidth/innerHeight
   const ratio=Math.min(devicePixelRatio,Math.sqrt(quality/(innerWidth*innerHeight)))
   const w=Math.floor(innerWidth*ratio),h=Math.floor(innerHeight*ratio)
@@ -165,7 +166,7 @@ export async function createRenderer(canvas){
    gl.uniform2f(uniform.size,pass?rw:w,pass?rh:h)
    gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
    const p=pitch*rad*(pass?-1:1),s=Math.sin(p),c=Math.cos(p)
-   gl.uniform3f(uniform.camera,x,y,pass?-1.47:1.58)
+   gl.uniform3f(uniform.camera,x,y,pass ? .11-height : height)
    gl.uniform3f(uniform.forward,dx*c,dy*c,s)
    gl.uniform3f(uniform.up,-dx*s,-dy*s,c)
    gl.uniform1i(uniform.mirrored,pass)

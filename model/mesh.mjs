@@ -105,3 +105,40 @@ export function write(){
  fs.writeFileSync('public/collision.json',JSON.stringify(obstacles))
  console.log(count,'vertices',indices/3,'triangles',lamps.length,'lights',obstacles.length,'colliders')
 }
+
+// A tube swept through a path in a vertical plane. The shared rings give brass rails a smooth highlight.
+export function handrail(path,y,r,c){
+ const sections=18
+ grid(sections,path.length-1,(u,v)=>{
+  const i=Math.round(v*(path.length-1))
+  const [x,z]=path[i], prev=path[Math.max(i-1,0)],next=path[Math.min(i+1,path.length-1)]
+  const slope=Math.atan2(next[1]-prev[1],next[0]-prev[0])
+  const a=u*2*pi,dx=-Math.sin(slope)*Math.sin(a),dy=Math.cos(a),dz=Math.cos(slope)*Math.sin(a)
+  return [x+r*dx,y+r*dy,z+r*dz,dx,dy,dz]
+ },c)
+}
+// Small convex botanical surfaces with tapered tips.
+export function leaf(x,y,z,length,width,angle,tilt,c){
+ const ca=Math.cos(angle),sa=Math.sin(angle)
+ grid(2,2,(u,v)=>{
+  const along=(u-.5)*length, across=(v-.5)*width*(1-Math.abs(u-.5)*1.8)
+  const bend=(v-.5)*1.3, inv=1/Math.hypot(tilt,bend,1)
+  return [x+along*ca-across*sa,y+along*sa+across*ca,z+along*tilt-Math.abs(across)*.36,
+   (-tilt*ca-bend*sa)*inv,(-tilt*sa+bend*ca)*inv,inv]
+ },c)
+}
+
+// Superellipsoids give upholstered seams and cushions a softer silhouette than timber joinery.
+export function padded(x,y,z,w,d,h,color,yaw=0,power=.35,tilt=0){
+ const ca=Math.cos(yaw),sa=Math.sin(yaw),ct=Math.cos(tilt),st=Math.sin(tilt)
+ const curve=(v,k)=>Math.sign(v)*Math.pow(Math.abs(v),k)
+ const rotate=(u,v,s)=>[u*ca-(v*ct-s*st)*sa,u*sa+(v*ct-s*st)*ca,v*st+s*ct]
+ grid(20,12,(i,j)=>{
+  const a=i*2*pi,b=(j-.5)*pi
+  const dx=Math.cos(a)*Math.cos(b),dy=Math.sin(a)*Math.cos(b),dz=Math.sin(b)
+  const [u,v,l]=rotate(w*.5*curve(dx,power),d*.5*curve(dy,power),h*.5*curve(dz,power))
+  const n=rotate(curve(dx,2-power)/w,curve(dy,2-power)/d,curve(dz,2-power)/h)
+  const norm=Math.hypot(...n)
+  return [x+u,y+v,z+l,...n.map(k=>k/norm)]
+ },color)
+}

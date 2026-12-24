@@ -50,3 +50,9 @@ h3{font-size:25px;margin-bottom:5px}.detail p{font:14px/1.5 Arial;max-width:580p
 #loading{bottom:11%;padding:11px 19px;border-radius:20px;background:#1a302a;font:14px Arial;max-width:96%;white-space:normal;text-align:center}
 @media(max-width:740px){#guide{bottom:calc(5% + 130px);font-size:12px;padding:0 12px}#room{top:calc(4% + 65px)}#details{font-size:17px;height:40px}#stick{width:104px;height:104px}}
 @media(max-height:490px){#stick{width:80px;height:80px}#stick div{width:34px;height:34px}#room{top:4%}#guide{bottom:5%}}
+
+#sit{position:absolute;bottom:5%;left:50%;transform:translateX(-50%);background:#18372bd6;height:44px}
+#guide{bottom:calc(5% + 62px)}
+@media(max-width:740px){#guide{bottom:calc(5% + 124px)}#sit{padding:0 14px;font-size:13px}}
+@media(max-width:360px){#stick{width:80px;height:80px}#controls{gap:4px}#controls .glass{width:36px;height:36px}}
+@media(max-height:490px){#guide{bottom:calc(5% + 50px)}}

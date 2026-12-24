@@ -10,7 +10,7 @@ from websockets.exceptions import ConnectionClosed
 cache = Path('/dev/shm')
 lock = asyncio.Lock()
 origin = 'https://laurel-house-virtual-experience.vercel.app'
-limits = [(0,54),(0,41.3),(-360,360),(-80,80),(48,120)]
+limits = [(0,54),(0,41.3),(-360,360),(-80,80),(48,120),(1.04,1.75)]
 
 async def render(pose):
     async with lock:
@@ -33,7 +33,7 @@ async def handle(ws):
     try:
         async for message in ws:
             pose = json.loads(message)
-            if not isinstance(pose,list) or len(pose)!=5:
+            if not isinstance(pose,list) or len(pose) not in (5,6):
                 break
             if any(type(p) not in (float,int) or not math.isfinite(p) or p<a or p>b
                    for p,(a,b) in zip(pose,limits)):

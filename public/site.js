@@ -75,4 +75,14 @@ el('home').onclick=()=>{
  el('cover').hidden=false
 }
 map.querySelector('.close').onclick=()=>map.close()
-map.onclick=e=>{if(e.target===map && e.clientX<map.getBoundingClientRect().left)map.close()}
+map.onclick=e=>{
+ const {left,right,top,bottom}=map.getBoundingClientRect()
+ if(e.target===map && (e.clientX<left||e.clientX>right||e.clientY<top||e.clientY>bottom))map.close()
+}
+function visitLink(){
+ const slug=location.hash.slice(1)
+ const room=spaces.find(r=>r.name.toLowerCase().replace(/^the /,'').replace(/[^a-z0-9]+/g,'-')===slug)
+ if(room)visit(room)
+}
+window.addEventListener('hashchange',visitLink)
+visitLink()

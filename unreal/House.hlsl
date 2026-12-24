@@ -1,4 +1,5 @@
-#define SampleSheet(Q) pow(max(Texture2DSampleLevel(Sheet,SheetSampler,Q,0).rgb,.001),.454545)
+#define SampleSheet(Q) pow(max(Texture2DSampleLevel(Sheet,SheetSampler,(Q)*float2(.5,1.),0).rgb,.001),.454545)
+#define SampleDecor(Q) pow(max(Texture2DSampleLevel(Sheet,SheetSampler,(Q)*float2(.5,1.)+float2(.5,0.),0).rgb,.001),.454545)
 #define SampleWater(Q) Texture2DSampleLevel(Pool,PoolSampler,Q,0).rgb
 // Shared world-space finishes. The WebGL and Unreal paths sample the same atlas.
 float3 p=Pos*.01;
@@ -12,9 +13,9 @@ float rim=pow(clamp(1.-abs(dot(n,v)),0.,1.),3.);
 float2 uv=abs(frac(q*.21)*2.-1.)*.491+.004;
 float3 tex=SampleSheet(uv);
 bool hall=p.x>17.16&&p.x<40.42&&p.y>13.12&&p.y<26.68;
-if(style==1||style==9){
+if(style==1||style==9||style==15){
  float2 fine=abs(frac(q*.53)*2.-1.)*.491+.004;
- float textureMix=style==9?.39:(hall?.68:.12);
+ float textureMix=style==9?.39:(style==15?.77:(hall?.68:.12));
  c*=lerp(float3(1.,1.,1.),tex*float3(1.21,1.30,1.44),textureMix);
  c*=.91+.22*SampleSheet(fine).r+.045*grit;
  if(style==9&&n.z>.6){
@@ -35,8 +36,8 @@ if(style==2||style==8){
 }
 if(style==3){
  float3 refl=reflect(-v,n);
- float metal=pow(abs(sin(8.*refl.x+refl.z*5.)),6.);
- c*=.66+.5*metal;
+ float metal=pow(abs(sin(5.*refl.x+refl.z*5.)),9.);
+ c*=.81+.46*metal;
  c+=.15*rim+.72*pow(max(0.,dot(refl,normalize(float3(.3,-.67,.8)))),12.);
 }
 if(style==4)return pow(c,float3(3.,3.,3.))*2.7;
@@ -50,6 +51,23 @@ if(style==10){
  float2 art=float2(.506+.485*clamp((q.x-2.*floor((q.x+1.)*.5))*.5+.5,0.,1.),.99-.48*clamp((p.z-1.55)/1.49,0.,1.));
  c=SampleSheet(art)*.96;
 }
+if(style==11){
+ float x=p.x-(p.x>47.?50.:44.);
+ float2 woodFire=clamp(float2(.25+x*.302,.495-(p.z-.21)*.393),.004,.495);
+ float3 flame=SampleDecor(woodFire);
+ float flicker=1.+.14*sin(5.9*Seconds+3.*x)+.12*sin(11.1*Seconds-4.*x);
+ return pow(flame,float3(2.2,2.2,2.2))*1.84*flicker;
+}
+if(style==12){
+ float2 carpet=clamp((p.xy-float2(41.16,13.07))/float2(6.38,6.17),.0,1.);
+ c*=SampleDecor(float2(.504,.005)+carpet*.49)*1.27;
+}
+if(style==13){
+ float x=p.x-(p.x>47.?50.:44.);
+ float2 painting=clamp(float2(.5+x/1.44,1.-(p.z-2.15)/1.04),.0,1.);
+ c=SampleDecor(float2(.005,.505)+painting*.49)*.98;
+}
+if(style==14)c*=SampleDecor(.507+.485*frac(q*1.9))*1.3;
 if(style==5){
  float t=Seconds*.73;
  float a=sin(18.*q.y+3.*sin(4.*q.x-t)+t)+.56*sin(q.x*22.+q.y*26.-t)+.28*sin(q.y*63.+2.*t);
@@ -80,3 +98,4 @@ return pow(max(c,float3(.001,.001,.001)),float3(2.2,2.2,2.2));
 
 #undef SampleSheet
 #undef SampleWater
+#undef SampleDecor

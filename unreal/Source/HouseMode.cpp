@@ -116,11 +116,11 @@ void AHouseMode::BeginPlay()
     Mesh->CreateMeshSection(0,Vertices,Building,Normals,UV,Colors,TArray<FProcMeshTangent>(),false);
     Floor->CreateMeshSection(0,Vertices,Deck,Normals,UV,Colors,TArray<FProcMeshTangent>(),false);
     auto* Reflection=NewObject<UTextureRenderTarget2D>(this);
-    Reflection->InitCustomFormat(800,500,PF_B8G8R8A8,false);
+    Reflection->InitCustomFormat(800,500,PF_B8G8R8A8,true);
     Reflection->UpdateResourceImmediate(true);
 #if WITH_EDITOR
-    auto* Atlas=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectDir() / TEXT("finishes.jpg"));
-    if (!Atlas) { UE_LOG(LogTemp,Error,TEXT("Missing finishes.jpg")); return; }
+    auto* Atlas=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectDir() / TEXT("estate.jpg"));
+    if (!Atlas) { UE_LOG(LogTemp,Error,TEXT("Missing estate.jpg")); return; }
     Mesh->SetMaterial(0,HouseMaterial(Atlas,Atlas));
     Floor->SetMaterial(0,HouseMaterial(Atlas,Reflection));
 #endif
@@ -138,6 +138,7 @@ void AHouseMode::BeginPlay()
     Capture->PostProcessSettings.BloomIntensity=.23f;
     Frame=NewObject<UTextureRenderTarget2D>(this);
     Frame->InitCustomFormat(1440,900,PF_B8G8R8A8,true);
+    Frame->TargetGamma=2.2f;
     Frame->UpdateResourceImmediate(true);
     Capture->TextureTarget=Frame;
     Capture->RegisterComponent();
@@ -161,13 +162,15 @@ void AHouseMode::Tick(float Dt)
     if (!FFileHelper::LoadFileToString(Request,TEXT("/dev/shm/laurel-camera")) || Request==LastRequest) return;
     LastRequest=Request;
     TArray<FString> Params;
-    if (Request.ParseIntoArrayWS(Params)!=6) return;
+    const int32 Fields=Request.ParseIntoArrayWS(Params);
+    if (Fields!=6 && Fields!=7) return;
     auto Value=[&](int N){ return FCString::Atof(*Params[N]); };
-    Capture->SetWorldLocationAndRotation(FVector(Value(1)*100,Value(2)*100,158),FRotator(Value(4),Value(3)-90,0));
+    const float Height=Fields==7 ? Value(6)*100.f : 158.f;
+    Capture->SetWorldLocationAndRotation(FVector(Value(1)*100,Value(2)*100,Height),FRotator(Value(4),Value(3)-90,0));
     Capture->FOVAngle=Value(5);
     if (Value(1)>16 && Value(1)<41 && Value(2)>12 && Value(2)<31)
     {
-        Mirror->SetWorldLocationAndRotation(FVector(Value(1)*100,Value(2)*100,-147),FRotator(-Value(4),Value(3)-90,0));
+        Mirror->SetWorldLocationAndRotation(FVector(Value(1)*100,Value(2)*100,11.f-Height),FRotator(-Value(4),Value(3)-90,0));
         Mirror->FOVAngle=Value(5);
         Mirror->CaptureScene();
     }

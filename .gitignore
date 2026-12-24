@@ -4,3 +4,12 @@
 *.key
 node_modules/
 work/
+unreal/Binaries/
+unreal/DerivedDataCache/
+unreal/Intermediate/
+unreal/Saved/
+unreal/*.bin
+unreal/*.gz
+unreal/lights.txt
+unreal/bake
+*.log

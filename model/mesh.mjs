@@ -1,0 +1,107 @@
+import fs from 'node:fs'
+const data=Buffer.alloc(120*1024*1024)
+const elements=new Uint32Array(12000000)
+let count=0, indices=0, seed=52234
+const lamps=[], obstacles=[]
+export const pi=Math.PI
+export function random(){ seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296 }
+export const solid=(x,y,w,d)=>obstacles.push([x-w/2,y-d/2,x+w/2,y+d/2].map(a=>+a.toFixed(3)))
+export function light(x,y,z,power=3,radius=5,cool=0){lamps.push([x,y,z,power,radius,cool])}
+export const material=(hex,style=0)=>parseInt(hex,16)+style*16777216
+export function shade(col,f){
+ const channel=bits=>Math.min(255,Math.round(((col>>bits)&255)*f))
+ return (col&0xff000000)+(channel(16)<<16)+(channel(8)<<8)+channel(0)
+}
+function vertex(x,y,z,nx,ny,nz,c){
+ const i=8+13*count++
+ if(!Number.isFinite(x+y+z+nx+ny+nz+c))throw Error('Invalid vertex')
+ data.writeInt16LE(Math.round(x*1000)-27000,i)
+ data.writeInt16LE(Math.round(y*1000)-20000,i+2)
+ data.writeInt16LE(Math.round(z*1000),i+4)
+ data[i+6]=Math.round(nx*127)
+ data[i+7]=Math.round(ny*127)
+ data[i+8]=Math.round(nz*127)
+ data[i+9]=c>>16
+ data[i+10]=c>>8
+ data[i+11]=c
+ data[i+12]=c>>24
+}
+function grid(a,b,point,c){
+ const start=count
+ for(let j=0;j<=b;j++)for(let i=0;i<=a;i++){
+  vertex(...point(i/a,j/b),c)
+  if(i<a&&j<b){
+   const k=start+i+j*(a+1)
+   elements[indices++]=k
+   elements[indices++]=k+1
+   elements[indices++]=k+a+2
+   elements[indices++]=k
+   elements[indices++]=k+a+2
+   elements[indices++]=k+a+1
+  }
+ }
+}
+// Axis-aligned box with optional rotations around Z, then local X. Large surfaces need lighting samples.
+export function box(x,y,z,w,d,h,col,rot=0,tilt=0,step=.27){
+ if(Math.min(w,d,h)<=0)return
+ const ca=Math.cos(rot),sa=Math.sin(rot),ct=Math.cos(tilt),st=Math.sin(tilt)
+ const axes=[[ca,sa,0],[-sa*ct,ca*ct,st],[sa*st,-ca*st,ct]]
+ const lengths=[w,d,h]
+ for(let face=0;face<3;face++){
+  const u=(face+1)%3,v=(face+2)%3
+  const a=axes[u],b=axes[v],n=axes[face]
+  const div=t=>lengths[t]<.56&&step>.2?1:Math.ceil(lengths[t]/step)
+  for(const s of [-1,1]){
+   grid(div(u),div(v),(i,j)=>{
+    const p=(i-.5)*lengths[u]*s,q=(j-.5)*lengths[v],r=lengths[face]*.5*s
+    return [x+p*a[0]+q*b[0]+r*n[0],y+p*a[1]+q*b[1]+r*n[1],z+p*a[2]+q*b[2]+r*n[2],s*n[0],s*n[1],s*n[2]]
+   },col)
+  }
+ }
+}
+export function ball(x,y,z,w,d,h,col,seg=10,rot=0){
+ const ca=Math.cos(rot),sa=Math.sin(rot)
+ grid(seg,Math.ceil(seg/2),(u,v)=>{
+  const a=u*2*pi,b=(v-.5)*pi
+  const l=Math.cos(a)*Math.cos(b),m=Math.sin(a)*Math.cos(b),n=Math.sin(b)
+  const f=1/Math.hypot(l/w,m/d,n/h)
+  return [x+ca*l*w-sa*m*d,y+sa*l*w+ca*m*d,z+n*h,(ca*l/w-sa*m/d)*f,(sa*l/w+ca*m/d)*f,n/h*f]
+ },col)
+}
+export function tube(x,y,z,r,h,col,top=r,seg=16){
+ const slope=(r-top)/h,scale=1/Math.hypot(1,slope)
+ grid(seg,Math.ceil(h/.38),(u,v)=>{
+  const a=2*pi*u,dx=Math.cos(a),dy=Math.sin(a),radius=r+(top-r)*v
+  return [x+radius*dx,y+radius*dy,z+h*(v-.5),dx*scale,dy*scale,slope*scale]
+ },col)
+ for(const side of [-1,1])grid(seg,1,(u,v)=>{
+  const a=2*pi*u,rr=(side>0?top:r)*(side>0?1-v:v)
+  return [x+rr*Math.cos(a),y+rr*Math.sin(a),z+side*h/2,0,0,side]
+ },col)
+}
+export function rod(a,b,r,c){
+ const [x,y,z]=a,dx=b[0]-x,dy=b[1]-y,dz=b[2]-z
+ box(x+dx/2,y+dy/2,z+dz/2,r,Math.hypot(dx,dy,dz),r,c,Math.atan2(-dx,dy),Math.atan2(dz,Math.hypot(dx,dy)))
+}
+// Semi-elliptical soffit, along X by default, including the stone arch face on both sides.
+export function vault(x,y,z,length,rise,radius,thick,c,alongX=true){
+ const segments=radius>3?56:24
+ const at=(a,b,h,n,m,k)=>alongX?[x+a,y+b,z+h,n,m,k]:[x-b,y+a,z+h,-m,n,k]
+ grid(Math.ceil(length/.22),segments,(u,v)=>{
+  const a=v*pi, q=Math.cos(a),s=Math.sin(a),f=1/Math.hypot(q/radius,s/rise)
+  return at(length*(.5-u),q*radius,s*rise,0,-q/radius*f,-s/rise*f)
+ },c)
+ for(const side of [-1,1])grid(segments,1,(u,v)=>{
+  const a=pi*u
+  return at(side*length/2,(radius+v*thick)*Math.cos(a),(rise+v*thick)*Math.sin(a),side,0,0)
+ },c)
+}
+export function write(){
+ data.writeUInt32LE(count,0)
+ data.writeUInt32LE(indices,4)
+ const mesh=Buffer.concat([data.subarray(0,8+13*count),Buffer.from(elements.buffer,0,indices*4)])
+ fs.writeFileSync('unreal/raw.bin',mesh)
+ fs.writeFileSync('unreal/lights.txt',lamps.map(r=>r.join(' ')).join('\n'))
+ fs.writeFileSync('public/collision.json',JSON.stringify(obstacles))
+ console.log(count,'vertices',indices/3,'triangles',lamps.length,'lights',obstacles.length,'colliders')
+}

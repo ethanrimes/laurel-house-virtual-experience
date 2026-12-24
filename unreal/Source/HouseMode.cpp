@@ -11,6 +11,9 @@
 #include "Materials/MaterialExpressionPixelNormalWS.h"
 #include "Materials/MaterialExpressionCameraVectorWS.h"
 #include "Materials/MaterialExpressionTime.h"
+#include "Materials/MaterialExpressionTextureObject.h"
+#include "Materials/MaterialExpressionScreenPosition.h"
+#include "Engine/Texture2D.h"
 
 IMPLEMENT_PRIMARY_GAME_MODULE(FDefaultGameModuleImpl, Laurel, "Laurel");
 
@@ -22,7 +25,7 @@ AHouseMode::AHouseMode()
 
 #if WITH_EDITOR
 // The offscreen editor hosts the renderer. Build the material graph from the shared surface IDs.
-static UMaterial* HouseMaterial()
+static UMaterial* HouseMaterial(UTexture* Atlas, UTexture* Reflection)
 {
     UMaterial* Material = NewObject<UMaterial>(GetTransientPackage());
     Material->SetShadingModel(MSM_Unlit);
@@ -43,6 +46,13 @@ static UMaterial* HouseMaterial()
     Input(TEXT("Norm"), NewObject<UMaterialExpressionPixelNormalWS>(Material));
     Input(TEXT("Eye"), NewObject<UMaterialExpressionCameraVectorWS>(Material));
     Input(TEXT("Seconds"), NewObject<UMaterialExpressionTime>(Material));
+    Input(TEXT("ScreenUV"), NewObject<UMaterialExpressionScreenPosition>(Material));
+    auto* Sheet = NewObject<UMaterialExpressionTextureObject>(Material);
+    Sheet->Texture = Atlas;
+    Input(TEXT("Sheet"), Sheet);
+    auto* Pool = NewObject<UMaterialExpressionTextureObject>(Material);
+    Pool->Texture = Reflection;
+    Input(TEXT("Pool"), Pool);
     FFileHelper::LoadFileToString(Shader->Code, *(FPaths::ProjectDir() / TEXT("House.hlsl")));
     Shader->OutputType = CMOT_Float3;
     Material->GetEditorOnlyData()->EmissiveColor.Connect(0,Shader);
@@ -93,9 +103,26 @@ void AHouseMode::BeginPlay()
     auto* Mesh=NewObject<UProceduralMeshComponent>(Model);
     Model->SetRootComponent(Mesh);
     Mesh->RegisterComponent();
-    Mesh->CreateMeshSection(0,Vertices,Indices,Normals,UV,Colors,TArray<FProcMeshTangent>(),false);
+    // Keep the floor out of the mirrored view, including the edge of the pool itself.
+    auto* Floor=NewObject<UProceduralMeshComponent>(Model);
+    Floor->RegisterComponent();
+    TArray<int32> Deck, Building;
+    for (int32 I=0; I<Indices.Num(); I+=3)
+    {
+        const uint8 Style=Data[Indices[I]].Style;
+        auto& Section = Style==5 || Style==9 || Style==8 ? Deck : Building;
+        Section.Append(&Indices[I],3);
+    }
+    Mesh->CreateMeshSection(0,Vertices,Building,Normals,UV,Colors,TArray<FProcMeshTangent>(),false);
+    Floor->CreateMeshSection(0,Vertices,Deck,Normals,UV,Colors,TArray<FProcMeshTangent>(),false);
+    auto* Reflection=NewObject<UTextureRenderTarget2D>(this);
+    Reflection->InitCustomFormat(800,500,PF_B8G8R8A8,false);
+    Reflection->UpdateResourceImmediate(true);
 #if WITH_EDITOR
-    Mesh->SetMaterial(0,HouseMaterial());
+    auto* Atlas=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectDir() / TEXT("finishes.jpg"));
+    if (!Atlas) { UE_LOG(LogTemp,Error,TEXT("Missing finishes.jpg")); return; }
+    Mesh->SetMaterial(0,HouseMaterial(Atlas,Atlas));
+    Floor->SetMaterial(0,HouseMaterial(Atlas,Reflection));
 #endif
     Capture=NewObject<USceneCaptureComponent2D>(Model);
     Capture->bCaptureEveryFrame=false;
@@ -110,10 +137,19 @@ void AHouseMode::BeginPlay()
     Capture->PostProcessSettings.bOverride_BloomIntensity=true;
     Capture->PostProcessSettings.BloomIntensity=.23f;
     Frame=NewObject<UTextureRenderTarget2D>(this);
-    Frame->InitCustomFormat(1440,900,PF_B8G8R8A8,false);
+    Frame->InitCustomFormat(1440,900,PF_B8G8R8A8,true);
     Frame->UpdateResourceImmediate(true);
     Capture->TextureTarget=Frame;
     Capture->RegisterComponent();
+    Mirror=NewObject<USceneCaptureComponent2D>(Model);
+    Mirror->bCaptureEveryFrame=false;
+    Mirror->bCaptureOnMovement=false;
+    Mirror->CaptureSource=SCS_FinalColorLDR;
+    Mirror->ShowFlags=Capture->ShowFlags;
+    Mirror->PostProcessSettings=Capture->PostProcessSettings;
+    Mirror->TextureTarget=Reflection;
+    Mirror->HideComponent(Floor);
+    Mirror->RegisterComponent();
     UE_LOG(LogTemp,Display,TEXT("Laurel ready with %d vertices"),Count);
 }
 
@@ -129,6 +165,12 @@ void AHouseMode::Tick(float Dt)
     auto Value=[&](int N){ return FCString::Atof(*Params[N]); };
     Capture->SetWorldLocationAndRotation(FVector(Value(1)*100,Value(2)*100,158),FRotator(Value(4),Value(3)-90,0));
     Capture->FOVAngle=Value(5);
+    if (Value(1)>16 && Value(1)<41 && Value(2)>12 && Value(2)<31)
+    {
+        Mirror->SetWorldLocationAndRotation(FVector(Value(1)*100,Value(2)*100,-147),FRotator(-Value(4),Value(3)-90,0));
+        Mirror->FOVAngle=Value(5);
+        Mirror->CaptureScene();
+    }
     Capture->CaptureScene();
     TArray<FColor> Pixels;
     if (!Frame->GameThread_GetRenderTargetResource()->ReadPixels(Pixels)) return;

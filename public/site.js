@@ -44,8 +44,35 @@ for(const r of spaces){
  button.onclick=()=>selectRoom(r.id)
  el('drawing').append(button)
 }
-el('plan').onclick=()=>{selectRoom(15);map.showModal()}
-el('enter').onclick=el('plan').onclick
-el('home').onclick=()=>map.close()
+let walk
+let initializing
+async function visit(room){
+ map.close()
+ const loading=el('loading')
+ loading.hidden=false
+ loading.textContent='Preparing the house…'
+ try{
+  initializing??=import('./walk.js').then(m=>m.start())
+  walk=await initializing
+  el('cover').hidden=true
+  el('stage').hidden=false
+  walk.visit(room)
+  loading.hidden=true
+ }catch(error){
+  console.error(error)
+  initializing=null
+  loading.textContent=error.message.includes('WebGL 2')?error.message:'The model couldn’t load. Select Enter to retry.'
+ }
+}
+el('plan').onclick=()=>{selectRoom(walk?.current()?.id??15);map.showModal()}
+el('details').onclick=el('plan').onclick
+el('enter').onclick=()=>visit(spaces[15])
+el('visit').onclick=()=>visit(selected)
+el('home').onclick=()=>{
+ map.close()
+ walk?.stop()
+ el('stage').hidden=true
+ el('cover').hidden=false
+}
 map.querySelector('.close').onclick=()=>map.close()
 map.onclick=e=>{if(e.target===map && e.clientX<map.getBoundingClientRect().left)map.close()}

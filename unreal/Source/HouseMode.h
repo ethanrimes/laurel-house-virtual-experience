@@ -16,6 +16,8 @@ private:
     UPROPERTY()
     TObjectPtr<class USceneCaptureComponent2D> Capture;
     UPROPERTY()
+    TObjectPtr<class USceneCaptureComponent2D> Mirror;
+    UPROPERTY()
     TObjectPtr<class UTextureRenderTarget2D> Frame;
     FString LastRequest;
 };

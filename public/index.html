@@ -8,11 +8,22 @@
 </head>
 <body>
 <main>
- <div id="stage"></div>
+ <div id="stage" hidden>
+  <canvas id="local" aria-label="Walk through Laurel House. Drag to look, use the arrow keys or WASD to move." tabindex="0"></canvas>
+  <img id="remote" alt="" draggable="false">
+  <div id="room"><button id="details" class="glass"><span id="room-name"></span><i>i</i></button></div>
+  <div id="stick" aria-label="Movement joystick"><div></div></div>
+  <div id="guide" class="glass"></div>
+  <div id="controls">
+   <button id="help" class="glass" aria-label="How to move">?</button>
+   <button id="expand" class="glass" aria-label="Toggle fullscreen"><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12"/></svg></button>
+  </div>
+  <div class="render-status" id="status"></div>
+ </div>
  <section id="cover">
  <div class="intro"><div class="eyebrow">Northern Virginia</div>
  <h1>The Laurel House</h1><p>A private wellness &amp; social club</p>
- <button id="enter" class="primary">Explore the floor plan <span>⟶</span></button></div>
+ <button id="enter" class="primary">Enter the house <span>⟶</span></button></div>
  <footer><span>The Caldarium &nbsp; / &nbsp; Concept view</span><span>24,000 sq ft</span></footer>
  </section>
  <header><button id="home" aria-label="Laurel House home"><canvas width="224" height="184" id="crest"></canvas></button>
@@ -20,11 +31,12 @@
  <dialog id="map">
  <button class="close" aria-label="Close">×</button>
  <h2>The floor plan</h2>
- <div class="eyebrow">Rear gallery</div>
+ <div class="eyebrow">Rear of building</div>
  <div id="drawing"></div>
  <div class="eyebrow">▲ &nbsp; Front entrance</div>
- <div class="detail"><div><h3></h3><p></p></div><button id="visit" hidden class="primary">Visit <span>⟶</span></button></div>
+ <div class="detail"><div><h3></h3><p></p></div><button id="visit" class="primary">Visit <span>⟶</span></button></div>
  </dialog>
+ <div id="loading" role="status" hidden>Preparing the house…</div>
 </main>
 <script type="module" src="/site.js"></script>
 </body></html>

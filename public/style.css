@@ -33,3 +33,20 @@ h3{font-size:25px;margin-bottom:5px}.detail p{font:14px/1.5 Arial;max-width:580p
 [hidden]{display:none!important}
 @media(max-width:640px){.intro{top:52%}#crest{width:68px}footer{font-size:9px;letter-spacing:.1em}#drawing{height:49vh}#drawing button{font-size:10px;hyphens:auto;overflow-wrap:anywhere}#drawing .hall{font-size:8px}.detail p{font-size:12px}.detail .primary{padding:0 14px;gap:6px;height:42px}.detail{gap:8px}h3{font-size:22px}.intro .eyebrow{font-size:9px}.intro .primary{margin-top:34px}}
 @media(max-height:510px){.intro{top:49%}h1{font-size:57px}.intro .primary{margin-top:14px}#crest{width:56px}}
+
+#stage{touch-action:none;user-select:none}
+#local,#remote{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+#local{cursor:grab}#local:active{cursor:grabbing}#remote{object-fit:cover;opacity:0;pointer-events:none}
+#remote.live{opacity:1;transition:opacity .22s ease}
+#room,#stick,#guide,#controls,#loading,.render-status{position:absolute}
+#room,#guide,#loading{left:50%;transform:translateX(-50%);white-space:nowrap}
+#room{top:calc(4% + 12px)}
+#details{font:20px Georgia;letter-spacing:-.02em}#details i{border:1px solid #fff9;border-radius:50%;font:italic 14px/17px Georgia;width:18px}
+#controls{right:4%;bottom:5%;display:flex;gap:9px}#controls .glass{width:44px;height:44px;padding:0;font:21px Georgia}
+#guide{bottom:6%;font-size:13px;background:#14261f99;pointer-events:none}
+#stick{bottom:5%;left:4%;width:112px;height:112px;border-radius:50%;border:1px solid #fff9;background:#12291f55;display:grid;place-items:center;touch-action:none;cursor:move}
+#stick div{width:50px;height:50px;border-radius:50%;background:#fffceeab;box-shadow:0 3px 7px #0003;pointer-events:none}
+.render-status{bottom:1.55%;right:4.1%;font:10px Arial;letter-spacing:.06em;text-shadow:0 1px 3px black}
+#loading{bottom:11%;padding:11px 19px;border-radius:20px;background:#1a302a;font:14px Arial;max-width:96%;white-space:normal;text-align:center}
+@media(max-width:740px){#guide{bottom:calc(5% + 130px);font-size:12px;padding:0 12px}#room{top:calc(4% + 65px)}#details{font-size:17px;height:40px}#stick{width:104px;height:104px}}
+@media(max-height:490px){#stick{width:80px;height:80px}#stick div{width:34px;height:34px}#room{top:4%}#guide{bottom:5%}}

@@ -36,8 +36,14 @@ export function crown(F, a, b, face, col, opts = {}) {
 const whiteTrim = material('f0eee4', 16),
   greenDamask = material('f5f2eb', 14),
   softDamask = material('f6f1e6', 30)
+// The green above the white wainscot in every treatment suite.
+const suiteGreen = material('b2bc9a', 6)
+const inSuite = (x, y) => x < 15.4 && ((y > 22.32 && y < 27.3) || (y > 28.98 && y < 33.88))
+export { softDamask, suiteGreen }
+// The Salon's wallpaper: a small sage floral on ivory.
+export const salonPaper = material('f5eddf', 44)
 export const taupe = material('ddd1c0', 6)
-const warm = new Set([taupe, material('c9c5bb', 6), material('f3ebdc', 6), material('f8f4ec', 6), material('dccfbb', 6), material('e0d1b6', 6), material('e8ddc9', 6), material('f5eddf', 6)])
+const warm = new Set([taupe, material('c9c5bb', 6), material('f3ebdc', 6), material('f8f4ec', 6), material('dccfbb', 6), material('e0d1b6', 6), material('e8ddc9', 6), material('e8dbc6', 16), salonPaper, suiteGreen])
 export const trimOf = (col) => (warm.has(col) ? whiteTrim : col)
 const same = (r, s) => Math.cos(r - s) > 0.9
 // Plan position measured in another wall's own frame.
@@ -217,7 +223,10 @@ function hallCove(F, a, b, face) {
 }
 // The paint above the chair rail in every hallway.
 export const hallPaint = material('e8ddc9', 6)
-export const paintHalls = () => repaint(taupe, hallPaint, inHall)
+export const paintHalls = () => {
+  repaint(taupe, suiteGreen, inSuite)
+  repaint(taupe, hallPaint, inHall)
+}
 const inFront = (x, y) => y > 35.6 && y < 41.3 && x < 47.3,
   inConcierge = (x, y) => inFront(x, y) && x > 24 && x < 30
 // One wall in each of these rooms carries the soft sage wallpaper of the front rooms. Rows are
@@ -234,6 +243,8 @@ const cream = material('f3ebdc', 6)
 const onFeature = (x, y) => FEATURES.some(([a, b, c, d]) => x > a && x < c && y > b && y < d)
 export function paperWalls() {
   repaint(taupe, greenDamask, inConcierge)
+  // In the Bistro the paper is on the wall across from the windows, and the window wall is painted.
+  repaint(taupe, hallPaint, (x, y) => inFront(x, y) && x > 30 && y > 38)
   repaint(taupe, softDamask, inFront)
   for (const col of [taupe, cream]) repaint(col, softDamask, onFeature)
 }
@@ -264,11 +275,11 @@ export function trimWalls() {
       }
       const tall = list.filter((f) => f.kind === 'gap' && f.z0 < 0.95)
       let low = [[a, b]]
-      for (const f of tall) low = low.flatMap(([m, n]) => (f.u + f.w / 2 <= m || f.u - f.w / 2 >= n ? [[m, n]] : [[m, f.u - f.w / 2], [f.u + f.w / 2, n]].filter(([p, q]) => q - p > 0.03)))
+      for (const f of tall) low = low.flatMap(([m, n], _, __, half = (f.low ?? f.w) / 2) => (f.u + half <= m || f.u - half >= n ? [[m, n]] : [[m, f.u - half], [f.u + half, n]].filter(([p, q]) => q - p > 0.03)))
       const bare = r.bare || b - a < 0.5,
-        { panels, gaps } = hall || bare ? { panels: [], gaps: [] } : layout(a, b, list, name)
+        { panels, gaps } = hall || bare || col === suiteGreen ? { panels: [], gaps: [] } : layout(a, b, list, name)
       // In the rooms the lower panels line up with the frames above them.
-      const below = hall || bare ? undefined : panels.concat(gaps.filter((f) => f.z0 >= 0.95 && f.u - f.w / 2 > a && f.u + f.w / 2 < b).map((f) => [f.u - f.w / 2 + 0.04, f.u + f.w / 2 - 0.04]))
+      const below = hall || bare || col === suiteGreen ? undefined : panels.concat(gaps.filter((f) => f.z0 >= 0.95 && f.u - f.w / 2 > a && f.u + f.w / 2 < b).map((f) => [f.u - f.w / 2 + 0.04, f.u + f.w / 2 - 0.04]))
       for (const [m, n] of low) {
         hallBase(F, m, n, face, paint)
         if (r.bare || r.scene) continue
@@ -280,12 +291,13 @@ export function trimWalls() {
         F.sheet(Math.max(2, Math.ceil((b - a) / 0.16)), 20, (i, j) => [a + (b - a) * i, face + 0.004, 0.2 + 3.42 * j], r.scene, () => [0, 1, 0])
         continue
       }
-      if (hall || bare) continue
+      // Papered from the chair rail to the crown.
+      if (hall || bare || col === salonPaper || col === suiteGreen) continue
       for (const [m, n] of panels) {
         const [x, y] = F.spot((m + n) / 2, 0.6),
           paper = r.paper && softDamask
         // The Concierge, Boutique and Bistro are papered from chair rail to crown instead.
-        if (!r.own && !r.paper && col === taupe && inFront(x, y)) continue
+        if (!r.own && !r.paper && col === taupe && (inFront(x, y) || inSuite(x, y))) continue
         if ((col === taupe || col === cream) && onFeature(...F.spot((m + n) / 2, face + 0.15))) continue
         if (typeof r.paper === 'function') r.paper(F, m + 0.03, n - 0.03, 1.15, 3.24, face)
         else if (paper) F.sheet(Math.ceil((n - m) / 0.34), 6, (i, j) => [m + 0.03 + (n - m - 0.06) * i, face + 0.004, 1.15 + 2.09 * j], paper, () => [0, 1, 0])

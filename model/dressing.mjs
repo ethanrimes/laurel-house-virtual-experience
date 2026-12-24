@@ -4,7 +4,7 @@ import { glassVase } from './bistro.mjs'
 import { counter, front, archMirror, drumSconce, gardenWindow, curtain, votive, picture, downlight } from './suites.mjs'
 import { clad, drum, oliveTree, cageLantern, jar, barrel, FACE } from './parlors.mjs'
 import { haloArch, cove, underglow, glow, ember } from './layers.mjs'
-import { stack, hallSconce } from './hall.mjs'
+import { stack, hallSconce, largeArt } from './hall.mjs'
 import { runner, taupe, wallNiche as niche } from './millwork.mjs'
 
 // The Dressing Suite, the two connecting galleries and the Workroom: warm panelling,
@@ -155,25 +155,25 @@ function pair(F, u) {
   // Two framed prints, one above the other, with a sconce at each side.
   stack(F, u, FACE + 0.002)
 }
-function tallMirror(F, u) {
+function tallMirror(F, u, green = false) {
   haloArch(F, u, FACE + 0.03, { half: 0.6, base: 1.08, spring: 2.24, rise: 0.6, fill: mirror, trim: brass, ring: 0.03, proud: 0.05, sill: false, power: 0.6 })
-  for (const s of sides) hallSconce(F, u + s * 0.92, FACE + 0.002)
+  for (const s of sides) hallSconce(F, u + s * 0.92, FACE + 0.002, 1.86, 0.7, green)
 }
 function spaGallery() {
   const [W, E, S, N] = [15.4, 17.3, 8.9, 33.9]
   const [A, a] = clad('west', W, S + 0.08, N - 0.08, [[12, 1.5], [17.9, 1.5], [21, 1.5], [28.1, 1.5]], taupe)
   const [B, b] = clad('east', E, S + 0.08, N - 0.08, [[11, 1.5], [16.2, 1.9], [24, 1.9], [32.2, 1.5]], taupe)
-  pair(A, a(14.95))
+  largeArt(A, a(14.95), FACE + 0.002)
   wallNiche(A, a(19.45), 0)
-  tallMirror(A, a(23.35))
-  pair(A, a(25.8))
+  tallMirror(A, a(23.35), true)
+  largeArt(A, a(25.8), FACE + 0.002)
   wallNiche(A, a(30.6), 2)
-  hallSconce(A, a(32.4), FACE + 0.002)
+  hallSconce(A, a(32.4), FACE + 0.002, 1.86, 0.7, true)
   wallNiche(B, b(13.55), 1)
-  pair(B, b(19.2))
+  largeArt(B, b(19.2), FACE + 0.002)
   wallNiche(B, b(21.4), 1)
   wallNiche(B, b(27), 0)
-  pair(B, b(29.3))
+  largeArt(B, b(29.3), FACE + 0.002)
   for (let y = 10.2; y < 33; y += 2.4) downlight(at(0, 0), 16.35, y, 1.5)
   runner(at(0, 0), 16.35, 21.4, 1.1, 24.2)
 }

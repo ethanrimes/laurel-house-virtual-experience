@@ -78,6 +78,8 @@ if(style==1||style==9||style==15){
   float2 tile=abs(frac(q/float2(1.04,.78))-.5);
   c*=1.-.22*smoothstep(.495,.5,max(tile.x,tile.y));
   if(inner)c*=float3(1.07,1.045,1.);
+  // The caldarium floor stays a pale limestone under its candlelight.
+  if(hall)c*=float3(1.06,1.095,1.17);
  }
 }
 if(style==2||style==8||style==32){
@@ -101,9 +103,11 @@ if(style==2||style==8||style==32){
  }
  float3 wood=SampleSheet(.004+abs(frac(q*float2(.14,.38))*2.-1.)*.49+float2(0.,.5));
  if(style==8||style==32){
-  // Pale unfinished white oak. Keep plank shading and a fine open grain.
+  // Keep plank shading and a fine open grain.
   float oakLight=(.095+.90*c.r)*(.81+.37*wood.r+.022*grit);
-  c=inner?float3(1.,.899,.748)*oakLight*lerp(float3(1.,1.,1.),c/max(c.r,.01)*float3(1.,1.10,1.31),.85):float3(1.,.899,.748)*oakLight;
+  // Natural oak, a touch warm.
+  float3 natural=float3(.885,.752,.585);
+  c=inner?natural*oakLight*lerp(float3(1.,1.,1.),c/max(c.r,.01)*float3(1.,1.10,1.31),.85):natural*oakLight;
  }else if(pale)c=float3(1.,.925,.815)*(.10+.93*c.r)*(.84+.32*wood.r+.018*grit)*lerp(float3(1.,1.,1.),c/max(c.r,.01)*float3(1.,1.07,1.18),.8);
  else c*=lerp(float3(1.04,1.02,.99),.56+wood*float3(.66,.96,1.50),.30+.70*smoothstep(.86,.40,c.r));
 }
@@ -130,6 +134,44 @@ if(style==26){
  float joint=min(min(f.x,1.-f.x)*.078,min(f.y,1.-f.y)*.30);
  c=lerp(float3(.62,.49,.29)*light,c,smoothstep(.0012,.0030,joint));
 }
+// Soft camel leather: a fine pebbled grain, a little unevenness in the dye, and a low sheen.
+if(style==47){
+ float nearby=clamp(1.5-length(Eye)*.0022,0.,1.);
+ float2 m=q/.0052;
+ float grain=sin(m.x*2.1+1.7*sin(m.y*1.3))*sin(m.y*2.3+1.5*sin(m.x*1.1));
+ float dye=sin(q.x*9.+2.*sin(q.y*7.))*sin(q.y*11.+1.6*sin(q.x*5.));
+ c*=float3(1.01,.985,.945)*(1.+.055*grain*nearby+.045*dye);
+ c+=c*float3(1.,.93,.82)*(.75*rim);
+}
+// Penny rounds in green glass, matched to the tall tile, with pale sage joints.
+if(style==46){
+ float light=c.g*2.15;
+ float2 g=q;
+ // On the heated loungers the rows follow the curve of the seat, so every round stays round.
+ if(n.z>.65&&p.z>.1&&p.y<15.7){
+  float a=p.y-13.58;
+  g.y=a+.274*clamp(a-.09,0.,.19)+.437*clamp(a-.28,0.,.30)+.136*clamp(a-.58,0.,.26)+.058*clamp(a-1.08,0.,.26)+.166*clamp(a-1.58,0.,.20)+1.16*clamp(a-1.78,0.,.12)+2.8*clamp(a-1.90,0.,.03);
+ }
+ g/=.030;
+ float2 m=float2(g.x,g.y/1.7320508);
+ float2 cella=floor(m);
+ float2 cellb=floor(m+.5)+float2(.37,.61);
+ float2 fa=(m-cella-.5)*float2(1.,1.7320508);
+ float2 fb=(m+.5-floor(m+.5)-.5)*float2(1.,1.7320508);
+ bool first=dot(fa,fa)<dot(fb,fb);
+ float2 f=first?fa:fb;
+ float each=frac(sin(dot(first?cella:cellb,float2(12.9,78.2)))*4375.85);
+ float r=length(f);
+ float nearby=clamp(1.5-length(Eye)*.0016,0.,1.);
+ float3 glassy=float3(.250,.276,.136)*light*(.84+.34*each);
+ // Each round is slightly domed: a bright spot near the top and a deeper edge.
+ float2 spot=f-float2(-.13,.15);
+ glassy*=1.10-.55*r*r*2.;
+ glassy+=float3(1.,.95,.80)*light*(.16*exp(-dot(spot,spot)*75.)+.26*rim);
+ float3 joint=float3(.47,.50,.36)*light*.82;
+ float3 tiles=lerp(glassy,joint,smoothstep(.435,.475,r));
+ c=lerp(float3(.283,.310,.170)*light*(1.+.9*rim),tiles,nearby);
+}
 // Small square tiles in warm ivory, each hand painted with a green quatrefoil, for the Salon bar.
 if(style==41){
  float2 m=q/.106;
@@ -147,21 +189,61 @@ if(style==41){
  float joint=(.5-max(a.x,a.y))*.106;
  c*=lerp(float3(.80,.77,.71),float3(1.,1.,1.),smoothstep(.0010,.0026,joint));
 }
-// Ivory tweed: thick and thin yarns, with flecks of oat and soft green that fade with distance.
-if(style==42){
- float nearby=clamp(1.18-length(Eye)*.0020,.22,1.);
- float2 m=float2(q.x+q.y,q.y-q.x)*.7071/.0046;
- float over=frac((floor(m.x)+floor(m.y))*.5);
- float2 f=abs(frac(m)-.5);
- float strand=over>.25?f.x:f.y;
- float yarn=frac(sin(dot(floor(m),float2(12.9,78.2)))*4375.85);
- float slub=frac(sin(dot(floor(m/float2(7.,1.)),float2(39.3,11.1)))*2718.28);
- float weft=frac(sin(dot(floor(m/float2(1.,7.)),float2(17.7,53.9)))*3141.59);
- c*=float3(1.11,1.085,1.02);
- c*=1.+nearby*(.03-.40*strand*strand+.10*(yarn-.5)+.13*(slub-.5)+.13*(weft-.5));
- c*=lerp(float3(1.,1.,1.),float3(.83,.76,.65),nearby*.8*step(.88,yarn));
- c*=lerp(float3(1.,1.,1.),float3(.72,.73,.58),nearby*.75*step(yarn,.05));
- c*=1.+.05*rim;
+if(style==43){
+ // Crushed ice: cloudy white pieces, pale blue where they are deep in shade, with glints.
+ float lum=clamp(dot(c,float3(.34,.42,.24)),0.,1.2);
+ float3 a=p*float3(61.,61.,83.);
+ float cloud=.5+.25*sin(a.x*2.1+3.*sin(a.y*1.3))+.25*sin(a.y*2.7+2.*sin(a.z*1.9+a.x));
+ float3 frost=lerp(float3(.50,.655,.70),float3(.985,.995,.985),smoothstep(.12,.66,lum+.12*cloud));
+ frost*=.90+.13*cloud;
+ float edge=pow(clamp(1.-abs(dot(n,v)),0.,1.),2.2);
+ frost+=edge*float3(.10,.125,.13);
+ float3 g=floor(p*170.);
+ float seed=frac(sin(dot(g,float3(12.9,78.2,37.7)))*43758.5);
+ float3 turnd=normalize(n+float3(frac(seed*17.)-.5,frac(seed*31.)-.5,frac(seed*47.)-.5)*1.3);
+ float glint=pow(clamp(dot(reflect(-v,turnd),normalize(float3(.12,.25,.96))),0.,1.),26.);
+ frost+=glint*step(.55,seed)*float3(.42,.42,.40)*(.35+lum);
+ frost=min(frost,float3(1.06,1.06,1.05));
+ return pow(frost,float3(2.2,2.2,2.2));
+}
+// Ivory tweed woven in a soft green herringbone, with thick and thin yarns.
+if(style==42||style==48){
+ float nearby=clamp(1.9-length(Eye)*.0022,0.,1.);
+ float column=q.x/.034;
+ float odd=2.*frac(floor(column)*.5);
+ float slope=frac(column);
+ slope=odd>.5?1.-slope:slope;
+ float row=(q.y+slope*.034+odd*.0085)/.017;
+ float stripe=smoothstep(.10,.27,abs(frac(row)-.5));
+ float2 m=float2(floor(q.x/.0034),floor(row*2.));
+ float yarn=frac(sin(dot(m,float2(12.9,78.2)))*4375.85);
+ float slub=frac(sin(dot(floor(q/.0042),float2(39.3,11.1)))*2718.28);
+ c*=float3(1.15,1.11,1.035);
+ // The green herringbone tweed, or a beige wool one for the Caldarium throws.
+ float3 dark=float3(.735,.775,.625);
+ if(style==48)dark=float3(.870,.825,.750);
+ float3 weave=lerp(dark,float3(1.05,1.04,1.02),stripe);
+ weave*=1.+.20*(yarn-.5)+.18*(slub-.5);
+ c*=lerp(float3(.935,.94,.875),weave,nearby);
+}
+// Small floral wallpaper for the Salon: the front rooms' pattern at a finer scale, sage on ivory.
+if(style==44){
+ float nearby=clamp(1.7-length(Eye)*.0011,.45,1.);
+ float level=dot(c,float3(.34,.5,.16));
+ c=lerp(c,level*float3(1.045,.995,.89),.8)*1.09;
+ float figure=dot(SampleDecor(.507+.485*frac(q*4.1)),float3(.35,.45,.20));
+ float3 print=lerp(float3(.80,.835,.70),float3(1.05,1.035,1.),smoothstep(.20,.44,figure));
+ c*=lerp(float3(.975,.975,.915),print,nearby);
+}
+// Moss green and cream check, with a fine honey line, for the Bistro.
+if(style==45){
+ float nearby=clamp(1.7-length(Eye)*.0017,0.,1.);
+ float2 m=abs(frac(q/.05)-.5);
+ float band=.5*(smoothstep(.235,.265,m.x)+smoothstep(.235,.265,m.y));
+ float thread=1.-smoothstep(.012,.026,min(m.x,m.y));
+ float3 check=lerp(float3(1.05,1.02,.93),float3(.50,.55,.345),band);
+ check=lerp(check,float3(.80,.62,.36),.55*thread);
+ c*=lerp(float3(.775,.785,.64),check,nearby)*(1.+.06*grit*nearby);
 }
 // The Workroom damask in a softer sage, for walls and chair backs.
 if(style==30){
@@ -299,9 +381,27 @@ if(style==7){
  return pow(foliage,float3(2.,2.,2.))*float3(1.42,1.62,1.36)+float3(.078,.084,.070);
 }
 if(style==10){
- // The pictures are 2 m wide and sit on even marks, except over the Concierge desk at 27.
- float along=q.x+((p.y>35.5&&p.x>25.9&&p.x<28.1)?1.:0.);
+ // The pictures are 2 m wide and sit on even marks, except over the Concierge desk and in the Longevity Studio.
+ float along=q.x+((p.y>35.5&&p.x>25.9&&p.x<28.1)?1.:(p.x>7.4&&p.x<8.4&&p.y>12.9&&p.y<16.)?-.44:0.);
  float2 art=float2(.506+.485*clamp((along-2.*floor((along+1.)*.5))*.5+.5,0.,1.),.99-.48*clamp((p.z-1.55)/1.49,0.,1.));
+ if(p.x>15.3&&p.x<17.4&&p.y<34.){
+  // Upright pictures down the Spa Gallery: the oak or the river, each shown both ways round.
+  float mark=p.y<17.?14.95:p.y<22.?19.2:p.y<27.5?25.8:29.3;
+  float side=clamp((p.y-mark)/.8+.5,0.,1.);
+  if(mark<16.||mark>28.)side=1.-side;
+  float start=(mark<16.||(mark>25.&&mark<27.))?.0:.455;
+  art=float2(.506+.485*(start+.545*side),.99-.48*clamp((p.z-1.43)/1.1,0.,1.));
+ }
+ if(p.y>30.&&p.y<34.&&p.x>17.4&&p.x<40.0){
+  // One narrow landscape at every nail station: three parts of the view, each shown both ways round.
+  bool first=p.x<30.3;
+  float seat=floor(first?(p.x-18.35)/1.9:(p.x-30.52)/1.6);
+  float mark=first?19.3+1.9*seat:31.32+1.6*seat;
+  float side=clamp((p.x-mark)/.62+.5,0.,1.);
+  if(frac(seat*.5)>.25)side=1.-side;
+  float part=.2625*floor(frac(seat/3.+.01)*3.);
+  art=float2(.506+.485*(part+.475*side),.99-.48*clamp((p.z-1.57)/.98,0.,1.));
+ }
  c=SampleSheet(art);
  c=lerp(float3(1.,1.,1.)*dot(c,float3(.33,.5,.17)),c,.72)*float3(.95,1.02,.97);
 }
@@ -386,7 +486,11 @@ if(style==5){
  float2 screen=float2(ScreenUV.x,1.-ScreenUV.y);
  float3 reflected=SampleWater(clamp(screen+disturb,.001,.999));
  float caustic=pow(clamp(1.-abs(a+b*.4)*1.8,0.,1.),4.);
- float3 base=float3(.105,.292,.238)*(.88+.12*b)+caustic*float3(.115,.150,.108);
+ float3 deep=float3(.105,.292,.238);
+ float3 shine=float3(.115,.150,.108);
+ // The cold plunge is a warm, soft blue beside its green tile.
+ if(p.x>31.1&&p.x<35.7&&p.y>26.6&&p.y<30.5){deep=float3(.128,.330,.385);shine=float3(.190,.165,.110);}
+ float3 base=deep*(.88+.12*b)+caustic*shine;
  return lerp(base,reflected*float3(.68,.78,.68),.075+.56*rim);
 }
 // Silvered mirrors trace one ray into a simple box of the room they hang in,

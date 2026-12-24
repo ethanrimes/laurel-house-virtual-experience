@@ -9,13 +9,22 @@ const brass = material('b89a5e', 3),
   gilt = material('cbb584', 3),
   mat = material('faf7ee'),
   porcelain = material('f8f6f0')
-export function hallSconce(F, u, v, z = 1.86, power = 0.7) {
+// Shades in the dark green of the runner's border, lined in white so the lamp still glows.
+const greenShade = material('6c7552', 6)
+export function hallSconce(F, u, v, z = 1.86, power = 0.7, green = false) {
   F.box(u, v + 0.006, z, 0.115, 0.012, 0.115, brass)
   F.box(u, v + 0.016, z, 0.085, 0.012, 0.085, brass)
   F.ball(u, v + 0.034, z, 0.02, 0.022, 0.02, brass, 14)
   F.cord([[u, v + 0.03, z], [u, v + 0.085, z + 0.012], [u, v + 0.115, z + 0.05], [u, v + 0.118, z + 0.1], [u, v + 0.118, z + 0.2]], 0.0085, brass, 12)
   F.ball(u, v + 0.118, z + 0.17, 0.02, 0.02, 0.01, brass, 12)
-  F.lathe(u, v + 0.118, z + 0.19, [[0.104, 0], [0.07, 0.185]], shadeWhite, 32)
+  F.lathe(u, v + 0.118, z + 0.19, [[0.104, 0], [0.07, 0.185]], green ? greenShade : shadeWhite, 32)
+  if (green) {
+    F.lathe(u, v + 0.118, z + 0.19, [[0.069, 0.18], [0, 0.18]], shadeWhite, 24)
+    for (const [r, h] of [[0.1035, 0.002], [0.07, 0.184]]) F.lathe(u, v + 0.118, z + 0.19 + h, [[r, -0.003], [r + 0.0022, 0], [r, 0.003]], gilt, 32)
+    // Light falls out of the open top and bottom.
+    F.light(u, v + 0.12, z + 0.5, power * 0.55, 1.5)
+    F.light(u, v + 0.12, z + 0.08, power * 0.55, 1.5)
+  }
   F.lathe(u, v + 0.118, z + 0.19, [[0, 0.012], [0.1, 0.012]], shadeWhite, 24)
   F.light(u, v + 0.22, z + 0.28, power, 2.4)
 }
@@ -56,6 +65,21 @@ export function print(F, u, v, z, w = 0.72, h = 0.47, kind = 0) {
   }
   times(9, (i) => F.box(u + ((i + 0.5) / 9 - 0.5) * iw, f + 0.0095, low + ih * 0.13, 0.003, 0.002, 0.024, rail))
   for (const k of [0.1, 0.155]) F.box(u, f + 0.0095, low + ih * k, iw, 0.002, 0.003, rail)
+}
+// One large framed landscape in a white mat, between a pair of green shaded sconces.
+const oils = material('ffffff', 10)
+export function largeArt(F, u, v, { z = 1.98, w = 1.02, h = 1.38, reach = 0.8 } = {}) {
+  F.box(u, v + 0.012, z, w, 0.024, h, mat)
+  for (const s of sides) {
+    F.box(u + (s * w) / 2, v + 0.022, z, 0.046, 0.044, h + 0.046, wood)
+    F.box(u, v + 0.022, z + (s * h) / 2, w - 0.04, 0.044, 0.046, wood)
+    F.box(u + s * (w / 2 - 0.028), v + 0.016, z, 0.01, 0.032, h - 0.046, gilt)
+    F.box(u, v + 0.016, z + s * (h / 2 - 0.028), w - 0.06, 0.032, 0.01, gilt)
+  }
+  // The painting is 80 by 110 cm; surface.glsl knows its size.
+  F.box(u, v + 0.0245, z, 0.818, 0.002, 1.118, gilt)
+  F.box(u, v + 0.026, z, 0.8, 0.003, 1.1, oils)
+  for (const s of sides) hallSconce(F, u + s * reach, v, 1.86, 0.7, true)
 }
 // Two prints, one above the other, between a pair of sconces.
 let hung = 0

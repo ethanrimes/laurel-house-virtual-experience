@@ -1,4 +1,5 @@
 import { material, shade, pi } from './mesh.mjs'
+import { feature } from './millwork.mjs'
 import { at, times, sides, weave, folded, flacon, branches } from './boutique.mjs'
 import { glassVase } from './bistro.mjs'
 import { counter, front, drumSconce, gardenWindow, picture, trolley } from './suites.mjs'
@@ -10,7 +11,7 @@ import { haloArch, cove, underglow } from './layers.mjs'
 // by arches: guest check-in, the linen room, and a supply room with a real window.
 const cream = material('f3ebdc', 6),
   trim = material('f4eee2', 6),
-  oak = material('f5e9d5', 33),
+  oak = material('a58d72', 24),
   velvet = material('565d40', 6),
   marble = material('ffffff', 23),
   damask = material('f5f2eb', 14),
@@ -76,6 +77,55 @@ function staffGate(F, a, b) {
   F.ball(inner + side * 0.06, 0.05, 0.84, 0.018, 0.02, 0.018, brass, 12)
   for (const z of [0.28, 0.78]) F.lathe(u + side * (w / 2 + 0.008), 0, z, [[0.012, 0], [0.012, 0.09]], brass, 12)
 }
+// Fruit for guests in a woven basket: apples, pears, oranges and lemons.
+function fruitBasket(F, u, v, z) {
+  weave(F, u, v, z, 0.36, 0.25, 0.1)
+  F.padded(u, v, z + 0.1, 0.33, 0.22, 0.03, linen, 0, 0.3)
+  const apple = material('a8452f'), orange = material('d98a35'), lemon = material('e6c455'), pear = material('a9b45c')
+  const kinds = [apple, pear, orange, lemon]
+  times(17, (i) => {
+    const top = i > 10,
+      a = i * 2.4,
+      r = top ? 0.045 * Math.sqrt((i - 10) / 3) : 0.105 * Math.sqrt((i + 0.7) / 11),
+      col = kinds[(i * 3 + (i >> 2)) % 4],
+      k = col === lemon ? 0.029 : 0.036,
+      [x, y, h] = [u + Math.cos(a) * r * 1.35, v + Math.sin(a) * r * 0.86, z + (top ? 0.185 : 0.135)]
+    F.ball(x, y, h, k * (col === lemon ? 1.25 : 1), k, k * 0.94, col, 16)
+    if (col === pear) F.ball(x, y, h + 0.032, 0.021, 0.021, 0.028, col, 12)
+    if (col === apple || col === pear) F.cord([[x, y, h + k * 0.8], [x + 0.004, y, h + k + (col === pear ? 0.038 : 0.012)]], 0.0016, dark, 5)
+  })
+}
+// Locker keys on brass hooks in a framed board, each on a ring with its own green tag.
+function keyBoard(F, u, v, z, w = 0.96, h = 1.16) {
+  feature(F, 'art', u, v, w, z - h / 2, z + h / 2)
+  F.box(u, v + 0.012, z, w - 0.06, 0.02, h - 0.06, linen)
+  for (const s of sides) {
+    F.box(u + s * (w / 2 - 0.03), v + 0.028, z, 0.06, 0.056, h, oak)
+    F.box(u, v + 0.028, z + s * (h / 2 - 0.03), w, 0.056, 0.06, oak)
+    F.box(u + s * (w / 2 - 0.064), v + 0.026, z, 0.008, 0.03, h - 0.12, brass)
+    F.box(u, v + 0.026, z + s * (h / 2 - 0.064), w - 0.12, 0.03, 0.008, brass)
+  }
+  const [n, m] = [7, 5]
+  times(m, (j) => {
+    const q = z + h / 2 - 0.14 - j * 0.2
+    F.box(u, v + 0.026, q, w - 0.16, 0.014, 0.034, oak)
+    times(n, (i) => {
+      const x = u + (i - (n - 1) / 2) * 0.112
+      F.cord([[x, v + 0.03, q], [x, v + 0.052, q - 0.004], [x, v + 0.056, q + 0.008]], 0.0032, brass, 6)
+      if ((i * 3 + j * 5) % 11 === 4) return
+      const tilt = 0.05 * Math.sin(i * 2.7 + j * 4.1)
+      F.cord(Array.from({ length: 13 }, (_, k) => [x + Math.cos((k / 6) * pi) * 0.011, v + 0.047, q - 0.011 + Math.sin((k / 6) * pi) * 0.011]), 0.0014, agedBrass, 5)
+      // The key: a round bow, a shaft and its teeth.
+      const down = (d, side = 0) => [x - 0.012 + side + tilt * d, v + 0.046, q - 0.02 - d]
+      F.cord(Array.from({ length: 13 }, (_, k) => { const p = down(0.012); return [p[0] + Math.cos((k / 6) * pi) * 0.0095, p[1], p[2] + Math.sin((k / 6) * pi) * 0.0095] }), 0.0026, brass, 6)
+      F.cord([down(0.022), down(0.075)], 0.0028, brass, 6)
+      for (const d of [0.062, 0.072]) F.cord([down(d), down(d, 0.012)], 0.0026, brass, 5)
+      F.box(x + 0.017 + tilt * 0.05, v + 0.043, q - 0.062, 0.026, 0.005, 0.058, belt)
+      F.box(x + 0.017 + tilt * 0.05, v + 0.0462, q - 0.066, 0.016, 0.002, 0.022, sheet)
+    })
+  })
+  F.light(u, v + 0.42, z + 0.5, 0.45, 1.7)
+}
 function deskRoom() {
   const [W, E] = [10.4, 15.4],
     middle = 20.95,
@@ -110,16 +160,15 @@ function deskRoom() {
   F.box(0.22, -0.15, 1.09, 0.5, 0.018, 0.3, steel)
   F.box(0.22, -0.16, 1.093, 0.475, 0.004, 0.272, material('f3efe6'))
   F.box(0.22, -0.34, 0.797, 0.36, 0.12, 0.014, gloss)
-  // On the counter: keys ready in a tray, a folded robe with slippers, and flowers.
+  // On the counter: keys ready in a tray, a basket of fruit, and flowers.
+  keyBoard(A, 12.72, FACE + 0.02, 1.98)
   glassVase(F, -0.46, 0.09, 1.058, 0.5, 5, { florets: 90 })
   F.box(0.03, 0.14, 1.066, 0.26, 0.17, 0.014, agedBrass)
   times(3, (i) => {
     F.box(-0.05 + i * 0.08, 0.14, 1.079, 0.034, 0.075, 0.01, belt)
     F.ball(-0.05 + i * 0.08, 0.19, 1.079, 0.012, 0.012, 0.005, brass, 10)
   })
-  F.padded(0.42, 0.09, 1.1, 0.32, 0.25, 0.085, sheet, 0.04, 0.25)
-  F.box(0.42, 0.217, 1.1, 0.04, 0.006, 0.075, belt)
-  for (const s of sides) slipper(F, 0.42 + s * 0.052, 0.09, 1.142)
+  fruitBasket(F, 0.42, 0.09, 1.0575)
   // Guest side: a bench for changing shoes beneath papered arches, and a picture opposite.
   const c = 14.36
   A.solid(c, 0.36, 1.3, 0.4)

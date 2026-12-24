@@ -56,7 +56,7 @@ export const layout = [
     1.8,
     27.05,
     8,
-    'Five signature suites in pale oak and marble, with linen-dressed beds beneath softly lit arches, and two advanced aesthetics suites with lit shelves.',
+    'Five signature suites in warm wood, soft green and marble, with linen-dressed beds beneath softly lit arches, and two advanced aesthetics suites with lit shelves.',
   ],
   [
     'Wellness Support',

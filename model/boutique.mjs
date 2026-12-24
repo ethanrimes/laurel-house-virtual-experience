@@ -497,7 +497,7 @@ function hydrangeas(F, u, v, z, k = 1, heads = 11, { vase = true, tones = ['d3dd
     const tone = shade(material(tones[i % tones.length]), 1)
     F.cord([[u, v, mouth - 0.05], [(u * 2 + x) / 3, (v * 2 + y) / 3, mouth + 0.08 * k], [x, y, h]], 0.006 * k, foliage, 5)
     F.ball(x, y, h, size * 0.93, size * 0.93, size * 0.85, shade(tone, core), 12)
-    const count = florets || (k > 1.3 ? 300 : k > 0.82 ? 170 : 105),
+    const count = Math.round((florets || (k > 1.3 ? 300 : k > 0.82 ? 170 : 105)) * 0.86),
       petal = Math.sqrt(170 / count) * 0.0215 * k * full
     times(count, (j) => {
       const c = 1 - (1.84 * (j + 0.5)) / count,
@@ -511,6 +511,88 @@ function hydrangeas(F, u, v, z, k = 1, heads = 11, { vase = true, tones = ['d3dd
         spot = [x + Math.cos(b) * t * lift, y + Math.sin(b) * t * lift, h + c * lift * 0.92]
       // Four petals to a floret, as two crossed pairs.
       for (const q of [0, pi / 2]) F.petal(spot, n.map((m) => m / l), petal, turn + q, tint)
+    })
+  })
+}
+// One garden rose: rings of thin cupped petals round a tight heart, the outer ones falling open.
+function rose(F, p, facing, size, tone, open = 1, rings = 5) {
+  const l = Math.hypot(...facing),
+    n = facing.map((m) => m / l),
+    e = Math.abs(n[2]) > 0.9 ? [1, 0, 0] : [0, 0, 1],
+    cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]],
+    s0 = cross(n, e),
+    m0 = Math.hypot(...s0),
+    a1 = s0.map((m) => m / m0),
+    a2 = cross(n, a1),
+    twist = vary(0, 6)
+  const put = (r, t, h) => p.map((c, m) => c + size * (r * (Math.cos(t) * a1[m] + Math.sin(t) * a2[m]) + h * n[m]))
+  times(rings, (ring) => {
+    const g = ring / (rings - 1),
+      petals = 3 + ring,
+      wide = ((2 * pi) / petals) * 0.74,
+      low = 0.06 + 0.3 * g,
+      high = 0.13 + (0.42 + 0.5 * open * g) * g,
+      tall = 0.64 - 0.34 * g * g * open
+    times(petals, (q) => {
+      const turn = twist + ring * 0.9 + (q * 2 * pi) / petals + vary(-0.12, 0.12),
+        lift = vary(0.92, 1.1),
+        curl = vary(0.05, 0.2) * g * open
+      F.sheet(rings > 3 ? 4 : 3, 3, (i, j) => {
+        const x = i * 2 - 1,
+          t = turn + x * wide * (0.62 + 0.38 * Math.sin(Math.min(1, Math.max(0, j) * 0.8 + 0.1) * pi)),
+          edge = 1 - 0.2 * x ** 4 + 0.05 * Math.cos(x * 2.4),
+          h = Math.max(0, j) * edge
+        return put(low + (high * lift - low) * h ** 1.5 + 0.06 * g * Math.abs(x) * h, t, -0.32 + (tall * lift + 0.32) * Math.sin(Math.min(1.1, h) * 1.45) - curl * h ** 4)
+      }, shade(tone, (0.93 + 0.09 * g) * vary(0.965, 1.03)), () => [0, 1, 2].map((m) => n[m] * (1.1 - 0.3 * g) + 0.6 * (Math.cos(turn) * a1[m] + Math.sin(turn) * a2[m])))
+    })
+  })
+}
+// A loose garden arrangement: roses of different sizes and ages, small buds on their own stems,
+// sprays of white filler and soft eucalyptus that falls over the rim. r is its half width.
+function gardenRoses(F, u, v, z, r, { tones = ['fff8e6', 'fbdcc0', 'fffaf0', 'f7c8ae', 'fdeec8'], blooms = 9, buds = 7, tall = 0.85 } = {}) {
+  const sagey = material('9fae8c'),
+    leafy = material('6f8455'),
+    from = (a, k = 0.3) => [u + Math.cos(a) * r * k, v + Math.sin(a) * r * k, z - 0.02]
+  const place = (i, count, reach, a0) => {
+    const a = i * 2.39996 + a0 + vary(-0.3, 0.3),
+      q = Math.min(1.08, Math.sqrt((i + 0.35) / count) * vary(0.88, 1.12))
+    return [a, q, [u + Math.cos(a) * r * reach * q, v + Math.sin(a) * r * reach * q, z + r * (tall - 0.72 * q * q) * vary(0.84, 1.16) + 0.012]]
+  }
+  times(blooms, (i) => {
+    const [a, q, p] = place(i, blooms, 0.8, 0.4),
+      size = vary(0.036, 0.052) * Math.min(1.15, 0.55 + r * 2.4),
+      face = [Math.cos(a) * (0.25 + q) + vary(-0.25, 0.25), Math.sin(a) * (0.25 + q) + vary(-0.25, 0.25), 1.05 - 0.45 * q]
+    F.cord([from(a, 0.1), p.map((c, m) => c - 0.02 * face[m])], 0.0025, leafy, 5)
+    rose(F, p, face, size, material(tones[i % tones.length]), vary(0.55, 1.05))
+    times(3, (j) => F.blade(p[0], p[1], p[2] - size * 0.5, size * 1.7, size * 0.8, a + j * 2.1 + vary(-0.4, 0.4), vary(-0.2, 0.2), shade(leafy, vary(0.8, 1.2))))
+  })
+  times(buds, (i) => {
+    const [a, q, p] = place(i + 1, buds, 1.02, 1.5)
+    p[2] += r * 0.16
+    F.cord([from(a, 0.15), [(u + p[0] * 2) / 3, (v + p[1] * 2) / 3, z + r * 0.35], p], 0.0018, leafy, 5)
+    rose(F, p, [Math.cos(a) * q, Math.sin(a) * q, 1], vary(0.017, 0.023), material(tones[(i * 2 + 1) % tones.length]), 0.25, 3)
+    F.ball(p[0], p[1], p[2] - 0.008, 0.0075, 0.0075, 0.007, leafy, 6)
+  })
+  // Sprays of small white blossom.
+  times(5, (i) => {
+    const [a, q, p] = place(i + 1, 6, 0.98, 2.6)
+    times(9, () => {
+      const t = p.map((c) => c + vary(-0.03, 0.03))
+      F.cord([[p[0] * 0.7 + u * 0.3, p[1] * 0.7 + v * 0.3, p[2] - 0.05], t], 0.0009, sagey, 3)
+      times(3, (j) => F.petal(t, [vary(-0.4, 0.4), vary(-0.4, 0.4), 1], 0.0062, j * 1.05, material('fffaf0')))
+    })
+  })
+  // Eucalyptus: paired round leaves along arching stems.
+  times(9, (i) => {
+    const a = i * 2.39996 + 0.9,
+      reach = r * vary(0.95, 1.4),
+      fall = vary(-0.5, 0.75)
+    const on = (t) => [u + Math.cos(a) * reach * t, v + Math.sin(a) * reach * t, z + r * (0.95 * t - (1.1 + fall * 0.5) * t * t) + 0.01]
+    F.cord([0.1, 0.35, 0.6, 0.85, 1].map(on), 0.0016, shade(leafy, 0.85), 4)
+    times(5, (j) => {
+      const t = 0.34 + j * 0.15,
+        s = on(t)
+      for (const e of sides) F.blade(s[0], s[1], s[2], 0.036 * (1.15 - 0.45 * t), 0.03 * (1.15 - 0.45 * t), a + e * vary(0.8, 1.3), vary(-0.1, 0.5), shade(sagey, vary(0.82, 1.14)))
     })
   })
 }
@@ -853,7 +935,7 @@ function apothecaryTable(x, y) {
   })
 }
 
-export { dinnerware, tray, robe, weave, at, times, sides, vary, smooth, scaled, plate, bowl, hydrangeas, branches, topiary, folded, pitcher, sprig, candle, books, flacon }
+export { rose, gardenRoses, dinnerware, tray, robe, weave, at, times, sides, vary, smooth, scaled, plate, bowl, hydrangeas, branches, topiary, folded, pitcher, sprig, candle, books, flacon }
 
 export function boutique() {
   const wall = 35.705

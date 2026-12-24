@@ -13,6 +13,8 @@ const cream = material('f3ebdc', 6),
   maple = material('f0d9b4', 2),
   oak = material('f5e9d5', 33),
   oakFlat = material('dcc6a4', 2),
+  // The front rooms' wallpaper, behind the open shelves.
+  paper = material('f6f1e6', 30),
   walnut = material('8a6a4c', 2),
   hide = material('6a7050', 6),
   matGreen = material('6f7a58', 6),
@@ -50,15 +52,15 @@ function matRoll(F, u, v, z, len = 0.6, r = 0.062) {
 }
 function dumbbell(F, u, v, z, k = 1, col = matGreen) {
   const r = 0.043 * k
-  F.cord([[u, v - 0.05 * k, z + r], [u, v + 0.05 * k, z + r]], 0.013 * k, col === steel ? walnut : col, 8)
+  F.cord([[u, v - 0.05 * k, z + r], [u, v + 0.05 * k, z + r]], 0.013 * k, col === brass ? agedBrass : col, 8)
   for (const s of sides) {
     F.cord([[u, v + s * 0.045 * k, z + r], [u, v + s * 0.1 * k, z + r]], r, col, 6)
     F.sheet(6, 1, (i, j) => [u + Math.cos(i * 2 * pi) * r * j, v + s * 0.1 * k, z + r + Math.sin(i * 2 * pi) * r * j], shade(col, 1.12), () => [0, s, 0])
   }
 }
 function kettlebell(F, u, v, z, k = 1) {
-  F.ball(u, v, z + 0.075 * k, 0.082 * k, 0.082 * k, 0.076 * k, walnut, 14)
-  F.cord([0, 1, 2, 3, 4, 5, 6].map((i) => [u + Math.cos((i / 6) * pi) * 0.056 * k, v, z + 0.125 * k + Math.sin((i / 6) * pi) * 0.085 * k]), 0.012 * k, steel, 8)
+  F.ball(u, v, z + 0.075 * k, 0.082 * k, 0.082 * k, 0.076 * k, brass, 14)
+  F.cord([0, 1, 2, 3, 4, 5, 6].map((i) => [u + Math.cos((i / 6) * pi) * 0.056 * k, v, z + 0.125 * k + Math.sin((i / 6) * pi) * 0.085 * k]), 0.012 * k, agedBrass, 8)
 }
 function blocks(F, u, v, z, n) {
   times(n, (i) => F.padded(u + (i % 2) * 0.235, v, z + 0.04 + Math.floor(i / 2) * 0.08, 0.225, 0.14, 0.078, cork, 0, 0.08))
@@ -70,7 +72,7 @@ const props = {
     for (const [a, b] of [[-0.062, 0], [0.064, 0], [0, 1]]) matRoll(F, c + w / 2 - 0.36, v + a, z + b * 0.108, 0.6, 0.064)
   },
   free: (F, c, w, v, z) => {
-    times(3, (i) => dumbbell(F, c - w / 2 + 0.16 + i * 0.19, v, z, 1.35))
+    times(3, (i) => dumbbell(F, c - w / 2 + 0.16 + i * 0.19, v, z, 1.35, brass))
     times(2, (i) => F.ball(c + w / 2 - 0.42 + i * 0.27, v, z + 0.128, 0.128, 0.128, 0.128, honed, 24))
   },
   boxes: (F, c, w, v, z) => {
@@ -84,7 +86,7 @@ const props = {
   },
   mats: (F, c, w, v, z) => [[-1, 0], [0, 0], [-0.5, 1]].forEach(([a, b]) => matRoll(F, c + (w > 1 ? 0 : 0) + a * 0.02 + 0.01, v + (a + 0.5) * 0.128, z + b * 0.112, Math.min(0.62, w * 0.6), 0.063)),
   weights: (F, c, w, v, z) => times(Math.floor(w / 0.12), (i) => dumbbell(F, c - w / 2 + 0.07 + i * 0.12, v, z, 1)),
-  chrome: (F, c, w, v, z) => times(Math.floor(w / 0.125), (i) => dumbbell(F, c - w / 2 + 0.075 + i * 0.125, v, z, 1.05, steel)),
+  chrome: (F, c, w, v, z) => times(Math.floor(w / 0.125), (i) => dumbbell(F, c - w / 2 + 0.075 + i * 0.125, v, z, 1.05, brass)),
   bells: (F, c, w, v, z) => times(Math.floor(w / 0.24), (i) => kettlebell(F, c - w / 2 + 0.14 + i * 0.24, v, z, 1)),
   blocks: (F, c, w, v, z) => {
     blocks(F, c - w / 2 + 0.16, v, z, 6)
@@ -101,23 +103,23 @@ const props = {
     branches(F, c - w * 0.12, v, z + 0.2, 0.42, false)
   },
 }
-// Arched oak nook: cupboards below, open shelves above, each lit from beneath.
+// Arched white nook, papered at the back: cupboards below, open shelves above, each lit from beneath.
 function nook(F, u, half, rows, { spring = 2.2, depth = 0.34 } = {}) {
   const base = 0.86,
     top = spring + half * 0.8,
     v0 = FACE + 0.04,
     w = 2 * half
-  haloArch(F, u, v0, { half, base, spring, rise: half * 0.8, fill: oak, trim: joinery, ring: 0.1, proud: depth, sill: false, power: 0.9 })
+  haloArch(F, u, v0, { half, base, spring, rise: half * 0.8, fill: paper, trim: joinery, ring: 0.1, proud: depth, sill: false, power: 0.9 })
   F.solid(u, v0 + depth / 2 + 0.03, w + 0.24, depth + 0.06)
-  F.box(u, v0 + depth / 2 + 0.02, base / 2, w + 0.2, depth + 0.04, base, oak)
-  F.box(u, v0 + depth / 2 + 0.03, base - 0.015, w + 0.26, depth + 0.1, 0.04, oakFlat)
-  times(4, (i) => front(F, u - half * 1.1 + ((i + 0.5) * w * 1.1) / 4, 0.45, (w * 1.1) / 4, 0.72, v0 + depth + 0.04, oak, { pull: [i % 2 ? -1 : 1, 1] }))
+  F.box(u, v0 + depth / 2 + 0.02, base / 2, w + 0.2, depth + 0.04, base, joinery)
+  F.box(u, v0 + depth / 2 + 0.03, base - 0.015, w + 0.26, depth + 0.1, 0.04, joinery)
+  times(4, (i) => front(F, u - half * 1.1 + ((i + 0.5) * w * 1.1) / 4, 0.45, (w * 1.1) / 4, 0.72, v0 + depth + 0.04, joinery, { pull: [i % 2 ? -1 : 1, 1] }))
   const step = (top - base - 0.18) / rows.length
   rows.forEach((name, r) => {
     const z = base + 0.005 + r * step,
       reach = z + 0.02 < spring ? half : half * Math.sqrt(Math.max(0, 1 - ((z + 0.02 - spring) / (half * 0.8)) ** 2))
     if (r) {
-      F.box(u, v0 + depth / 2 - 0.02, z - 0.02, 2 * reach, depth - 0.05, 0.035, oakFlat)
+      F.box(u, v0 + depth / 2 - 0.02, z - 0.02, 2 * reach, depth - 0.05, 0.035, joinery)
       F.box(u, v0 + 0.05, z - 0.042, 2 * reach - 0.06, 0.014, 0.01, ember)
       times(2, (i) => F.light(u + (i - 0.5) * reach, v0 + 0.13, z - 0.1, 0.24, 0.95))
     }
@@ -498,10 +500,10 @@ function longevity() {
     for (const s of sides) front(A, u + (s * w) / 4, 0.4, w / 2, 0.66, 0.48, white, { pull: [-s, 1] })
     A.box(u, 0.28, 3.1, w, 0.4, 0.62, white)
     for (const s of sides) A.box(u + s * (w / 2 - 0.02), 0.28, 1.78, 0.04, 0.4, 2.06, white)
-    A.box(u, FACE + 0.064, 1.78, w - 0.06, 0.028, 2.04, oak)
+    A.box(u, FACE + 0.064, 1.78, w - 0.06, 0.028, 2.04, paper)
     set.forEach((name, r) => {
       const z = 0.76 + r * 0.51
-      A.box(u, 0.3, z + 0.012, w - 0.07, 0.36, 0.026, oakFlat)
+      A.box(u, 0.3, z + 0.012, w - 0.07, 0.36, 0.026, white)
       A.box(u, FACE + 0.09, z + 0.488, w - 0.12, 0.014, 0.01, ember)
       for (const s of sides) A.light(u + s * 0.32, FACE + 0.18, z + 0.4, 0.42, 1.1)
       props[name](A, u, w - 0.2, 0.33, z + 0.026)
@@ -531,14 +533,15 @@ function longevity() {
   nook(C, c(3.7), 1, ['floorwork', 'free', 'boxes', 'trailing'], { spring: 2.24 })
   for (const x of [2.1, 5.3]) drumSconce(C, c(x), FACE, 1.85)
   picture(C, c(6.3), FACE + 0.03, 1.95, 0.66, 0.9)
-  const M2 = k(14.4)
-  // A large framed landscape under its own light.
-  K.box(M2 - 0.4, FACE + 0.05, 2.3, 2, 0.06, 1.5, material('ffffff', 10))
+  const M2 = k(14.44)
+  // A large framed landscape under its own light, inside one wide wall panel.
+  feature(K, 'art', M2, FACE, 2.2, 1.5, 3.12)
+  K.box(M2, FACE + 0.05, 2.3, 2, 0.06, 1.5, material('ffffff', 10))
   for (const s of sides) {
-    K.box(M2 - 0.4 + s * 1.03, FACE + 0.07, 2.3, 0.07, 0.1, 1.62, brass)
-    K.box(M2 - 0.4, FACE + 0.07, 2.3 + s * 0.78, 2.13, 0.1, 0.07, brass)
+    K.box(M2 + s * 1.03, FACE + 0.07, 2.3, 0.07, 0.1, 1.62, brass)
+    K.box(M2, FACE + 0.07, 2.3 + s * 0.78, 2.13, 0.1, 0.07, brass)
   }
-  pictureLight(K, M2 - 0.4, FACE + 0.12, 3.14, 0.9)
+  pictureLight(K, M2, FACE + 0.12, 3.14, 0.9)
   oliveTree(at(0, 0), 0.62, 15.35, 1.45)
   oliveTree(at(0, 0), 14.75, 9.5, 1.35)
   const Q = at(7.05, 13.4)
@@ -582,16 +585,16 @@ function longevity() {
   dryFloat(12.75, 14.15)
   const O = at(13.13, N, pi)
   O.solid(0, 0.4, 3.2, 0.46)
-  O.box(0, 0.4, 0.45, 3.2, 0.44, 0.82, oak)
-  times(6, (i) => front(O, -1.6 + ((i + 0.5) * 3.2) / 6, 0.47, 3.2 / 6, 0.74, 0.625, oak, { pull: [i % 2 ? -1 : 1, 1] }))
-  O.box(0, 0.41, 0.885, 3.26, 0.5, 0.045, honed)
-  for (const s of sides) O.box(s * 1.05, 0.195, 1.25, 1.1, 0.03, 0.7, honed)
+  O.box(0, 0.4, 0.45, 3.2, 0.44, 0.82, joinery)
+  times(6, (i) => front(O, -1.6 + ((i + 0.5) * 3.2) / 6, 0.47, 3.2 / 6, 0.74, 0.625, joinery, { pull: [i % 2 ? -1 : 1, 1] }))
+  O.box(0, 0.41, 0.885, 3.26, 0.5, 0.045, stone)
+  for (const s of sides) O.box(s * 1.05, 0.195, 1.25, 1.1, 0.03, 0.7, stone)
   for (const s of sides) {
-    O.box(s * 1.05, 0.33, 2.3, 1.1, 0.32, 1.3, oak)
-    for (const t of sides) front(O, s * 1.05 + t * 0.275, 2.3, 0.55, 1.24, 0.49, oak, { pull: [-t, -1] })
+    O.box(s * 1.05, 0.33, 2.3, 1.1, 0.32, 1.3, joinery)
+    for (const t of sides) front(O, s * 1.05 + t * 0.275, 2.3, 0.55, 1.24, 0.49, joinery, { pull: [-t, -1] })
     underglow(O, s * 1.05, 0.3, 1.64, 1, { power: 0.34 })
   }
-  haloArch(O, 0, 0.19, { half: 0.44, base: 0.908, spring: 2.1, fill: honed, trim: cream, ring: 0.05, proud: 0.05, sill: false, power: 0.7 })
+  haloArch(O, 0, 0.19, { half: 0.44, base: 0.908, spring: 2.1, fill: stone, trim: cream, ring: 0.05, proud: 0.05, sill: false, power: 0.7 })
   glassVase(O, 0.05, 0.38, 0.908, 0.85, 8)
   O.lathe(-0.95, 0.4, 0.908, smooth([[0.06, 0], [0.12, 0.03], [0.19, 0.09], [0.18, 0.09], [0.1, 0.04], [0, 0.035]], 3), stone, 30)
   votive(O, 0.8, 0.36, 0.908, 1.3)

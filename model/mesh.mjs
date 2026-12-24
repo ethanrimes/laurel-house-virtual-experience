@@ -38,6 +38,7 @@ const zones = [
   [0, 8.9, 15.4, 33, 0.68],
   [15.4, 8.9, 54, 33, 0.66],
   [17.3, 13.0452, 40.3, 29.7224, 0.52],
+  [17.3, 13.0452, 40.3, 25.96, 0.46],
   [42.1, 21, 54, 33, 0.82],
 ]
 export const material = (hex, style = 0) => parseInt(hex, 16) + style * 16777216
@@ -118,6 +119,9 @@ export function box(x, y, z, w, d, h, col, rot = 0, tilt = 0, step = 0.27) {
   }
 }
 export function ball(x, y, z, w, d, h, col, seg = 10, rot = 0) {
+  // Beads and buttons need fewer facets than fruit or finials.
+  const big = Math.max(w, d, h)
+  seg = Math.min(seg, big < 0.009 ? 6 : big < 0.016 ? 8 : seg)
   const ca = Math.cos(rot),
     sa = Math.sin(rot)
   grid(

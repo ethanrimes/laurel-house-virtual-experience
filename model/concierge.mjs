@@ -46,18 +46,20 @@ function letters(F, text, u, v, z, cap, col, toward = 1) {
 }
 // One glazed leaf or fixed light between a and b, divided into even panes.
 const ROWS = 6
-export function glazed(F, a, b, cols, { base = 0.012, top = CEILING, stile = 0.045, rail = 0.13, depth = 0.06, v = 0, along = true, glass = clear, frame = sash } = {}) {
+export function glazed(F, a, b, cols, { frame = sash, slim = frame === sash, base = 0.012, top = CEILING, stile = slim ? 0.028 : 0.045, rail = slim ? 0.045 : 0.13, depth = 0.06, v = 0, along = true, glass = clear } = {}) {
   const put = (p, q, z, w, d, h, c) => (along ? F.box(p, q, z, w, d, h, c) : F.box(q, p, z, d, w, h, c))
   const w = b - a,
     mid = (a + b) / 2,
+    head = slim ? 0.035 : 0.07,
+    fine = slim ? 0.018 : 0.024,
     low = base + rail,
-    high = top - 0.07,
+    high = top - head,
     height = top - base
   for (const s of sides) put(mid + (s * (w - stile)) / 2, v, base + height / 2, stile, depth, height, frame)
   put(mid, v, base + rail / 2, w, depth, rail, frame)
-  put(mid, v, top - 0.035, w, depth, 0.07, frame)
-  for (let i = 1; i < cols; i++) put(a + stile + ((w - 2 * stile) * i) / cols, v, (low + high) / 2, 0.024, 0.04, high - low, frame)
-  for (let i = 1; i < ROWS; i++) put(mid, v, low + ((high - low) * i) / ROWS, w - stile, 0.04, 0.024, frame)
+  put(mid, v, top - head / 2, w, depth, head, frame)
+  for (let i = 1; i < cols; i++) put(a + stile + ((w - 2 * stile) * i) / cols, v, (low + high) / 2, fine, 0.04, high - low, frame)
+  for (let i = 1; i < ROWS; i++) put(mid, v, low + ((high - low) * i) / ROWS, w - stile, 0.04, fine, frame)
   F.sheet(Math.ceil(w / 0.4), 9, (i, j) => {
     const p = a + 0.02 + (w - 0.04) * i,
       z = low + (high - low) * j
@@ -105,12 +107,12 @@ export function frontDoor(x, daylight) {
     F.box(s * (half + 0.11), 0.18, 0.15, 0.24, 0.36, 0.3, white)
     F.box(s * (half + 0.11), 0.18, 3.5, 0.24, 0.36, 0.05, white)
     glazed(F, s < 0 ? -half : 0.94, s < 0 ? -0.94 : half, 1, { v, glass: daylight })
-    glazed(F, s < 0 ? -0.93 : 0.004, s < 0 ? -0.004 : 0.93, 2, { v: v + 0.012, top: CEILING - 0.05, glass: daylight, stile: 0.06 })
-    pull(F, s * 0.085, v + 0.085, 1.14, 0.95)
-    for (const k of sides) F.box(s * 0.085, v + 0.06, 1.14 + k * 0.38, 0.012, 0.05, 0.012, brass)
+    glazed(F, s < 0 ? -0.93 : 0.004, s < 0 ? -0.004 : 0.93, 2, { v: v + 0.012, top: CEILING - 0.05, glass: daylight, stile: 0.034 })
+    pull(F, s * 0.036, v + 0.085, 1.14, 0.95)
+    for (const k of sides) F.box(s * 0.036, v + 0.06, 1.14 + k * 0.38, 0.012, 0.05, 0.012, brass)
   }
   F.box(0, 0.11, CEILING / 2, 2 * half, 0.02, CEILING, sash)
-  F.box(0, v, CEILING - 0.025, 2 * half, 0.09, 0.05, sash)
+  F.box(0, v, CEILING - 0.018, 2 * half, 0.09, 0.036, sash)
   F.box(0, v + 0.03, 0.006, 2 * half, 0.16, 0.012, agedBrass)
   // Coir mat let into the oak floor.
   F.box(0, 0.78, 0.004, 1.9, 0.8, 0.008, agedBrass)

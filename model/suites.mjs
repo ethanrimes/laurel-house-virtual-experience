@@ -5,14 +5,17 @@ import { glassVase, cushion } from './bistro.mjs'
 import { clad, jar, FACE } from './parlors.mjs'
 import { haloArch, cove, pictureLight, underglow, lantern } from './layers.mjs'
 import { stack, print } from './hall.mjs'
-import { run as panelled, cover, crown, feature, runner, wallNiche } from './millwork.mjs'
+import { run as panelled, cover, crown, feature, runner, wallNiche, softDamask, suiteGreen } from './millwork.mjs'
 
 // The treatment suites and the two ritual rooms, dressed from their design images:
 // oak or taupe joinery, white marble, linen bedding, garden light and hydrangeas.
-const oak = material('f5e9d5', 33),
+const oak = material('a58d72', 24),
+  // Built-ins in the treatment suites are a warmer, darker wood than the floor.
+  builtIn = material('a58d72', 2),
   taupe = material('c3b39c', 6),
-  greige = material('dccfbb', 6),
-  feature_ = material('a0aa8a', 6),
+  feature_ = suiteGreen,
+  // Curtains in the ivory and green herringbone tweed of the Salon chairs.
+  tweed = material('f6f0e3', 42),
   plaster = material('f1ece3', 15),
   marble = material('ffffff', 23),
   travertine = material('e2d6c2', 1),
@@ -270,25 +273,37 @@ function drumSconce(F, u, v, z = 1.72, power = 0.8) {
 }
 // Black divided-light window onto the garden, with linen curtains on a brass rod.
 function gardenWindow(F, daylight, u, half, v, { base = 0.72, top = 2.98, drapes = linen, gather = 0.42, power = 3.4 } = {}) {
-  feature(F, 'gap', u, v, 2 * (half + (drapes ? gather + 0.12 : 0.04)), 0, top)
+  feature(F, 'gap', u, v, 2 * (half + (drapes ? gather + 0.12 : 0.04)), 0, top, { low: 2 * half + 0.14 })
+  // The wainscot carries on beneath the sill as one white panel.
+  const [apron, wide0] = [base - 0.068, 2 * half + 0.15]
+  F.box(u, v - 0.012, apron / 2, wide0, 0.05, apron, white)
+  F.box(u, v + 0.02, 0.1, wide0, 0.03, 0.2, white)
+  F.box(u, v + 0.017, 0.206, wide0, 0.02, 0.014, white)
+  for (const s of sides) {
+    F.box(u, v + 0.017, (0.27 + apron - 0.06) / 2 + (s * (apron - 0.33)) / 2, 2 * half - 0.14, 0.014, 0.016, white)
+    F.box(u + s * (half - 0.07), v + 0.017, (0.27 + apron - 0.06) / 2, 0.016, 0.014, apron - 0.33, white)
+  }
   F.sheet(8, 8, (i, j) => [u + (i - 0.5) * 2 * half, v + 0.006, base + (top - base) * j], daylight, () => [0, 1, 0])
   const mid = (base + top) / 2,
     h = top - base
   for (const s of sides) {
-    F.box(u + s * half, v + 0.02, mid, 0.06, 0.05, h + 0.06, sash)
-    F.box(u, v + 0.02, mid + (s * h) / 2, 2 * half, 0.05, 0.06, sash)
+    F.box(u + s * half, v + 0.02, mid, 0.03, 0.05, h + 0.03, sash)
+    F.box(u, v + 0.02, mid + (s * h) / 2, 2 * half, 0.05, 0.03, sash)
+    // White casing around the slim black frame.
+    F.box(u + s * (half + 0.045), v + 0.03, mid + 0.03, 0.06, 0.07, h + 0.12, white)
+    if (s > 0) F.box(u, v + 0.03, top + 0.045, 2 * half + 0.03, 0.07, 0.06, white)
   }
   // Upright panes with fine mullions, and slender paired stiles where two leaves meet.
   const wide = half > 0.6,
     count = paneRows(h, wide ? half / 2 : half)
   if (wide) {
     for (const s of sides) {
-      F.box(u + s * 0.026, v + 0.018, mid, 0.044, 0.045, h, sash)
-      F.box(u + (s * (half + 0.02)) / 2, v + 0.014, mid, 0.024, 0.024, h, sash)
+      F.box(u + s * 0.0125, v + 0.018, mid, 0.021, 0.045, h, sash)
+      F.box(u + (s * (half + 0.02)) / 2, v + 0.014, mid, 0.018, 0.024, h, sash)
     }
-    F.box(u, v + 0.01, mid, 0.02, 0.02, h, sash)
-  } else F.box(u, v + 0.014, mid, 0.024, 0.024, h, sash)
-  for (let i = 1; i < count; i++) F.box(u, v + 0.013, base + (h * i) / count, 2 * half, 0.024, 0.024, sash)
+    F.box(u, v + 0.01, mid, 0.006, 0.02, h, sash)
+  } else F.box(u, v + 0.014, mid, 0.018, 0.024, h, sash)
+  for (let i = 1; i < count; i++) F.box(u, v + 0.013, base + (h * i) / count, 2 * half, 0.024, 0.018, sash)
   F.box(u, v + 0.045, base - 0.05, 2 * half + (drapes ? -0.12 : 0.16), 0.09, 0.035, white)
   F.light(u, v + 0.75, 1.95, power, 5.2)
   if (!drapes) return
@@ -400,7 +415,7 @@ function device(x, y, turn) {
   wand(F, 0.27, 0.06, 1, 1.9)
   F.cord([[0.27, 0.06, 0.83], [0.285, 0.07, 0.6], [0.31, 0.08, 0.3], [0.29, 0.06, 0.12], [0.255, 0.02, 0.2], [0.24, -0.04, 0.5], [0.22, -0.08, 0.74]], 0.013, material('a9adae'), 10)
 }
-function stool(F, u, v) {
+function stool(F, u, v, seat = sage) {
   F.solid(u, v, 0.36, 0.36)
   times(5, (i) => {
     const a = (i * 2 * pi) / 5
@@ -408,7 +423,7 @@ function stool(F, u, v) {
     F.ball(u + Math.cos(a) * 0.19, v + Math.sin(a) * 0.19, 0.028, 0.024, 0.024, 0.028, dark, 10)
   })
   F.tube(u, v, 0.28, 0.018, 0.36, agedBrass, 0.018, 14)
-  F.lathe(u, v, 0.45, smooth([[0.14, 0], [0.178, 0.02], [0.182, 0.05], [0.165, 0.078], [0.1, 0.086], [0, 0.088]], 4), boucle, 32)
+  F.lathe(u, v, 0.45, smooth([[0.14, 0], [0.178, 0.02], [0.182, 0.05], [0.165, 0.078], [0.1, 0.086], [0, 0.088]], 4), seat, 32)
 }
 function rug(F, u, v, w, d) {
   const n = Math.round(d / 0.026)
@@ -471,7 +486,7 @@ function suite({ x, back, dir, half, c, aesthetic, art, daylight }) {
     depth = 4.8,
     face = aesthetic ? 0.34 : 0.17,
     deep = aesthetic ? 0.48 : 0.56,
-    col = aesthetic ? material('f0eee4', 16) : oak
+    col = aesthetic ? material('f0eee4', 16) : builtIn
   // Cabinet wall, measured from the back corner towards the door.
   const W = at(...world(c * half, 0), base + (c * pi) / 2),
     q = (d) => c * d
@@ -483,11 +498,12 @@ function suite({ x, back, dir, half, c, aesthetic, art, daylight }) {
     run = [1.01, 3.82]
   const span = (F, map, a, b, ...rest) => lining(F, Math.min(map(a), map(b)), Math.max(map(a), map(b)), ...rest)
 
-  const estate = (F, map, a, b) => {
-    panelled(F, map(a), map(b), 0.17, greige, { own: true, lining: TOP })
+  const estate = (F, map, a, b, paint = feature_) => {
+    panelled(F, map(a), map(b), 0.17, paint, { own: true, lining: TOP })
     cover(F, map(a), map(b))
-    crown(F, map(a), map(b), 0.17, greige, { own: true })
+    crown(F, map(a), map(b), 0.17, paint, { own: true })
   }
+  // Green on every wall, above the white wainscot of the hallways.
   estate(R, (u) => u, -half + 0.08, half - 0.08)
   // Only the two westmost suites touch an outside wall, so only they have a window.
   const outer = Math.min(world(-c * half, 0)[0], world(c * half, 0)[0]) < 0.1
@@ -508,13 +524,13 @@ function suite({ x, back, dir, half, c, aesthetic, art, daylight }) {
     holes.forEach(([a, b], k) => {
       const m = q((a + b) / 2),
         w = b - a
-      W.box(m, 0.095, (z0 + z1) / 2, w, 0.03, z1 - z0, shade(feature_, 1.12))
+      W.box(m, 0.095, (z0 + z1) / 2, w, 0.03, z1 - z0, softDamask)
       W.box(m, 0.2, z1 - 0.012, w - 0.06, 0.03, 0.012, glow)
       W.light(m, 0.28, z1 - 0.14, 0.42, 1.3)
       W.light(m, 0.3, z0 + 0.7, 0.3, 1.1)
       times(3, (i) => {
         const z = z0 + i * 0.52
-        W.box(m, 0.22, z + 0.01, w, 0.24, 0.022, oak)
+        W.box(m, 0.22, z + 0.01, w, 0.24, 0.022, builtIn)
         const top = z + 0.022
         if ((i + k) % 3 === 0) {
           flacon(W, m - 0.17, 0.22, top, 0)
@@ -548,18 +564,24 @@ function suite({ x, back, dir, half, c, aesthetic, art, daylight }) {
   }
   const basin = counter(W, q, run[0], run[1], face, deep, col, aesthetic),
     z = 0.896
-  archMirror(W, q(basin), face)
-  pictureLight(W, q(basin), face + 0.03, 2.42, 0.34)
+  // Wallpaper behind the open shelves, from the backsplash to the crown.
+  if (!aesthetic) {
+    const [a, b] = [q(run[0]), q(run[1])].sort((m, n) => m - n)
+    W.sheet(18, 18, (i, j) => [a + (b - a) * i, face + 0.003, 0.95 + 2.72 * j], softDamask, () => [0, 1, 0])
+  }
+  // The mirror fills two thirds of the height from the counter to the ceiling, clear of the backsplash.
+  archMirror(W, q(basin), face, { half: 0.4, base: 1.15, spring: 2.74 })
+  pictureLight(W, q(basin), face + 0.03, 3.28, 0.4)
   if (!aesthetic)
-    for (const [a, b] of [[run[0] + 0.02, basin - 0.41], [basin + 0.41, run[1] - 0.02]]) {
-      // Open oak shelves on the coloured wall, each lit from beneath.
+    for (const [a, b] of [[run[0] + 0.02, basin - 0.48], [basin + 0.48, run[1] - 0.02]]) {
+      // Open wood shelves on the coloured wall, each lit from beneath.
       const m = q((a + b) / 2),
         w = b - a
       times(3, (i) => {
         const h = 1.38 + i * 0.43,
           top = h + 0.0175,
           k = i + (a > basin ? 1 : 0)
-        W.box(m, face + 0.12, h, w, 0.24, 0.035, oak)
+        W.box(m, face + 0.12, h, w, 0.24, 0.035, builtIn)
         W.box(m, face + 0.03, h - 0.024, w - 0.08, 0.016, 0.012, glow)
         for (const s of sides) {
           W.light(m + s * w * 0.27, face + 0.15, h - 0.1, 0.3, 1.2)
@@ -609,21 +631,22 @@ function suite({ x, back, dir, half, c, aesthetic, art, daylight }) {
     device(...world(c * (room ? 1.1 : 0.62), 0.9), base - c * 0.25)
   } else {
     const w = room ? 0.98 : 0.7
-    haloArch(R, centre, 0.17, { half: w, base: 0.92, spring: 2.02, rise: w * 0.95, fill: damask, trim: material('efe5d3', 6), proud: 0.06, power: 1.15 })
+    // Two botanical prints over the bed, each with its own light.
+    for (const s of sides) picture(R, centre + s * w * 0.53, 0.17, 2.0, w * 0.76, w * 1.16)
     for (const s of sides) drumSconce(R, centre + s * (w + 0.33), 0.17, 1.8)
     trolley(...world(c * (room ? 1.12 : 0.74), 0.88), base - c * 0.2)
   }
   tubChair(...world(-c * (room ? 1.72 : 1.27), 0.98), base + c * -0.42, aesthetic ? sage : olive)
   sideTable(R, -c * (room ? 1.1 : 0.72), 0.62, !aesthetic)
   stool(R, -c * (room ? 1.45 : 1.18), 2.5)
-  if (outer) gardenWindow(side, daylight, p(2.75), 0.92, 0.17, { gather: 0.44 })
+  if (outer) gardenWindow(side, daylight, p(2.75), 0.92, 0.17, { gather: 0.44, drapes: tweed })
   else {
     for (const d of room ? [2.485, 4.03] : [2.485]) picture(side, p(d), 0.17, 2.12, 0.54, 0.84)
     drumSconce(side, p(3.257), 0.17, 1.8)
-    cove(side, Math.min(p(0.2), p(depth - 0.1)), Math.max(p(0.2), p(depth - 0.1)), 0.17, greige, { z: 3.37 })
+    cove(side, Math.min(p(0.2), p(depth - 0.1)), Math.max(p(0.2), p(depth - 0.1)), 0.17, feature_, { z: 3.37 })
   }
   // Cove light over the bed, a line of light at the cabinet toe, and quiet downlights.
-  cove(R, c > 0 ? -half + 0.2 : -half + face + deep + 0.05, c > 0 ? half - face - deep - 0.05 : half - 0.2, 0.17, greige, { z: 3.37 })
+  cove(R, c > 0 ? -half + 0.2 : -half + face + deep + 0.05, c > 0 ? half - face - deep - 0.05 : half - 0.2, 0.17, feature_, { z: 3.37 })
   underglow(W, q((run[0] + run[1]) / 2), face + deep + 0.004, 0.05, 2.5, { power: 0.2 })
   downlight(R, centre, 1.7, 1.2)
   downlight(R, centre, 3.6, 1.1)
@@ -676,7 +699,7 @@ function vichy() {
   F.box(0, (0.17 + f) / 2 + 0.015, 0.955, 3.1, f - 0.14, 0.036, plaster)
   const crown = (u) => spring + rise * Math.sqrt(Math.max(0, 1 - (u / half) ** 2)),
     along = (i) => -half * Math.cos(Math.max(0, Math.min(1, i)) * pi)
-  for (const s of sides) F.box(s * 1.5, (0.17 + f) / 2, 1.82, 0.1, f - 0.17, 1.7, oak)
+  for (const s of sides) F.box(s * 1.506, (0.17 + f) / 2, 1.82, 0.1, f - 0.17, 1.7, oak)
   F.sheet(48, 3, (i, j) => [along(i), f, crown(along(i)) + (2.67 - crown(along(i))) * j], oak, () => [0, 1, 0])
   F.sheet(10, 5, (i, j) => [(i - 0.5) * 2 * half, 0.185, ledge + (spring - ledge) * j], glazed, () => [0, 1, 0])
   F.sheet(40, 6, (i, j) => [Math.cos(i * pi) * half * j, 0.185, spring + Math.sin(i * pi) * rise * j], glazed, () => [0, 1, 0])

@@ -206,11 +206,11 @@ function windowBay(x, y, width, dir, thermal = false) {
   const sash = ironBlack
   box(x, glass - dir * 0.011, (sill + spring) / 2, width, 0.022, h, daylight)
   fanlight(x, glass, spring, r, rise, daylight)
-  // Black sash, outer reveal and fine fillet turn continuously up the jambs.
+  // A slim black frame in a white casing with a small outer bead, all carried round the arch.
   for (const [inset, thickness, depth, offset, c] of [
-    [-0.014, 0.058, 0.086, 0.032, sash],
-    [0.044, 0.044, 0.06, 0.012, sash],
-    [0.042, 0.013, 0.019, 0.061, sash],
+    [-0.012, 0.027, 0.086, 0.032, sash],
+    [0.015, 0.069, 0.15, 0.03, whitePaint],
+    [0.082, 0.022, 0.17, 0.04, whitePaint],
   ]) {
     const v = y + dir * offset
     vault(x, v, spring, depth, rise + inset, r + inset, thickness, c, false)
@@ -241,7 +241,7 @@ function interiorWindow(x, y, width) {
   feature(at(x, y), 'gap', 0, 0.08, width + 0.04, sill, spring + rise)
   feature(at(x, y, pi), 'gap', 0, 0.08, width + 0.04, sill, spring + rise)
   for (const F of [at(x, y), at(x, y, pi)]) runWall(F, -r, r, 0.075, taupe, { own: true, sill: true })
-  for (const [inset, thickness, depth, c] of [[-0.058, 0.058, 0.17, sash], [0, 0.03, 0.2, sash]]) {
+  for (const [inset, thickness, depth, c] of [[-0.034, 0.026, 0.06, sash], [-0.009, 0.039, 0.2, whitePaint]]) {
     vault(x, y, spring, depth, rise + inset, r + inset, thickness, c, false)
     for (const s of sides) box(x + s * (r + inset + thickness / 2), y, mid, thickness, depth, h, c)
   }
@@ -488,7 +488,7 @@ function shell() {
     }
     // Herringbone where guests arrive and gather, wide plank in the other wood rooms.
     const herringbone = [0, 1, 2, 17, 18].includes(id),
-      plank = [4, 5, 7, 9, 19, 21, 22, 23, 24].includes(id)
+      plank = [4, 5, 7, 8, 9, 19, 21, 22, 23, 24].includes(id)
     const cols = Math.ceil(w / 3.5),
       rows = Math.ceil(h / 3.6)
     box(

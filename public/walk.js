@@ -1,27 +1,23 @@
 import { createRenderer } from './renderer.js'
 import { findRoom } from './rooms.js'
+import { drawMap } from './minimap.js'
 
 const el = (id) => document.getElementById(id)
 const clamp = (v, min, max) => Math.max(min, Math.min(v, max))
 const angle = (y) => ((((y + 540) % 360) + 360) % 360) - 180
 const touch = matchMedia('(pointer:coarse)').matches
 
-// Keep only one request in flight. Never cover a new camera position with a stale frame.
-function connectUnreal() {
+// Only one camera request in flight. A late frame never replaces a newer pose.
+function connectUnreal(onFailure) {
   const img = el('remote')
   const label = el('status')
-  let releaseTimer
+  let releaseTimer, deadline, heartbeat
   let socket,
     url,
     pending,
     revision = 0,
-    retry = 0,
     next = 0,
     frameUrl
-  fetch('/api/render')
-    .then((r) => r.json())
-    .then((config) => (url = config.url))
-    .catch(() => {})
   function invalidate() {
     revision++
     img.classList.remove('live')
@@ -29,27 +25,28 @@ function connectUnreal() {
   }
   function release() {
     clearTimeout(releaseTimer)
+    clearTimeout(deadline)
     socket?.close()
     socket = null
     pending = null
   }
   function open() {
-    if (!url || socket || Date.now() < retry) return
-    retry = Date.now() + 18000
+    if (socket) return
     const current = new WebSocket(url)
     socket = current
-    current.onclose = () => {
-      if (current === socket) {
-        socket = null
-        pending = null
-        invalidate()
-      }
+    const fail = () => {
+      if (socket === current) onFailure()
+    }
+    deadline = setTimeout(fail, 8000)
+    current.onclose = current.onerror = fail
+    current.onopen = () => {
+      if (socket !== current) return
+      clearTimeout(deadline)
+      releaseTimer = setTimeout(release, 10000)
     }
     current.onmessage = async (event) => {
-      if (current !== socket || !pending) return
+      if (current !== socket || pending === null) return
       const request = pending
-      pending = null
-      if (request.revision !== revision) return
       const link = URL.createObjectURL(event.data)
       const preload = new Image()
       preload.src = link
@@ -57,9 +54,18 @@ function connectUnreal() {
         await preload.decode()
       } catch {
         URL.revokeObjectURL(link)
+        fail()
         return
       }
-      if (request.revision !== revision || socket !== current) {
+      if (current !== socket) {
+        URL.revokeObjectURL(link)
+        return
+      }
+      clearTimeout(deadline)
+      pending = null
+      next = performance.now() + 24000
+      releaseTimer = setTimeout(release, 10000)
+      if (request !== revision) {
         URL.revokeObjectURL(link)
         return
       }
@@ -68,35 +74,47 @@ function connectUnreal() {
       label.textContent = 'Unreal Engine'
       if (frameUrl) URL.revokeObjectURL(frameUrl)
       frameUrl = link
-      // Release the shared renderer slot while the visitor reads or leaves the tab idle.
-      clearTimeout(releaseTimer)
-      releaseTimer = setTimeout(release, 10000)
     }
   }
+  let rateLimit = 0
+  function send(pose, time) {
+    open()
+    if (socket.readyState !== 1 || time < rateLimit || pending !== null) return
+    clearTimeout(releaseTimer)
+    const { x, y, yaw, pitch, fov, height } = pose
+    pending = revision
+    socket.send(JSON.stringify([x, y, yaw, pitch, fov, height]))
+    deadline = setTimeout(onFailure, 8000)
+    rateLimit = time + 175
+  }
   return {
+    start(endpoint, pose) {
+      url = endpoint
+      pending = null
+      next = performance.now() + 24000
+      // Continuous movement and idle views also need to detect renderer loss.
+      heartbeat = setInterval(() => {
+        if (document.hidden || performance.now() < next) return
+        send(pose, performance.now())
+      }, 1000)
+    },
     invalidate,
-    open,
     sample(pose, time) {
       if (img.classList.contains('live') && ![15, 17, 18].includes(findRoom(pose.x, pose.y).id)) return
-      open()
-      if (socket?.readyState !== 1 || time < next) return
-      if (pending) {
-        if (time - pending.time > 4200) socket.close()
-        return
-      }
-      const { x, y, yaw, pitch, fov, height } = pose
-      socket.send(JSON.stringify([x, y, yaw, pitch, fov, height]))
-      pending = { revision, time }
-      next = time + 175
+      send(pose, time)
     },
     close() {
+      clearInterval(heartbeat)
       invalidate()
       release()
+      if (frameUrl) URL.revokeObjectURL(frameUrl)
+      frameUrl = null
+      img.removeAttribute('src')
     },
   }
 }
 
-export async function start() {
+export async function start(unavailable) {
   const canvas = el('local'),
     stick = el('stick'),
     guide = el('guide')
@@ -104,7 +122,7 @@ export async function start() {
     createRenderer(canvas),
     fetch('/collision.json').then((r) => r.json()),
   ])
-  const unreal = connectUnreal()
+  const unreal = connectUnreal(() => unavailable(room))
   const pressed = new Set()
   const pose = { x: 0, y: 0, yaw: 0, pitch: -5, fov: 87, height: 1.58 }
   const seats = {
@@ -161,8 +179,8 @@ export async function start() {
     guide.textContent = touch
       ? 'Move with the joystick · Swipe to look'
       : innerWidth < 520
-        ? 'WASD to walk · Drag to look'
-        : 'WASD or arrows to walk · Drag to look · Shift to move faster'
+        ? 'Arrows to walk · WASD or drag to look'
+        : 'Arrows walk · A/D turn · W/S look up/down · Shift speeds up'
     guide.hidden = false
     clearTimeout(guideTimer)
     guideTimer = setTimeout(() => (guide.hidden = true), 6200)
@@ -172,6 +190,7 @@ export async function start() {
     settled = false
     unreal.invalidate()
     room = findRoom(pose.x, pose.y)
+    drawMap(pose, room)
     el('sit').hidden = !seats[room.id]
     el('sit').textContent = standing ? 'Stand up' : 'Take a seat'
     if (el('room-name').textContent !== room.name) el('room-name').textContent = room.name
@@ -197,12 +216,14 @@ export async function start() {
   }
   function walk(dt) {
     const down = (...codes) => (codes.some((k) => pressed.has(k)) ? 1 : 0)
-    const forward = down('KeyW', 'ArrowUp') - down('KeyS', 'ArrowDown') + my
-    const across = down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft') + mx
-    const turn = down('KeyE') - down('KeyQ')
-    if (turn) pose.yaw = angle(pose.yaw + turn * dt * 88)
-    if (!forward && !across && !turn) return
+    const forward = down('ArrowUp') - down('ArrowDown') + my
+    const across = down('ArrowRight') - down('ArrowLeft') + mx
+    const turn = down('KeyD', 'KeyE') - down('KeyA', 'KeyQ')
+    const tilt = down('KeyW') - down('KeyS')
+    if (!forward && !across && !turn && !tilt) return
     if (forward || across) stand()
+    pose.yaw = angle(pose.yaw + turn * dt * 88)
+    pose.pitch = clamp(pose.pitch + tilt * dt * 60, -75, 74)
     const a = (pose.yaw * Math.PI) / 180
     const speed =
       (dt * (down('ShiftLeft', 'ShiftRight') ? 4.35 : 2.38)) / Math.max(1, Math.hypot(across, forward))
@@ -279,7 +300,7 @@ export async function start() {
   window.addEventListener('keydown', (e) => {
     if (!active || el('map').open || e.ctrlKey || e.metaKey || e.altKey) return
     if (e.code.startsWith('Arrow')) e.preventDefault()
-    if (e.code === 'KeyM') el('plan').click()
+    if (e.code === 'KeyM') el('details').click()
     if (e.code === 'Escape') el('home').click()
     pressed.add(e.code)
   })
@@ -296,7 +317,7 @@ export async function start() {
   el('expand').onclick = () =>
     document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
   return {
-    visit(r) {
+    visit(r, url) {
       clear()
       standing = null
       Object.assign(pose, {
@@ -309,8 +330,8 @@ export async function start() {
       })
       update()
       canvas.focus({ preventScroll: true })
-      unreal.open()
       if (!active) {
+        unreal.start(url, pose)
         active = true
         requestAnimationFrame(render)
         showGuide()

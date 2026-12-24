@@ -10,10 +10,12 @@ Use the owner’s SSH key and the current direct TCP host and port from the RunP
 
 ## Runtime
 
-1. The browser downloads `house.lh`, a gzip-compressed mesh with millimetre coordinates, vertex lighting and finish identifiers. WebGL 2 draws the moving view. JavaScript controls movement, collisions and each visitor’s independent camera.
+1. The cover, room links and retry button check the gateway and decode a real frame before starting a visit. Only then does the browser download `house.lh`, a gzip-compressed mesh with millimetre coordinates, vertex lighting and finish identifiers. WebGL 2 draws the moving view. JavaScript controls movement, collisions and each visitor’s independent camera.
 2. After the camera settles, the browser sends position, heading, pitch, field of view and eye height to the public WebSocket frame endpoint. Vercel serves the endpoint URL from the production variable `LAUREL_STREAM` through `/api/render`. Its value is the pod’s public HTTPS proxy address for port 8888 with the wss scheme and /walk path. Visitors can see this URL. It must only reach the frame service.
 3. `stream.py` checks the origin, bounds and payload size. It serializes camera requests through local shared memory. `AHouseMode` generates a procedural mesh in the game world, renders 1440 × 900 JPEG views and uses a second capture for the pool reflection. The display rejects frames for outdated positions. The active game builds the scene at BeginPlay, so opening the empty editor map by itself shows no house.
-4. The frame service accepts up to 16 sockets. Refreshes in the pool hall and fireside rooms stop after 20 seconds of inactivity. The browser view stays interactive during outages. When the pod changes, update the Vercel production variable and redeploy. Verify the origin in `stream.py` if the production domain changes.
+4. The frame service accepts up to 16 sockets. Frequent refreshes in the pool hall and fireside rooms stop after 20 seconds of inactivity. Idle sockets are released. Visible visits check for a fresh frame after 24 seconds without a reply, including during continuous walking. A failed connection, invalid image or timeout returns visitors to the static cover. Retry reopens the last room at its entry point. When the pod changes, update the Vercel production variable and redeploy. Verify the origin in `stream.py` if the production domain changes.
+
+To test an outage safely, serve just the public folder locally. Open the root and `/#scullery`. Both should show the offline cover without a mesh request. On the production domain, click the room name or press M to travel. The fixed map uses the same metre coordinates as the room rectangles in `public/rooms.js`, with the street at the bottom.
 
 ## Restore on a fresh GPU host
 

@@ -1,4 +1,5 @@
 import { spaces } from './rooms.js'
+import { checkRenderer } from './backend.js'
 const el = (id) => document.getElementById(id)
 const ctx = el('crest').getContext('2d')
 ctx.fillStyle = ctx.strokeStyle = '#fff5dd'
@@ -62,40 +63,84 @@ for (const r of spaces) {
   button.onclick = () => selectRoom(r.id)
   el('drawing').append(button)
 }
-let walk
-let initializing
-async function visit(room) {
-  map.close()
-  const loading = el('loading')
-  loading.hidden = false
-  loading.textContent = 'Preparing the house…'
-  try {
-    initializing ??= import('./walk.js').then((m) => m.start())
-    walk = await initializing
-    el('cover').hidden = true
-    el('stage').hidden = false
-    walk.visit(room)
-    loading.hidden = true
-  } catch (error) {
-    console.error(error)
-    initializing = null
-    loading.textContent = error.message.includes('WebGL 2')
-      ? error.message
-      : 'The model couldn’t load. Select Enter to retry.'
-  }
-}
-el('plan').onclick = () => {
-  selectRoom(walk?.current()?.id ?? 15)
-  map.showModal()
-}
-el('details').onclick = el('plan').onclick
-el('enter').onclick = () => visit(spaces[15])
-el('visit').onclick = () => visit(selected)
-el('home').onclick = () => {
+const enter = el('enter')
+const cover = el('cover')
+const offline = el('offline')
+const loading = el('loading')
+let walk, initializing, retryRoom
+let generation = 0
+function reset() {
+  generation++
   map.close()
   walk?.stop()
   el('stage').hidden = true
-  el('cover').hidden = false
+  cover.hidden = false
+  loading.hidden = true
+}
+function unavailable(room) {
+  reset()
+  retryRoom = room
+  offline.hidden = false
+  enter.disabled = false
+  enter.textContent = 'Try again'
+}
+async function prepare(room) {
+  const request = ++generation
+  enter.disabled = true
+  loading.hidden = true
+  enter.textContent = 'Checking availability…'
+  let url
+  try {
+    url = await checkRenderer(room ?? spaces[15])
+  } catch {
+    if (request === generation) unavailable(room)
+    return
+  }
+  if (request !== generation) return
+  retryRoom = null
+  offline.hidden = true
+  enter.innerHTML = 'Enter the house <span>⟶</span>'
+  enter.disabled = false
+  if (!room) return
+  enter.disabled = true
+  enter.textContent = 'Preparing the house…'
+  try {
+    initializing ??= import('./walk.js').then((m) => m.start(unavailable))
+    walk = await initializing
+    if (request !== generation) return
+    cover.hidden = true
+    el('stage').hidden = false
+    walk.visit(room, url)
+  } catch (error) {
+    initializing = null
+    if (request !== generation) return
+    retryRoom = room
+    enter.disabled = false
+    enter.textContent = 'Try again'
+    loading.hidden = false
+    loading.textContent = error.message.includes('WebGL 2')
+      ? error.message
+      : 'The model couldn’t load. Please try again.'
+  }
+}
+function visit(room) {
+  map.close()
+  if (cover.hidden) walk.visit(room)
+  else prepare(room)
+}
+el('details').onclick = () => {
+  selectRoom(walk.current().id)
+  map.showModal()
+}
+enter.onclick = () => visit(retryRoom ?? spaces[15])
+el('visit').onclick = () => {
+  history.replaceState(null, '', '#' + slugFor(selected))
+  visit(selected)
+}
+el('home').onclick = () => {
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search)
+  reset()
+  prepare()
 }
 map.querySelector('.close').onclick = () => map.close()
 map.onclick = (e) => {
@@ -106,16 +151,30 @@ map.onclick = (e) => {
   )
     map.close()
 }
+function slugFor(room) {
+  return room.name
+    .toLowerCase()
+    .replace(/^the /, '')
+    .replace(/[^a-z0-9]+/g, '-')
+}
 function visitLink() {
   const slug = location.hash.slice(1)
-  const room = spaces.find(
-    (r) =>
-      r.name
-        .toLowerCase()
-        .replace(/^the /, '')
-        .replace(/[^a-z0-9]+/g, '-') === slug,
-  )
+  const room = spaces.find((r) => slugFor(r) === slug)
   if (room) visit(room)
+  else {
+    reset()
+    prepare()
+  }
 }
+// Check again after an idle cover, including a restored browser tab.
+let lastCheck = Date.now()
+function refreshCover() {
+  if (document.hidden || cover.hidden || enter.disabled || !offline.hidden || !loading.hidden) return
+  if (Date.now() - lastCheck < 30000) return
+  lastCheck = Date.now()
+  prepare()
+}
+document.addEventListener('visibilitychange', refreshCover)
+setInterval(refreshCover, 30000)
 window.addEventListener('hashchange', visitLink)
 visitLink()

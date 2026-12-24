@@ -4,14 +4,14 @@
 
 | Item | Status |
 | --- | --- |
-| GitHub | Private repository `ethanrimes/laurel-house-virtual-experience`. SSH access as `ethanrimes` was verified from the development machine. |
-| Vercel | Intended host for the public URL. The saved local CLI session has expired and needs browser reauthorization. |
-| RunPod | GPU pod reported as starting. Its ID, SSH command, image, GPU, and persistent volume details have yet to be recorded. |
+| GitHub | Public repository `ethanrimes/laurel-house-virtual-experience`. SSH access as `ethanrimes` was verified from the development machine. |
+| Vercel | Intended host for the public URL. Local CLI sign-in was verified as `ethanrimes`. |
+| RunPod | GPU pod reported as starting. Confirm its configuration in the RunPod console. |
 | Project assets | Unreal Engine is the expected source workflow. Verify the project location, engine version, and available exports on the pod. |
 
 ## First session on the pod
 
-1. Once the pod is running, copy the SSH command from the RunPod Connect panel. Use the configured key and verify the host identity through the pod owner or provider when prompted. Record the pod ID, SSH endpoint and username, container image, GPU, and volume mount in the handoff. Keep private keys, tokens, and credentials out of Git.
+1. Once the pod is running, copy the SSH command from the RunPod Connect panel. Use the configured key and verify the host identity through the pod owner or provider when prompted. Keep the pod ID, SSH endpoint, username, and other access details in a private handoff. Keep private keys, tokens, and credentials out of Git.
 2. Verify the GPU with `nvidia-smi`. Check available disk space, identify which paths persist across pod restarts, and locate the Unreal `.uproject` and any existing packaged builds or exports. Record the engine version and asset source before choosing a viewer approach.
 3. Keep the RunPod registry PAT separate from GitHub CLI and Vercel credentials. Use read-only access for image pulls.
 

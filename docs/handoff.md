@@ -1,29 +1,69 @@
-# Laurel House handoff
+# Laurel House operations
 
-## Current setup
+## Project and storage
 
-| Item | Status |
-| --- | --- |
-| GitHub | Public repository `ethanrimes/laurel-house-virtual-experience`. SSH access as `ethanrimes` was verified from the development machine. |
-| Vercel | Intended host for the public URL. Local CLI sign-in was verified as `ethanrimes`. |
-| RunPod | GPU pod reported as starting. Confirm its configuration in the RunPod console. |
-| Project assets | Unreal Engine is the expected source workflow. Verify the project location, engine version, and available exports on the pod. |
+The public site is [laurel-house-virtual-experience.vercel.app](https://laurel-house-virtual-experience.vercel.app/). The Vercel project is connected to the GitHub main branch. The project uses Unreal Engine 5.9.0, installed Linux build 61469031, with Vulkan on the EU-SE-1 RunPod. The editor and camera service run under the ue4 user. The engine lives at `~/UnrealEngine` and the active project at `~/Laurel`.
 
-## First session on the pod
+The global volume named amazing_crimson_amphibian is mounted at `/workspace`. Check `findmnt /workspace` and the RunPod Volumes tab on a replacement pod. The working snapshot under `/workspace/LaurelHouse` holds the source project and compressed mesh. The releases subdirectory holds versioned archives of tracked GitHub files. The engine, build caches and logs are disposable. Keep the source presentation, private endpoints, credentials and registry token outside the public repository.
 
-1. Once the pod is running, copy the SSH command from the RunPod Connect panel. Use the configured key and verify the host identity through the pod owner or provider when prompted. Keep the pod ID, SSH endpoint, username, and other access details in a private handoff. Keep private keys, tokens, and credentials out of Git.
-2. Verify the GPU with `nvidia-smi`. Check available disk space, identify which paths persist across pod restarts, and locate the Unreal `.uproject` and any existing packaged builds or exports. Record the engine version and asset source before choosing a viewer approach.
-3. Keep the RunPod registry PAT separate from GitHub CLI and Vercel credentials. Use read-only access for image pulls.
+Use the owner’s SSH key and the current direct TCP host and port from the RunPod Connect tab. Set the remote user to `ue4` for direct SSH, SCP and tunneling. The RunPod gateway also supports interactive access with a PTY. Use direct access for file copies. On a replacement host, recheck the SSH identity and the deployment URL.
 
-## Choose the viewer after inspecting the source
+## Runtime
 
-- If a browser-ready asset is available, assess its size, fidelity, and collision needs. A client-side viewer can use the static site for the UI and a suitable asset host if the files need separate hosting.
-- If the experience depends on Unreal runtime rendering or interactions, evaluate Unreal Pixel Streaming. Plan for a GPU host running the packaged app and for signaling, connectivity, and concurrent sessions. Vercel would serve the public entry point.
-- Record the chosen approach and how to start, stop, and verify it. Confirm which assets may be served publicly before deployment.
+1. The browser downloads `house.lh`, a gzip-compressed mesh with millimetre coordinates, vertex lighting and finish identifiers. WebGL 2 draws the moving view. JavaScript controls movement, collisions and each visitor’s independent camera.
+2. After the camera settles, the browser sends position, heading, pitch, field of view and eye height to the public WebSocket frame endpoint. Vercel serves the endpoint URL from the production variable `LAUREL_STREAM` through `/api/render`. Its value is the pod’s public HTTPS proxy address for port 8888 with the wss scheme and /walk path. Visitors can see this URL. It must only reach the frame service.
+3. `stream.py` checks the origin, bounds and payload size. It serializes camera requests through local shared memory. `AHouseMode` generates a procedural mesh in the game world, renders 1440 × 900 JPEG views and uses a second capture for the pool reflection. The display rejects frames for outdated positions. The active game builds the scene at BeginPlay, so opening the empty editor map by itself shows no house.
+4. The frame service accepts up to 16 sockets. Refreshes in the pool hall and fireside rooms stop after 20 seconds of inactivity. The browser view stays interactive during outages. When the pod changes, update the Vercel production variable and redeploy. Verify the origin in `stream.py` if the production domain changes.
 
-## Deploy and verify
+## Restore on a fresh GPU host
 
-1. Run `vercel login` and complete browser authorization when needed. Verify the account with `vercel whoami`.
-2. From the repo root, run `vercel` for a preview. Confirm the project is under the intended Vercel account or team.
-3. Use `vercel --prod` when the deployment is ready to share. Open the production URL in a signed-out browser to verify that visitors can load it without a Vercel account.
-4. Before calling the walkthrough complete, verify it from a second device or network. Check movement, look controls, boundaries or collisions, loading and reconnect behavior, and simultaneous visitors. Record the public URL and any device or input requirements here.
+Use the Linux Unreal development image with the matching installed build, driver, Python 3.10+, pip, g++ and Vulkan support. Start in a fresh project directory on local storage. From a repository checkout, run the following commands on the pod.
+
+```bash
+mkdir -p ~/Laurel/Content
+cp -r unreal/Source unreal/Config unreal/*.sh unreal/*.py unreal/*.uproject unreal/*.cpp unreal/House.hlsl ~/Laurel/
+cp public/estate.jpg ~/Laurel/
+gzip -dc public/house.lh > ~/Laurel/house.bin
+cd ~/Laurel
+python3 -m pip install --user websockets==16.1.1
+bash build.sh
+nohup bash run.sh > ~/game.log 2>&1 </dev/null & echo $! > ~/game.pid
+nohup python3 stream.py > ~/stream.log 2>&1 </dev/null & echo $! > ~/stream.pid
+nohup bash editor.sh > ~/editor.log 2>&1 </dev/null & echo $! > ~/editor.pid
+```
+
+On a restored volume, the same files are available directly under `/workspace/LaurelHouse`. Decompress its `house.bin.gz` in place of the repository mesh. Verify `Laurel ready` in the game log and wait for shader compilation. Only launch one of each process. Before a restart, verify the recorded PID and command with ps, send TERM to the affected process and wait for exit. RunPod offers 8888 as a default Jupyter port. This instance uses it exclusively for frame requests.
+
+## Epic Unreal MCP
+
+The editor launcher enables Epic’s ModelContextProtocol and selected editor toolsets. The editor listens on loopback port 8000, with the game instance on a separate loopback port 8001. The client supports discovery and tool invocation. Run these commands from the remote project.
+
+```bash
+python3 inspect_mcp.py
+python3 inspect_mcp.py list_toolsets '{}'
+python3 inspect_mcp.py call_tool '{"toolset_name":"EditorToolset.LevelToolset","tool_name":"GetCurrentLevel","arguments":{}}'
+```
+
+For a local MCP client, use SSH local forwarding to 127.0.0.1 port 8000 on the pod and point the client at `http://127.0.0.1:8000/mcp`. Keep the MCP listeners private. Inspect game frames via the frame connection. [Epic’s Unreal MCP guide](https://dev.epicgames.com/documentation/unreal-engine/unreal-mcp-in-unreal-editor)
+
+## Make and verify changes
+
+The plan uses the rear left corner as the origin, X toward the social wing, Y toward the street and Z up. The footprint is 54 × 41.3 metres. The brief’s page 7 diagram takes priority for room placement where later area schedules differ. Door openings, accessible paths in the model, plantings and detailed joinery are illustrative. Design references include the bathing hall on pages 13, 28 and 42 and the Library on pages 23 and 29.
+
+- Edit `model/house.mjs` and `model/mesh.mjs` for furniture, lighting, walls and obstructions. Update destinations in `public/rooms.js`. Run `node model/house.mjs` at the repository root with Node 22+ to generate the raw mesh, lights and browser collisions.
+- Edit `public/surface.glsl` for finishes. Run `node model/shaders.mjs` to generate `unreal/House.hlsl`. Both paths use `public/estate.jpg` as the material atlas.
+- Transfer `raw.bin`, `lights.txt`, `bake.sh` and `bake.cpp` from unreal to the remote project. Run `bash bake.sh` there. It uses the engine’s Embree and TBB libraries. Compress with `gzip -6 -c house.bin > house.bin.gz` and copy the resulting file back to `public/house.lh`. Keep the collision file in the same commit. Copy changed shaders and atlas to the pod and restart the camera renderer. Rebuild for C++ changes.
+- Verify direct links to the Library, Caldarium and dressing suite in a signed-out browser. Walk around the pool, test the doors and check sitting and standing. Inspect browser and Unreal views at the same pose. Confirm that the Unreal label appears when stationary and disappears on movement.
+- Push to main, wait for Vercel’s production deployment, then confirm the live page and API. Save an archive of the tracked revision on the global volume and compare its checksum with the original. Preserve previous working snapshots until the new one is verified.
+
+## Capacity measurements
+
+A short on-pod test used the RTX A6000 with the MCP editor open and a single camera renderer. Each local WebSocket client requested up to one frame every 175 ms for seven seconds across the pool, Library and dressing room. The sample interval was 200 ms. The test excludes internet latency and browser rendering.
+
+| Clients | Aggregate Unreal frames/s | Median response | 95th percentile | Mean GPU utilization | Peak VRAM |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | 5.65 | 72 ms | 94 ms | 35% | 1,564 MiB |
+| 4 | 14.89 | 257 ms | 353 ms | 31% | 1,564 MiB |
+| 8 | 14.71 | 534 ms | 714 ms | 32% | 1,564 MiB |
+
+This measures a shared frame queue. The browser handles continuous locomotion. For this workload, a 16 GB NVIDIA card with 32 GB system memory is a reasonable lower-cost target to benchmark. Check the Vulkan driver and CPU availability. Re-test for denser assets, real-time GI or full video streaming. [Epic’s Linux requirements](https://dev.epicgames.com/documentation/unreal-engine/linux-development-requirements-for-unreal-engine?application_version=5.9)

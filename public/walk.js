@@ -1,225 +1,326 @@
-import {createRenderer} from './renderer.js'
-import {findRoom} from './rooms.js'
+import { createRenderer } from './renderer.js'
+import { findRoom } from './rooms.js'
 
-const el=id=>document.getElementById(id)
-const clamp=(v,min,max)=>Math.max(min,Math.min(v,max))
-const angle=y=>((y+540)%360+360)%360-180
-const touch=matchMedia('(pointer:coarse)').matches
+const el = (id) => document.getElementById(id)
+const clamp = (v, min, max) => Math.max(min, Math.min(v, max))
+const angle = (y) => ((((y + 540) % 360) + 360) % 360) - 180
+const touch = matchMedia('(pointer:coarse)').matches
 
 // Keep only one request in flight. Never cover a new camera position with a stale frame.
-function connectUnreal(){
- const img=el('remote')
- const label=el('status')
- let socket, url, pending, revision=0, retry=0, next=0, frameUrl
- fetch('/api/render').then(r=>r.json()).then(config=>url=config.url).catch(()=>{})
- function invalidate(){
-  revision++
-  img.classList.remove('live')
-  label.textContent=''
- }
- function open(){
-  if(!url||socket||Date.now()<retry)return
-  retry=Date.now()+18000
-  const current=new WebSocket(url)
-  socket=current
-  current.onclose=()=>{
-   if(current===socket){
-    socket=null
-    pending=null
-    invalidate()
-   }
+function connectUnreal() {
+  const img = el('remote')
+  const label = el('status')
+  let releaseTimer
+  let socket,
+    url,
+    pending,
+    revision = 0,
+    retry = 0,
+    next = 0,
+    frameUrl
+  fetch('/api/render')
+    .then((r) => r.json())
+    .then((config) => (url = config.url))
+    .catch(() => {})
+  function invalidate() {
+    revision++
+    img.classList.remove('live')
+    label.textContent = ''
   }
-  current.onmessage=async event=>{
-   if(current!==socket||!pending)return
-   const request=pending
-   pending=null
-   if(request.revision!==revision)return
-   const link=URL.createObjectURL(event.data)
-   const preload=new Image()
-   preload.src=link
-   try{await preload.decode()}catch{URL.revokeObjectURL(link);return}
-   if(request.revision!==revision||socket!==current){
-    URL.revokeObjectURL(link)
-    return
-   }
-   img.src=link
-   img.classList.add('live')
-   label.textContent='Unreal Engine'
-   if(frameUrl)URL.revokeObjectURL(frameUrl)
-   frameUrl=link
+  function release() {
+    clearTimeout(releaseTimer)
+    socket?.close()
+    socket = null
+    pending = null
   }
- }
- return {
-  invalidate,open,
-  sample(pose,time){
-   open()
-   if(socket?.readyState!==1||time<next)return
-   if(pending){
-    if(time-pending.time>4200)socket.close()
-    return
-   }
-   if(img.classList.contains('live')&&![15,17,18].includes(findRoom(pose.x,pose.y).id))return
-   const {x,y,yaw,pitch,fov,height}=pose
-   socket.send(JSON.stringify([x,y,yaw,pitch,fov,height]))
-   pending={revision,time}
-   next=time+175
-  },
-  close(){invalidate();socket?.close();socket=null;pending=null}
- }
+  function open() {
+    if (!url || socket || Date.now() < retry) return
+    retry = Date.now() + 18000
+    const current = new WebSocket(url)
+    socket = current
+    current.onclose = () => {
+      if (current === socket) {
+        socket = null
+        pending = null
+        invalidate()
+      }
+    }
+    current.onmessage = async (event) => {
+      if (current !== socket || !pending) return
+      const request = pending
+      pending = null
+      if (request.revision !== revision) return
+      const link = URL.createObjectURL(event.data)
+      const preload = new Image()
+      preload.src = link
+      try {
+        await preload.decode()
+      } catch {
+        URL.revokeObjectURL(link)
+        return
+      }
+      if (request.revision !== revision || socket !== current) {
+        URL.revokeObjectURL(link)
+        return
+      }
+      img.src = link
+      img.classList.add('live')
+      label.textContent = 'Unreal Engine'
+      if (frameUrl) URL.revokeObjectURL(frameUrl)
+      frameUrl = link
+      // Release the shared renderer slot while the visitor reads or leaves the tab idle.
+      clearTimeout(releaseTimer)
+      releaseTimer = setTimeout(release, 10000)
+    }
+  }
+  return {
+    invalidate,
+    open,
+    sample(pose, time) {
+      if (img.classList.contains('live') && ![15, 17, 18].includes(findRoom(pose.x, pose.y).id)) return
+      open()
+      if (socket?.readyState !== 1 || time < next) return
+      if (pending) {
+        if (time - pending.time > 4200) socket.close()
+        return
+      }
+      const { x, y, yaw, pitch, fov, height } = pose
+      socket.send(JSON.stringify([x, y, yaw, pitch, fov, height]))
+      pending = { revision, time }
+      next = time + 175
+    },
+    close() {
+      invalidate()
+      release()
+    },
+  }
 }
 
-export async function start(){
- const canvas=el('local'),stick=el('stick'),guide=el('guide')
- const [draw,obstacles]=await Promise.all([createRenderer(canvas),fetch('/collision.json').then(r=>r.json())])
- const unreal=connectUnreal()
- const pressed=new Set()
- const pose={x:0,y:0,yaw:0,pitch:-5,fov:87,height:1.58}
- const seats={
-  2:[[35.66,40.61,184],[40.34,40.61,197],[44.34,40.61,204]],
-  9:[[19.98,31.04,164],[24.42,31.04,192]],
-  15:[22,26.62,31.16,35.67].flatMap(x=>[[x-.14,14.93,132],[x-.14,25.01,55]]),
-  16:[[25.52,10.99,105],[30.79,10.99,255],[35.98,10.99,253]],
-  17:[[45.15,26.48,120],[47.41,29.37,-46]],
-  18:[[42.59,15.92,31],[45.67,17.23,-26],[45.11,14.57,-133]]
- }
- let standing
- let dragging,joystick,mx=0,my=0,active=false,dirty=false,room
- let previous=0,changed=0,drawn=0,guideTimer,settled=false
- const blocked=(x,y)=>obstacles.some(([l,t,r,b])=>x>l-.215&&x<r+.215&&y>t-.215&&y<b+.215)
- function clear(){
-  pressed.clear()
-  mx=my=0
-  dragging=joystick=undefined
-  stick.firstElementChild.style.transform=''
- }
- function showGuide(){
-  guide.textContent=touch?'Move with the joystick · Swipe to look':'W A S D or arrows to walk   ·   Drag to look   ·   Shift to move faster'
-  guide.hidden=false
-  clearTimeout(guideTimer)
-  guideTimer=setTimeout(()=>guide.hidden=true,6200)
- }
- function update(){
-  dirty=true
-  settled=false
-  unreal.invalidate()
-  room=findRoom(pose.x,pose.y)
-  el('sit').hidden=!seats[room.id]
-  el('sit').textContent=standing?'Stand up':'Take a seat'
-  if(el('room-name').textContent!==room.name)el('room-name').textContent=room.name
- }
- function stand(){
-  if(!standing)return
-  Object.assign(pose,standing)
-  standing=null
-  update()
- }
- el('sit').onclick=()=>{
-  if(standing){stand();return}
-  const distance=([x,y])=>Math.hypot(x-pose.x,y-pose.y)
-  const [x,y,yaw]=seats[room.id].reduce((a,b)=>distance(a)<distance(b)?a:b)
-  standing={...pose}
-  Object.assign(pose,{x,y,yaw:angle(yaw),height:1.16,pitch:-3})
-  guide.hidden=true
-  update()
-  canvas.focus()
- }
- function walk(dt){
-  const down=(...codes)=>codes.some(k=>pressed.has(k))?1:0
-  const forward=down('KeyW','ArrowUp')-down('KeyS','ArrowDown')+my
-  const across=down('KeyD','ArrowRight')-down('KeyA','ArrowLeft')+mx
-  const turn=down('KeyE')-down('KeyQ')
-  if(turn)pose.yaw=angle(pose.yaw+turn*dt*88)
-  if(!forward&&!across&&!turn)return
-  if(forward||across)stand()
-  const a=pose.yaw*Math.PI/180
-  const speed=dt*(down('ShiftLeft','ShiftRight')?4.35:2.38)/Math.max(1,Math.hypot(across,forward))
-  const x=pose.x+(Math.sin(a)*forward+Math.cos(a)*across)*speed
-  const y=pose.y+(-Math.cos(a)*forward+Math.sin(a)*across)*speed
-  if(!blocked(x,pose.y))pose.x=x
-  if(!blocked(pose.x,y))pose.y=y
-  update()
- }
- function render(time){
-  if(!active)return
-  requestAnimationFrame(render)
-  const dt=Math.min(.052,(time-previous)*.001)
-  previous=time
-  if(document.hidden)return
-  if(el('map').open){clear();return}
-  walk(dt)
-  if(dirty){
-   changed=time
-   dirty=false
-   draw(pose,time,touch?560000:1250000)
-   drawn=time
-  }else if(time-changed>125){
-   if(!settled||([15,17,18].includes(room.id)&&time-drawn>75&&!el('remote').classList.contains('live'))){
-    draw(pose,time,touch?1050000:2250000)
-    settled=true
-    drawn=time
-   }
-   if(time-changed<20000||!el('remote').classList.contains('live'))unreal.sample(pose,time)
+export async function start() {
+  const canvas = el('local'),
+    stick = el('stick'),
+    guide = el('guide')
+  const [draw, obstacles] = await Promise.all([
+    createRenderer(canvas),
+    fetch('/collision.json').then((r) => r.json()),
+  ])
+  const unreal = connectUnreal()
+  const pressed = new Set()
+  const pose = { x: 0, y: 0, yaw: 0, pitch: -5, fov: 87, height: 1.58 }
+  const seats = {
+    2: [
+      [35.66, 40.61, 184],
+      [40.34, 40.61, 197],
+      [44.34, 40.61, 204],
+    ],
+    9: [
+      [19.98, 31.04, 164],
+      [24.42, 31.04, 192],
+    ],
+    15: [22, 26.62, 31.16, 35.67].flatMap((x) => [
+      [x - 0.14, 14.93, 132],
+      [x - 0.14, 25.01, 55],
+    ]),
+    16: [
+      [25.52, 10.99, 105],
+      [30.79, 10.99, 255],
+      [35.98, 10.99, 253],
+    ],
+    17: [
+      [45.15, 26.48, 120],
+      [47.41, 29.37, -46],
+    ],
+    18: [
+      [42.59, 15.92, 31],
+      [45.67, 17.23, -26],
+      [45.11, 14.57, -133],
+    ],
   }
- }
- canvas.onpointerdown=e=>{
-  if(dragging)return
-  canvas.setPointerCapture(e.pointerId)
-  dragging={id:e.pointerId,x:e.clientX,y:e.clientY}
- }
- canvas.onpointermove=e=>{
-  if(dragging?.id!==e.pointerId)return
-  const scale=touch?.24:.16
-  pose.yaw=angle(pose.yaw+(e.clientX-dragging.x)*scale)
-  pose.pitch=clamp(pose.pitch-(e.clientY-dragging.y)*scale,-75,74)
-  dragging.x=e.clientX
-  dragging.y=e.clientY
-  update()
- }
- canvas.onlostpointercapture=()=>dragging=undefined
- function steer(e){
-  if(joystick!==e.pointerId)return
-  const bounds=stick.getBoundingClientRect()
-  const x=e.clientX-bounds.left-bounds.width/2,y=e.clientY-bounds.top-bounds.height/2
-  const k=Math.max(bounds.width*.32,Math.hypot(x,y))
-  mx=x/k
-  my=-y/k
-  stick.firstElementChild.style.transform='translate('+mx*31+'px,'+(-my*31)+'px)'
- }
- stick.onpointerdown=e=>{
-  joystick=e.pointerId
-  stick.setPointerCapture(joystick)
-  steer(e)
- }
- stick.onpointermove=steer
- stick.onlostpointercapture=()=>{mx=my=0;joystick=undefined;stick.firstElementChild.style.transform=''}
- window.addEventListener('keydown',e=>{
-  if(!active||el('map').open||e.ctrlKey||e.metaKey||e.altKey)return
-  if(e.code.startsWith('Arrow'))e.preventDefault()
-  if(e.code==='KeyM')el('plan').click()
-  if(e.code==='Escape')el('home').click()
-  pressed.add(e.code)
- })
- window.addEventListener('keyup',e=>pressed.delete(e.code))
- window.addEventListener('blur',clear)
- window.addEventListener('resize',()=>{if(active)update()})
- el('help').onclick=()=>{if(guide.hidden)showGuide();else guide.hidden=true}
- el('expand').hidden=!document.fullscreenEnabled
- el('expand').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
- return {
-  visit(r){
-   clear()
-   standing=null
-   Object.assign(pose,{x:r.px,y:r.py,yaw:r.yaw,height:1.58,pitch:r.id===15?-4:-8,fov:r.id===15?84:90})
-   update()
-   canvas.focus({preventScroll:true})
-   unreal.open()
-   if(!active){
-    active=true
+  let standing
+  let dragging,
+    joystick,
+    mx = 0,
+    my = 0,
+    active = false,
+    dirty = false,
+    room
+  let previous = 0,
+    changed = 0,
+    drawn = 0,
+    guideTimer,
+    settled = false
+  const blocked = (x, y) =>
+    obstacles.some(([l, t, r, b]) => x > l - 0.215 && x < r + 0.215 && y > t - 0.215 && y < b + 0.215)
+  function clear() {
+    pressed.clear()
+    mx = my = 0
+    dragging = joystick = undefined
+    stick.firstElementChild.style.transform = ''
+  }
+  function showGuide() {
+    guide.textContent = touch
+      ? 'Move with the joystick · Swipe to look'
+      : innerWidth < 520
+        ? 'WASD to walk · Drag to look'
+        : 'WASD or arrows to walk · Drag to look · Shift to move faster'
+    guide.hidden = false
+    clearTimeout(guideTimer)
+    guideTimer = setTimeout(() => (guide.hidden = true), 6200)
+  }
+  function update() {
+    dirty = true
+    settled = false
+    unreal.invalidate()
+    room = findRoom(pose.x, pose.y)
+    el('sit').hidden = !seats[room.id]
+    el('sit').textContent = standing ? 'Stand up' : 'Take a seat'
+    if (el('room-name').textContent !== room.name) el('room-name').textContent = room.name
+  }
+  function stand() {
+    if (!standing) return
+    Object.assign(pose, standing)
+    standing = null
+    update()
+  }
+  el('sit').onclick = () => {
+    if (standing) {
+      stand()
+      return
+    }
+    const distance = ([x, y]) => Math.hypot(x - pose.x, y - pose.y)
+    const [x, y, yaw] = seats[room.id].reduce((a, b) => (distance(a) < distance(b) ? a : b))
+    standing = { ...pose }
+    Object.assign(pose, { x, y, yaw: angle(yaw), height: 1.16, pitch: -3 })
+    guide.hidden = true
+    update()
+    canvas.focus()
+  }
+  function walk(dt) {
+    const down = (...codes) => (codes.some((k) => pressed.has(k)) ? 1 : 0)
+    const forward = down('KeyW', 'ArrowUp') - down('KeyS', 'ArrowDown') + my
+    const across = down('KeyD', 'ArrowRight') - down('KeyA', 'ArrowLeft') + mx
+    const turn = down('KeyE') - down('KeyQ')
+    if (turn) pose.yaw = angle(pose.yaw + turn * dt * 88)
+    if (!forward && !across && !turn) return
+    if (forward || across) stand()
+    const a = (pose.yaw * Math.PI) / 180
+    const speed =
+      (dt * (down('ShiftLeft', 'ShiftRight') ? 4.35 : 2.38)) / Math.max(1, Math.hypot(across, forward))
+    const x = pose.x + (Math.sin(a) * forward + Math.cos(a) * across) * speed
+    const y = pose.y + (-Math.cos(a) * forward + Math.sin(a) * across) * speed
+    if (!blocked(x, pose.y)) pose.x = x
+    if (!blocked(pose.x, y)) pose.y = y
+    update()
+  }
+  function render(time) {
+    if (!active) return
     requestAnimationFrame(render)
-    showGuide()
-   }
-  },
-  current:()=>room,
-  stop(){active=false;clear();unreal.close()}
- }
+    const dt = Math.min(0.052, (time - previous) * 0.001)
+    previous = time
+    if (document.hidden) return
+    if (el('map').open) {
+      clear()
+      return
+    }
+    walk(dt)
+    if (dirty) {
+      changed = time
+      dirty = false
+      draw(pose, time, touch ? 560000 : 1250000)
+      drawn = time
+    } else if (time - changed > 125) {
+      if (
+        !settled ||
+        ([15, 17, 18].includes(room.id) && time - drawn > 75 && !el('remote').classList.contains('live'))
+      ) {
+        draw(pose, time, touch ? 1050000 : 2250000)
+        settled = true
+        drawn = time
+      }
+      if (time - changed < 20000 || !el('remote').classList.contains('live')) unreal.sample(pose, time)
+    }
+  }
+  canvas.onpointerdown = (e) => {
+    if (dragging) return
+    canvas.setPointerCapture(e.pointerId)
+    dragging = { id: e.pointerId, x: e.clientX, y: e.clientY }
+  }
+  canvas.onpointermove = (e) => {
+    if (dragging?.id !== e.pointerId) return
+    const scale = touch ? 0.24 : 0.16
+    pose.yaw = angle(pose.yaw + (e.clientX - dragging.x) * scale)
+    pose.pitch = clamp(pose.pitch - (e.clientY - dragging.y) * scale, -75, 74)
+    dragging.x = e.clientX
+    dragging.y = e.clientY
+    update()
+  }
+  canvas.onlostpointercapture = () => (dragging = undefined)
+  function steer(e) {
+    if (joystick !== e.pointerId) return
+    const bounds = stick.getBoundingClientRect()
+    const x = e.clientX - bounds.left - bounds.width / 2,
+      y = e.clientY - bounds.top - bounds.height / 2
+    const k = Math.max(bounds.width * 0.32, Math.hypot(x, y))
+    mx = x / k
+    my = -y / k
+    stick.firstElementChild.style.transform = 'translate(' + mx * 31 + 'px,' + -my * 31 + 'px)'
+  }
+  stick.onpointerdown = (e) => {
+    joystick = e.pointerId
+    stick.setPointerCapture(joystick)
+    steer(e)
+  }
+  stick.onpointermove = steer
+  stick.onlostpointercapture = () => {
+    mx = my = 0
+    joystick = undefined
+    stick.firstElementChild.style.transform = ''
+  }
+  window.addEventListener('keydown', (e) => {
+    if (!active || el('map').open || e.ctrlKey || e.metaKey || e.altKey) return
+    if (e.code.startsWith('Arrow')) e.preventDefault()
+    if (e.code === 'KeyM') el('plan').click()
+    if (e.code === 'Escape') el('home').click()
+    pressed.add(e.code)
+  })
+  window.addEventListener('keyup', (e) => pressed.delete(e.code))
+  window.addEventListener('blur', clear)
+  window.addEventListener('resize', () => {
+    if (active) update()
+  })
+  el('help').onclick = () => {
+    if (guide.hidden) showGuide()
+    else guide.hidden = true
+  }
+  el('expand').hidden = !document.fullscreenEnabled
+  el('expand').onclick = () =>
+    document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
+  return {
+    visit(r) {
+      clear()
+      standing = null
+      Object.assign(pose, {
+        x: r.px,
+        y: r.py,
+        yaw: r.yaw,
+        height: 1.58,
+        pitch: r.id === 15 ? -4 : -8,
+        fov: r.id === 15 ? 84 : 90,
+      })
+      update()
+      canvas.focus({ preventScroll: true })
+      unreal.open()
+      if (!active) {
+        active = true
+        requestAnimationFrame(render)
+        showGuide()
+      }
+    },
+    current: () => room,
+    stop() {
+      active = false
+      clear()
+      unreal.close()
+    },
+  }
 }

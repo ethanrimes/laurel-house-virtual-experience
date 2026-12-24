@@ -77,14 +77,23 @@ function reset() {
   cover.hidden = false
   loading.hidden = true
 }
-function unavailable(room) {
+function unavailable(room, changed = false) {
   reset()
+  if (room) history.replaceState(null, '', '#' + slugFor(room))
   retryRoom = room
+  offline.querySelector('h2').textContent = changed
+    ? 'The house has been updated'
+    : 'The walkthrough is offline'
+  offline.querySelector('p').textContent = changed
+    ? 'Refresh to load the latest rooms and continue your visit.'
+    : 'The GPU renderer is unavailable, so the live 3D tour is paused. Please try again in a few minutes.'
   offline.hidden = false
   enter.disabled = false
-  enter.textContent = 'Try again'
+  enter.textContent = changed ? 'Refresh the tour' : 'Try again'
+  enter.onclick = changed ? () => location.reload() : startVisit
 }
 async function prepare(room) {
+  enter.onclick = startVisit
   const request = ++generation
   enter.disabled = true
   loading.hidden = true
@@ -132,7 +141,10 @@ el('details').onclick = () => {
   selectRoom(walk.current().id)
   map.showModal()
 }
-enter.onclick = () => visit(retryRoom ?? spaces[15])
+function startVisit() {
+  visit(retryRoom ?? spaces[15])
+}
+enter.onclick = startVisit
 el('visit').onclick = () => {
   history.replaceState(null, '', '#' + slugFor(selected))
   visit(selected)

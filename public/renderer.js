@@ -12,7 +12,7 @@ void main(){
  vec3 world=point*.001+vec3(27.,20.,0.);
  vec3 delta=world-camera;
  float depth=dot(delta,forward);
- gl_Position=vec4(dot(delta,right)*lens.x,dot(delta,up)*lens.y,depth*1.0016-.10,depth);
+ gl_Position=vec4(dot(delta,right)*lens.x,dot(delta,up)*lens.y,depth*1.001-.10,depth);
  if(mirrored&&(style==5.||style==8.||style==9.))gl_Position=vec4(2.,2.,2.,1.);
  Pos=world*100.;
  Norm=normal;
@@ -92,7 +92,7 @@ function mesh(gl, bytes) {
   return [...groups.values()]
 }
 async function model() {
-  const file = await fetch('/house.lh')
+  const file = await fetch('/house.lh', { cache: 'no-store' })
   if (!file.ok) throw Error('Model unavailable')
   return new Response(file.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
 }
@@ -111,6 +111,9 @@ export async function createRenderer(canvas) {
       .then((r) => r.blob())
       .then((blob) => createImageBitmap(blob)),
   ])
+  // Compare the *uncompressed* mesh consumed by both rendering paths.
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))
+  const meshId = Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('')
   const program = gl.createProgram()
   for (const [kind, src] of [
     [gl.VERTEX_SHADER, vertexSource],
@@ -177,7 +180,7 @@ export async function createRenderer(canvas) {
   )
   let rw = 0,
     rh = 0
-  return function draw({ x, y, yaw, pitch, fov, height }, time, quality) {
+  function draw({ x, y, yaw, pitch, fov, height }, time, quality) {
     const aspect = innerWidth / innerHeight
     const ratio = Math.min(devicePixelRatio, Math.sqrt(quality / (innerWidth * innerHeight)))
     const w = Math.floor(innerWidth * ratio),
@@ -216,9 +219,13 @@ export async function createRenderer(canvas) {
         const a = group.x - x,
           b = group.y - y
         const z = dx * a + dy * b
-        if (z < -5 || z > 31 || Math.abs(-dy * a + dx * b) > Math.max(0, z) / fx + 6) continue
+        // Include the full 54 m galleries. A tilted view can see nearby
+        // floor and ceiling groups to either side of the horizontal frustum.
+        const maxDepth = z * c + Math.abs(s) * 9 + 3.5
+        if (maxDepth < 0 || Math.abs(-dy * a + dx * b) > maxDepth / fx + 3.5) continue
         gl.drawElements(gl.TRIANGLES, group.count, gl.UNSIGNED_INT, group.offset * 4)
       }
     }
   }
+  return Object.assign(draw, { meshId })
 }

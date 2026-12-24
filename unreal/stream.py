@@ -4,6 +4,7 @@ import json
 import math
 import time
 from pathlib import Path
+from urllib.parse import urlsplit, parse_qs
 from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
@@ -27,18 +28,31 @@ async def render(pose):
         return (cache / 'laurel.jpg').read_bytes()
 
 async def handle(ws):
-    if ws.request.path!='/walk' or len(ws.server.connections)>16:
+    url = urlsplit(ws.request.path)
+    if url.path!='/walk' or len(ws.server.connections)>16:
         await ws.close(1013)
         return
+    # Probes and inspection clients do not draw a local model. Walking
+    # clients pass the hash of the mesh that they actually have in memory.
+    expected = parse_qs(url.query).get('mesh', [None])[0]
+    def compatible():
+        return expected is None or (cache / 'laurel-model').read_text().strip() == expected
     try:
         async for message in ws:
+            if not compatible():
+                await ws.close(4009, 'Tour updated')
+                return
             pose = json.loads(message)
             if not isinstance(pose,list) or len(pose) not in (5,6):
                 break
             if any(type(p) not in (float,int) or not math.isfinite(p) or p<a or p>b
                    for p,(a,b) in zip(pose,limits)):
                 break
-            await ws.send(await render(pose))
+            image = await render(pose)
+            if not compatible():
+                await ws.close(4009, 'Tour updated')
+                return
+            await ws.send(image)
             await asyncio.sleep(.025)
     except (ValueError, ConnectionClosed, TimeoutError, OSError):
         return

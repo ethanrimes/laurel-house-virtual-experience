@@ -447,7 +447,13 @@ export function fitOut({
     tube(27.468, 37.535, 1.119, 0.109, 0.046, walnut)
     ball(27.468, 37.535, 1.159, 0.082, 0.082, 0.068, gold)
     tube(27.468, 37.535, 1.233, 0.027, 0.025, bronze)
-    lettering('CONCIERGE', 26.45, 37.691, 0.66, 0.109)
+    // A small counter plaque keeps the four raised panels uninterrupted.
+    lettering('CONCIERGE', 26.923, 37.607, 1.173, 0.059)
+    box(26.45, 39.028, 0.005, 3.681, 2.048, 0.017, silk)
+    for (const s of sides) {
+      box(26.45 + s * 1.732, 39.028, 0.016, 0.034, 1.858, 0.008, bronze)
+      box(26.45, 39.028 + s * 0.921, 0.016, 3.501, 0.034, 0.008, bronze)
+    }
     chair(26.89, 36.362, -1, velvet)
     table(24.605, 36.276, 0.799, 0.79, 0.816)
     stack(24.584, 36.29, 0.8, 4)
@@ -984,6 +990,78 @@ export function fitOut({
     padded(13.516, 14.43, 0.834, 0.514, 0.768, 0.207, linen)
     for (let j = 0; j < 3; j++) botanical(8.379 + j * 1.458, 15.832, 1.925, -1, false, j + 1)
   }
+  function residentialDetails() {
+    for (const x of [33, 36, 39, 42, 45]) {
+      // Ribbed brass shades along the banquette and mixed cushion covers.
+      tube(x, 39.827, 3.064, 0.013, 1.548, bronze)
+      tube(x, 39.827, 2.329, 0.336, 0.292, gold, 0.091, 26)
+      tube(x, 39.827, 2.175, 0.338, 0.028, bronze, 0.343, 26)
+      tube(x, 39.827, 2.154, 0.314, 0.021, glow, 0.314, 26)
+      light(x, 39.827, 2.026, 1.257, 2.767)
+      for (const s of sides) {
+        padded(
+          x + s * 0.978,
+          40.672,
+          0.863,
+          0.517,
+          0.206,
+          0.551,
+          material('f4e7d4', 14),
+          s * 0.135,
+          0.58,
+          -0.263,
+        )
+        padded(
+          x + s * 0.41,
+          40.707,
+          0.823,
+          0.474,
+          0.195,
+          0.476,
+          s > 0 ? moss : linen,
+          s * -0.094,
+          0.56,
+          -0.17,
+        )
+      }
+    }
+    for (const [i, x] of [1.925, 5.775, 9.625, 13.475, 2.567, 7.7, 12.833].entries()) {
+      const y = i < 4 ? 24.97 : 31.33
+      const dir = y < 26 ? 1 : -1
+      // Individually tucked ends and a short woven fringe.
+      for (const s of sides)
+        for (let j = 0; j < 25; j++)
+          box(
+            x + s * 0.517,
+            y + dir * 0.415 + (j - 12) * 0.026,
+            0.394,
+            0.017,
+            0.012,
+            0.089 + (j % 3) * 0.014,
+            velvet,
+          )
+      for (const s of sides) box(x + s * 0.524, y + dir * 0.415, 0.484, 0.018, 0.662, 0.025, sage)
+    }
+    for (const x of [1.27, 3.55, 5.83, 8.11, 10.39, 12.67])
+      for (const y of [1.86, 5.07]) {
+        padded(x + 0.212, y + 1.108, 0.471, 0.279, 0.254, 0.065, linen)
+        box(x + 0.212, y + 1.204, 0.311, 0.274, 0.034, 0.296, linen)
+        box(x + 0.212, y + 1.224, 0.199, 0.271, 0.009, 0.027, sage)
+      }
+    // Roman shades in the movement studios and leafy window bays.
+    for (const x of [2, 5.3, 8.6, 11.9, 16, 19.7, 23.4, 27.6, 30.75, 33.9]) {
+      for (let i = 0; i < 4; i++) box(x, 0.274 + i * 0.026, 3.452 - i * 0.097, 2.233, 0.081, 0.127, silk)
+      box(x, 0.366, 3.092, 2.235, 0.069, 0.039, bronze)
+    }
+    for (const x of [3.644, 10.252, 17.896, 21.466, 29.202, 32.341]) fern(x, 0.467, 0.877)
+    // Inset steam vault and two low infrared panels behind the sauna bench.
+    vault(24.2, 28.57, 2.68, 3.665, 0.916, 2.131, 0.136, limestone, false)
+    for (const s of sides) {
+      box(19.6 + s * 0.717, 29.981, 1.552, 0.862, 0.071, 0.249, walnut)
+      for (let i = 0; i < 7; i++)
+        box(19.6 + s * 0.717, 29.934, 1.479 + i * 0.024, 0.774, 0.022, 0.011, material('af5333', 4))
+    }
+  }
   staff()
   scullery()
   arrivals()
@@ -991,4 +1069,5 @@ export function fitOut({
   thermal()
   spa()
   exercise()
+  residentialDetails()
 }

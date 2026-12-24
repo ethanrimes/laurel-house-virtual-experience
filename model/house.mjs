@@ -24,19 +24,19 @@ const cream = material('f3e8d3', 1),
 const oak = material('b48253', 2),
   walnut = material('694833', 2),
   lightwood = material('d6ac7e', 2)
-const gold = material('c7964d', 3),
+const gold = material('bb995d', 3),
   iron = material('302e24', 3),
-  porcelain = material('fcf5e6', 3)
+  porcelain = material('f5f2eb', 1)
 const green = material('475440', 1),
   moss = material('617151', 6),
-  velvet = material('354837', 6)
+  velvet = material('233e30', 6)
 const linen = material('f4e7d4', 6),
   sage = material('b9c1a5', 6),
   water = material('579081', 5)
 const glow = material('ffdf9f', 4),
   daylight = material('fff7dc', 7),
   fire = material('ff7432', 4)
-const bronze = material('8b6b3a', 3),
+const bronze = material('8c734b', 3),
   dark = material('28281f'),
   leaves = material('798044')
 const mirror = material('b2bcae', 3),
@@ -627,8 +627,28 @@ function arrival() {
   tree(29.13, 40.32, 0.94)
   for (const x of [1.75, 4.7, 7.65, 15.4, 18.4, 21.5]) bookcase(x, 35.89, 2.72, true)
   for (const x of [3, 7.7, 13, 18.7]) {
-    table(x, 38.64, 0.89, 2.7, 1.12, oak)
-    bouquet(x, 38.64, 0.9, 1.35)
+    if (x === 18.7 || x === 7.7) {
+      solid(x, 38.64, 2.37, 2.088)
+      tube(x, 38.64, 0.826, 1.207, 0.133, oak, 1.248, 48)
+      tube(x, 38.64, 0.772, 1.218, 0.026, bronze, 1.218, 48)
+      tube(x, 38.64, 0.181, 1.026, 0.073, walnut, 1.087, 40)
+      for (const s of sides)
+        for (const t of sides) {
+          const u = x + s * 0.664,
+            v = 38.64 + t * 0.587
+          tube(u, v, 0.417, 0.063, 0.737, oak, 0.094)
+          for (const h of [0.116, 0.605, 0.713]) ball(u, v, h, 0.108, 0.108, 0.064, walnut)
+        }
+      for (const s of sides) {
+        for (let i = 0; i < 5; i++) {
+          const v = 38.64 + s * (0.742 + 0.009 * i)
+          padded(x, v, 0.26 + 0.082 * i, 0.739, 0.425, 0.086, i % 2 ? linen : sage, 0.034 * i)
+          tube(x + (i - 2) * 0.178, v, 0.987, 0.079, 0.167, porcelain)
+          tube(x + (i - 2) * 0.178, v, 1.084, 0.081, 0.028, bronze)
+        }
+      }
+    } else table(x, 38.64, 0.89, 2.7, 1.12, oak)
+    bouquet(x, 38.64, 0.9, 1.51)
     for (const s of sides)
       repeat(3, (j) => {
         const u = x + s * 0.92,
@@ -651,7 +671,28 @@ function arrival() {
       tube(u, 39.83, 0.4, 0.09, 0.8, bronze)
       tube(u, 39.83, 0.8, 0.48, 0.055, pale, 0.48, 22)
       solid(u, 39.83, 0.92, 0.92)
-      chair(u, 39.02, -1, sage)
+      solid(u, 39.02, 0.529, 0.536)
+      padded(u, 39.02, 0.484, 0.548, 0.512, 0.131, linen)
+      for (const a of sides)
+        for (const b of sides)
+          rod(
+            [u + a * 0.235, 39.02 + b * 0.223, 0.018],
+            [u + a * 0.19, 39.02 + b * 0.191, 0.454],
+            0.042,
+            oak,
+          )
+      for (const a of sides)
+        rod([u + a * 0.194, 38.823, 0.424], [u + a * 0.198, 38.748, 0.789], 0.036, oak)
+      padded(u, 38.75, 0.859, 0.523, 0.081, 0.476, oak, 0, 0.869, 0.085)
+      padded(u, 38.756, 0.865, 0.455, 0.091, 0.402, silk, 0, 0.85, 0.085)
+      for (let j = -3; j <= 3; j++)
+        for (const a of sides)
+          rod(
+            [u + j * 0.042 - 0.064, 38.755 + a * 0.048, 0.735],
+            [u + j * 0.042 + 0.064, 38.755 + a * 0.048, 0.973],
+            0.01,
+            lightwood,
+          )
       bouquet(u + 0.22, 39.92, 0.84, 0.42)
       if (s === 1) {
         for (let k = 0; k < 3; k++) {
@@ -937,11 +978,17 @@ function club() {
       solid(seat, y, 0.58, 0.59)
       for (const a of sides)
         for (const b of sides) box(seat + 0.23 * a, y + 0.21 * b, 0.219, 0.039, 0.039, 0.438, walnut)
-      box(seat, y, 0.467, 0.58, 0.59, 0.126, linen)
-      box(seat + s * 0.24, y, 0.788, 0.1, 0.59, 0.72, linen)
+      padded(seat, y, 0.467, 0.589, 0.596, 0.142, linen)
+      padded(seat + s * 0.212, y, 0.797, 0.609, 0.138, 0.689, linen, (-s * pi) / 2, 0.49, -0.128)
+      padded(seat + s * 0.246, y, 1.086, 0.535, 0.161, 0.139, silk, (-s * pi) / 2, 0.74)
+      for (const t of sides) {
+        padded(seat + s * 0.108, y + t * 0.262, 0.671, 0.321, 0.079, 0.315, linen, 0, 0.74)
+        ball(seat + s * 0.294, y + t * 0.201, 0.823, 0.018, 0.018, 0.018, bronze, 7)
+      }
       tube(x, y, 0.822, 0.176, 0.04, gold)
       tube(x, y, 0.85, 0.154, 0.02, porcelain)
       box(x, y, 0.872, 0.21, 0.086, 0.018, sage)
+      box(x, y, 0.886, 0.032, 0.106, 0.016, gold)
       for (const a of sides) box(x, y + a * 0.207, 0.81, 0.19, 0.021, 0.014, gold)
       tube(x - s * 0.164, y + 0.176, 0.918, 0.008, 0.227, bronze)
       tube(x - s * 0.164, y + 0.176, 1.01, 0.044, 0.11, porcelain, 0.055, 9)
@@ -956,6 +1003,11 @@ function club() {
   for (const y of [23.35, 27.5, 31.92]) {
     tree(41.34, y, 0.96)
     sconce(51.97, y)
+  }
+  box(46.28, 27.56, 0.003, 4.356, 8.866, 0.015, material('cdb798', 6))
+  for (const s of sides) {
+    for (const r of [1.96, 2.094]) box(46.28 + r * s, 27.56, 0.013, 0.038, 8.56, 0.008, walnut)
+    for (const r of [4.178, 4.29]) box(46.28, 27.56 + s * r, 0.013, 4.21, 0.035, 0.008, walnut)
   }
   for (const x of [43.18, 49.34]) east(x, 8.9, 11.1, [[10, 1.16]])
   for (const x of [45.28, 47.31]) chair(x, 10.23, 1, sage)

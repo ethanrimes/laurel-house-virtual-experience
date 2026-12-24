@@ -21,7 +21,7 @@ function connectUnreal(onFailure) {
   function invalidate() {
     revision++
     img.classList.remove('live')
-    label.textContent = ''
+    label.textContent = 'Walk mode'
   }
   function release() {
     clearTimeout(releaseTimer)
@@ -38,7 +38,10 @@ function connectUnreal(onFailure) {
       if (socket === current) onFailure()
     }
     deadline = setTimeout(fail, 8000)
-    current.onclose = current.onerror = fail
+    current.onerror = fail
+    current.onclose = (event) => {
+      if (socket === current) onFailure(event.code === 4009)
+    }
     current.onopen = () => {
       if (socket !== current) return
       clearTimeout(deadline)
@@ -46,6 +49,7 @@ function connectUnreal(onFailure) {
     }
     current.onmessage = async (event) => {
       if (current !== socket || pending === null) return
+      if (!(event.data instanceof Blob)) return fail()
       const request = pending
       const link = URL.createObjectURL(event.data)
       const preload = new Image()
@@ -120,10 +124,12 @@ export async function start(unavailable) {
     guide = el('guide')
   const [draw, obstacles] = await Promise.all([
     createRenderer(canvas),
-    fetch('/collision.json').then((r) => r.json()),
+    fetch('/collision.json', { cache: 'no-store' }).then((r) => r.json()),
   ])
-  const unreal = connectUnreal(() => unavailable(room))
+  const unreal = connectUnreal((changed) => unavailable(room, changed))
   const pressed = new Set()
+  // Preserve short taps even if a slow frame spans both key events.
+  const taps = new Set()
   const pose = { x: 0, y: 0, yaw: 0, pitch: -5, fov: 87, height: 1.58 }
   const seats = {
     2: [
@@ -171,11 +177,12 @@ export async function start(unavailable) {
     obstacles.some(([l, t, r, b]) => x > l - 0.215 && x < r + 0.215 && y > t - 0.215 && y < b + 0.215)
   function clear() {
     pressed.clear()
+    taps.clear()
     mx = my = 0
     dragging = joystick = undefined
     stick.firstElementChild.style.transform = ''
   }
-  function showGuide() {
+  function showGuide(automatic = false) {
     guide.textContent = touch
       ? 'Move with the joystick · Swipe to look'
       : innerWidth < 520
@@ -183,7 +190,7 @@ export async function start(unavailable) {
         : 'Arrows walk · A/D turn · W/S look up/down · Shift speeds up'
     guide.hidden = false
     clearTimeout(guideTimer)
-    guideTimer = setTimeout(() => (guide.hidden = true), 6200)
+    if (automatic) guideTimer = setTimeout(() => (guide.hidden = true), 6200)
   }
   function update() {
     dirty = true
@@ -215,7 +222,7 @@ export async function start(unavailable) {
     canvas.focus()
   }
   function walk(dt) {
-    const down = (...codes) => (codes.some((k) => pressed.has(k)) ? 1 : 0)
+    const down = (...codes) => (codes.some((k) => pressed.has(k) || taps.has(k)) ? 1 : 0)
     const forward = down('ArrowUp') - down('ArrowDown') + my
     const across = down('ArrowRight') - down('ArrowLeft') + mx
     const turn = down('KeyD', 'KeyE') - down('KeyA', 'KeyQ')
@@ -244,6 +251,7 @@ export async function start(unavailable) {
       return
     }
     walk(dt)
+    taps.clear()
     if (dirty) {
       changed = time
       dirty = false
@@ -300,8 +308,9 @@ export async function start(unavailable) {
   window.addEventListener('keydown', (e) => {
     if (!active || el('map').open || e.ctrlKey || e.metaKey || e.altKey) return
     if (e.code.startsWith('Arrow')) e.preventDefault()
-    if (e.code === 'KeyM') el('details').click()
-    if (e.code === 'Escape') el('home').click()
+    if (e.code === 'KeyM') return el('details').click()
+    if (e.code === 'Escape') return el('home').click()
+    if (!e.repeat) taps.add(e.code)
     pressed.add(e.code)
   })
   window.addEventListener('keyup', (e) => pressed.delete(e.code))
@@ -331,10 +340,12 @@ export async function start(unavailable) {
       update()
       canvas.focus({ preventScroll: true })
       if (!active) {
-        unreal.start(url, pose)
+        const endpoint = new URL(url)
+        endpoint.searchParams.set('mesh', draw.meshId)
+        unreal.start(endpoint, pose)
         active = true
         requestAnimationFrame(render)
-        showGuide()
+        showGuide(true)
       }
     },
     current: () => room,

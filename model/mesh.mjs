@@ -1,21 +1,45 @@
 import fs from 'node:fs'
+import { plan } from '../public/rooms.js'
 const data = Buffer.alloc(120 * 1024 * 1024)
-const elements = new Uint32Array(18000000)
+const elements = new Uint32Array(24000000)
 let count = 0,
   indices = 0,
   seed = 52234
 const lamps = [],
   obstacles = []
 export const pi = Math.PI
+// The spa wing is drawn on the first plan and moved to suit the wider gallery.
+// Anything drawn inside inPlace() is already in its final position.
+const flat = process.env.FLAT_MESH
+let place = flat ? (y) => y : plan
+export function inPlace(draw) {
+  const last = place
+  place = (y) => y
+  draw()
+  place = last
+}
 export function random() {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0
   return seed / 4294967296
 }
+// Lets one room be redesigned without moving foliage in every later room.
+export const reseed = (value) => (seed = value)
+export const seedNow = () => seed
 export const solid = (x, y, w, d) =>
-  obstacles.push([x - w / 2, y - d / 2, x + w / 2, y + d / 2].map((a) => +a.toFixed(3)))
+  obstacles.push([x - w / 2, place(y - d / 2), x + w / 2, place(y + d / 2)].map((a) => +a.toFixed(3)))
 export function light(x, y, z, power = 3, radius = 5, cool = 0) {
-  lamps.push([x, y, z, power, radius, cool])
+  lamps.push([x, +place(y).toFixed(4), z, power, radius, cool])
 }
+// Rooms with no outside wall take less general light, so their lamps can model them.
+// Each row is a rectangle in final metres and the share of ambient light it keeps.
+const zones = [
+  [0, 0, 35.7, 7.2, 0.66],
+  [0, 7.2, 54, 8.9, 0.62],
+  [0, 8.9, 15.4, 33, 0.68],
+  [15.4, 8.9, 54, 33, 0.66],
+  [17.3, 13.0452, 40.3, 29.7224, 0.52],
+  [42.1, 21, 54, 33, 0.5],
+]
 export const material = (hex, style = 0) => parseInt(hex, 16) + style * 16777216
 export function shade(col, f) {
   const channel = (bits) => Math.min(255, Math.round(((col >> bits) & 255) * f))
@@ -25,7 +49,7 @@ function vertex(x, y, z, nx, ny, nz, c) {
   const i = 8 + 13 * count++
   if (!Number.isFinite(x + y + z + nx + ny + nz + c)) throw Error('Invalid vertex')
   data.writeInt16LE(Math.round(x * 1000) - 27000, i)
-  data.writeInt16LE(Math.round(y * 1000) - 20000, i + 2)
+  data.writeInt16LE(Math.round(place(y) * 1000) - 20000, i + 2)
   data.writeInt16LE(Math.round(z * 1000), i + 4)
   data[i + 6] = Math.round(nx * 127)
   data[i + 7] = Math.round(ny * 127)
@@ -35,7 +59,7 @@ function vertex(x, y, z, nx, ny, nz, c) {
   data[i + 11] = c
   data[i + 12] = c >> 24
 }
-function grid(a, b, point, c) {
+export function grid(a, b, point, c) {
   const start = count
   for (let j = 0; j <= b; j++)
     for (let i = 0; i <= a; i++) {
@@ -205,8 +229,11 @@ export function write() {
     data.subarray(0, 8 + 13 * count),
     Buffer.from(elements.buffer, 0, indices * 4),
   ])
+  // The re-lighter compares first-plan positions to see what changed.
+  if (flat) return fs.writeFileSync(flat, mesh)
   fs.writeFileSync('unreal/raw.bin', mesh)
   fs.writeFileSync('unreal/lights.txt', lamps.map((r) => r.join(' ')).join('\n'))
+  fs.writeFileSync('unreal/zones.txt', zones.map((r) => r.join(' ')).join('\n'))
   fs.writeFileSync('public/collision.json', JSON.stringify(obstacles))
   console.log(
     count,
@@ -397,6 +424,51 @@ export function panelMoulding(vertical, fixed, center, z, w, h, color) {
 
 // Semicircular glass above a transom. A continuous fan avoids the stepped
 // silhouette left by rectangular strips along the spring of the arch.
-export function fanlight(x, y, z, r, rise, c) {
-  grid(48, 1, (u, v) => [x + r * v * Math.cos(u * pi), y, z + rise * v * Math.sin(u * pi), 0, 1, 0], c)
+export function fanlight(x, y, z, r, rise, c, facing = 1) {
+  grid(48, 1, (u, v) => [x + r * v * Math.cos(u * pi), y, z + rise * v * Math.sin(u * pi), 0, facing, 0], c)
 }
+
+// One flat quad per run of a serif glyph. Shapes come from Cormorant Garamond.
+const glyphs = JSON.parse(fs.readFileSync(new URL('./lettering.json', import.meta.url)))
+export const letteringWidth = (text, cap) => (glyphs[text].w * cap) / glyphs[text].cap
+// The same runs as flat quads, for lettering on a face at any angle.
+export function letterQuads(text, cap) {
+  const { w, base, cap: units, r } = glyphs[text]
+  const k = cap / units
+  return r.map(([x0, y0, x1, y1]) =>
+    [[x0, y1], [x1, y1], [x1, y0], [x0, y0]].map(([x, y]) => [(x - w / 2) * k, (base - units / 2 - y) * k]),
+  )
+}
+export function serif(text, x, y, z, cap, c, east = false) {
+  const { w, base, cap: units, r } = glyphs[text]
+  const k = cap / units
+  for (const [x0, y0, x1, y1] of r)
+    grid(
+      1,
+      1,
+      (u, v) => {
+        const a = (x0 + (x1 - x0) * u - w / 2) * k,
+          h = z + (base - units / 2 - (y0 + (y1 - y0) * v)) * k
+        return east ? [x, y - a, h, 1, 0, 0] : [x + a, y, h, 0, 1, 0]
+      },
+      c,
+    )
+}
+// Repaints wall faces of one colour where the space in front of them passes a test.
+export function repaint(from, to, test, level = false) {
+  const back = (y) => (flat || y < 8.9 || y > 33.05 ? (!flat && y > 32.9 && y < 33.2 ? y + 0.9 : y) : 8.9 + (y - 8.9) / 0.964)
+  for (let k = 0; k < count; k++) {
+    const i = 8 + 13 * k
+    if (data[i + 9] !== ((from >> 16) & 255) || data[i + 10] !== ((from >> 8) & 255) || data[i + 11] !== (from & 255) || data[i + 12] !== Math.floor(from / 16777216)) continue
+    const n = [6, 7, 8].map((o) => data.readInt8(i + o) / 127)
+    if (!level && Math.abs(n[2]) > 0.5) continue
+    const x = (data.readInt16LE(i) + 27000) / 1000,
+      y = back((data.readInt16LE(i + 2) + 20000) / 1000)
+    if (!test(x + n[0] * 0.2, y + n[1] * 0.2, data.readInt16LE(i + 4) / 1000, n[2])) continue
+    data[i + 9] = to >> 16
+    data[i + 10] = to >> 8
+    data[i + 11] = to
+    data[i + 12] = Math.floor(to / 16777216)
+  }
+}
+export const tally = () => indices / 3

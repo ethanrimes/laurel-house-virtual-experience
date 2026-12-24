@@ -1,5 +1,5 @@
 import { createRenderer } from './renderer.js'
-import { findRoom } from './rooms.js'
+import { findRoom, plan } from './rooms.js'
 import { drawMap } from './minimap.js'
 
 const el = (id) => document.getElementById(id)
@@ -133,9 +133,9 @@ export async function start(unavailable) {
   const pose = { x: 0, y: 0, yaw: 0, pitch: -5, fov: 87, height: 1.58 }
   const seats = {
     2: [
-      [35.66, 40.61, 184],
-      [40.34, 40.61, 197],
-      [44.34, 40.61, 204],
+      [35.6, 40.62, 25],
+      [37.25, 40.62, 40],
+      [40.8, 40.62, 50],
     ],
     9: [
       [19.98, 31.04, 164],
@@ -214,7 +214,7 @@ export async function start(unavailable) {
       return
     }
     const distance = ([x, y]) => Math.hypot(x - pose.x, y - pose.y)
-    const [x, y, yaw] = seats[room.id].reduce((a, b) => (distance(a) < distance(b) ? a : b))
+    const [x, y, yaw] = seats[room.id].map(([x, y, yaw]) => [x, plan(y), yaw]).reduce((a, b) => (distance(a) < distance(b) ? a : b))
     standing = { ...pose }
     Object.assign(pose, { x, y, yaw: angle(yaw), height: 1.16, pitch: -3 })
     guide.hidden = true

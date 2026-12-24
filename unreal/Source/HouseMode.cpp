@@ -25,11 +25,12 @@ AHouseMode::AHouseMode()
 
 #if WITH_EDITOR
 // The offscreen editor hosts the renderer. Build the material graph from the shared surface IDs.
-static UMaterial* HouseMaterial(UTexture* Atlas, UTexture* Reflection)
+static UMaterial* HouseMaterial(UTexture* Atlas, UTexture* Reflection, bool Glass=false)
 {
     UMaterial* Material = NewObject<UMaterial>(GetTransientPackage());
     Material->SetShadingModel(MSM_Unlit);
     Material->TwoSided = true;
+    if (Glass) Material->BlendMode = BLEND_Translucent;
     auto* Shader = NewObject<UMaterialExpressionCustom>(Material);
     Material->GetExpressionCollection().AddExpression(Shader);
     Shader->Inputs.Reset();
@@ -56,6 +57,18 @@ static UMaterial* HouseMaterial(UTexture* Atlas, UTexture* Reflection)
     FFileHelper::LoadFileToString(Shader->Code, *(FPaths::ProjectDir() / TEXT("House.hlsl")));
     Shader->OutputType = CMOT_Float3;
     Material->GetEditorOnlyData()->EmissiveColor.Connect(0,Shader);
+    if (Glass)
+    {
+        auto* Opacity = NewObject<UMaterialExpressionCustom>(Material);
+        Material->GetExpressionCollection().AddExpression(Opacity);
+        Opacity->Inputs.Reset();
+        // The same position, normal and eye inputs as the surface shader.
+        for (const FCustomInput& Entry : Shader->Inputs)
+            if (Entry.InputName==TEXT("Pos") || Entry.InputName==TEXT("Norm") || Entry.InputName==TEXT("Eye")) Opacity->Inputs.Add(Entry);
+        FFileHelper::LoadFileToString(Opacity->Code, *(FPaths::ProjectDir() / TEXT("Glass.hlsl")));
+        Opacity->OutputType = CMOT_Float1;
+        Material->GetEditorOnlyData()->Opacity.Connect(0,Opacity);
+    }
     Material->PreEditChange(nullptr);
     Material->PostEditChange();
     return Material;
@@ -106,15 +119,18 @@ void AHouseMode::BeginPlay()
     // Keep the floor out of the mirrored view, including the edge of the pool itself.
     auto* Floor=NewObject<UProceduralMeshComponent>(Model);
     Floor->RegisterComponent();
-    TArray<int32> Deck, Building;
+    auto* Glazing=NewObject<UProceduralMeshComponent>(Model);
+    Glazing->RegisterComponent();
+    TArray<int32> Deck, Building, Glass;
     for (int32 I=0; I<Indices.Num(); I+=3)
     {
         const uint8 Style=Data[Indices[I]].Style;
-        auto& Section = Style==5 || Style==9 || Style==8 ? Deck : Building;
+        auto& Section = Style==22 ? Glass : Style==5 || Style==9 || Style==8 || Style==32 ? Deck : Building;
         Section.Append(&Indices[I],3);
     }
     Mesh->CreateMeshSection(0,Vertices,Building,Normals,UV,Colors,TArray<FProcMeshTangent>(),false);
     Floor->CreateMeshSection(0,Vertices,Deck,Normals,UV,Colors,TArray<FProcMeshTangent>(),false);
+    Glazing->CreateMeshSection(0,Vertices,Glass,Normals,UV,Colors,TArray<FProcMeshTangent>(),false);
     auto* Reflection=NewObject<UTextureRenderTarget2D>(this);
     Reflection->InitCustomFormat(800,500,PF_B8G8R8A8,true);
     Reflection->UpdateResourceImmediate(true);
@@ -123,6 +139,7 @@ void AHouseMode::BeginPlay()
     if (!Atlas) { UE_LOG(LogTemp,Error,TEXT("Missing estate.jpg")); return; }
     Mesh->SetMaterial(0,HouseMaterial(Atlas,Atlas));
     Floor->SetMaterial(0,HouseMaterial(Atlas,Reflection));
+    Glazing->SetMaterial(0,HouseMaterial(Atlas,Atlas,true));
 #endif
     Capture=NewObject<USceneCaptureComponent2D>(Model);
     Capture->bCaptureEveryFrame=false;

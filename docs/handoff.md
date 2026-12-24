@@ -26,7 +26,7 @@ Use the matching installed build, driver, Python 3.10+, pip, g++ and Vulkan supp
 
 ```bash
 mkdir -p ~/Laurel/Content
-cp -r unreal/Source unreal/Config unreal/*.sh unreal/*.py unreal/*.uproject unreal/*.cpp unreal/House.hlsl ~/Laurel/
+cp -r unreal/Source unreal/Config unreal/*.sh unreal/*.py unreal/*.uproject unreal/*.cpp unreal/House.hlsl unreal/Glass.hlsl ~/Laurel/
 cp public/estate.jpg ~/Laurel/
 gzip -dc public/house.lh > ~/Laurel/house.bin
 cd ~/Laurel
@@ -60,7 +60,7 @@ Use light white oak for dry floors. Finish ceilings with a perimeter crown and n
 The plan uses the rear left corner as the origin, X toward the social wing, Y toward the street and Z up. The footprint is 54 × 41.3 metres. The brief’s page 7 diagram takes priority for room placement where later area schedules differ. Door openings, accessible paths in the model, plantings and detailed joinery are illustrative. Design references include the bathing hall on pages 13, 28 and 42 and the Library on pages 23 and 29.
 
 - Edit `model/house.mjs` for the shell and main furniture, `model/interiors.mjs` for equipment, room dressing and built-ins, and `model/mesh.mjs` for geometry primitives. Update destinations and initial viewing angles in `public/rooms.js`. Run `node model/house.mjs` at the repository root with Node 22+ to generate the raw mesh, lights and browser collisions.
-- Edit `public/surface.glsl` for finishes. Run `node model/shaders.mjs` to generate `unreal/House.hlsl`. Both paths use `public/estate.jpg` as the material atlas.
+- Edit `public/surface.glsl` for finishes. Clear glass opacity is in `public/glass.glsl`. Run `node model/shaders.mjs` to generate `unreal/House.hlsl` and `unreal/Glass.hlsl`. Both paths use `public/estate.jpg` as the material atlas.
 - Transfer `raw.bin`, `lights.txt`, `bake.sh` and `bake.cpp` from unreal to the remote project. Run `bash bake.sh` there. It uses the engine’s Embree and TBB libraries. Compress with `gzip -6 -c house.bin > house.bin.gz` and copy the resulting file back to `public/house.lh`. Keep the collision file in the same commit. Copy changed shaders and atlas to the pod and restart the camera renderer. Rebuild for C++ changes.
 - Verify direct links to the Library, Caldarium and dressing suite in a signed-out browser. Walk around the pool, test the doors and check sitting and standing. Inspect browser and Unreal views at the same pose. Confirm that the Unreal label appears when stationary and disappears on movement.
 - Push to main, wait for Vercel’s production deployment, then confirm the live page and API. Save an archive of the tracked revision on the global volume and compare its checksum with the original. Preserve previous working snapshots until the new one is verified.

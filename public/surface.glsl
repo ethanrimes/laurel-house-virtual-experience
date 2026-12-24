@@ -1,10 +1,29 @@
 // Shared world-space finishes. The WebGL and Unreal paths sample the same atlas.
 vec3 p=Pos*.01;
+float across=p.y;
+// Rooms with no outside wall keep the warm colour of their lamps.
+bool inner=(p.y>8.9&&p.y<33.)||(p.y<8.9&&(p.x<35.7||p.y>7.2));
+// Finishes in the spa wing follow the first plan. See plan() in rooms.js.
+if(p.y>8.9&&p.y<33.)p.y=8.9+(p.y-8.9)/.964;
 vec3 n=normalize(Norm);
 vec3 v=normalize(Eye);
 vec3 c=Tint.rgb;
 int style=int(Surface.x+.5);
 vec2 q=abs(n.z)>.65?p.xy:vec2(abs(n.x)>.7?p.y:p.x,p.z);
+// Joinery oak: the same timber with its grain running upright.
+// Pale oak for the built-in cabinets: the same upright grain in a lighter finish.
+bool pale=style==33;
+if(style==24||pale){q=q.yx;style=2;}
+// Cedar boards for the sauna, lapped along the wall and across the ceiling.
+float board=1.;
+if(style==27){
+ float run=q.y/.112;
+ board=.95+.09*fract(sin(floor(run)*17.31)*4375.85);
+ board*=1.-.30*smoothstep(.470,.495,abs(fract(run)-.5));
+ q.x+=1.7*floor(run);
+ style=2;
+ board*=1.22;
+}
 float grit=fract(sin(dot(floor(q*435.),vec2(12.9898,78.233)))*43758.5453)-.5;
 float rim=pow(clamp(1.-abs(dot(n,v)),0.,1.),3.);
 vec2 uv=abs(fract(q*.21)*2.-1.)*.491+.004;
@@ -13,23 +32,62 @@ bool hall=p.x>17.16&&p.x<40.42&&p.y>13.12&&p.y<26.68;
 // Architectural whites keep neutral diffuse light. Keep the baked occlusion,
 // stone relief and whitewashed timber grain without applying the warm grade.
 if(style>=16&&style<=18){
- float whiteValue=.235+.705*c.r;
- if(style==17)whiteValue*=.76+.31*tex.r;
+ float whiteValue=.40+.575*c.r;
+ if(style==17)whiteValue*=.90+.13*tex.r;
  if(style==18)whiteValue*=.85+.23*atlas(.004+abs(fract(q*vec2(.14,.38))*2.-1.)*.49+vec2(0.,.5)).r;
- c=vec3(whiteValue,whiteValue,whiteValue)*(1.+.027*grit);
+ vec3 softWhite=c/max(c.r,.01);
+ if(inner&&style==16){
+  // Millwork and ceilings read as a soft white in lamplit rooms too, not as beige.
+  whiteValue=(whiteValue-.40)*.99+.42;
+  c=whiteValue*mix(vec3(1.,.99,.96),softWhite,.42)*vec3(1.005,.982,.932)*(1.+.014*grit);
+ }else if(inner){
+  whiteValue=whiteValue-.40+.17+.24*c.r;
+  c=whiteValue*mix(vec3(1.,.996,.986),c/max(c.r,.01),.8)*vec3(1.,.978,.93)*(1.+.014*grit);
+ }else c=vec3(whiteValue,whiteValue*.996,whiteValue*.986)*(1.+.014*grit);
+ // Millwork paint is a soft white in the manner of White Dove, never a stark one.
+ if(style==16&&!inner)c*=vec3(1.015,.977,.90);
 }
-if(style==19)c=vec3(.71,1.,.83)*c.g*1.12*(1.+.025*grit);
+// Warm hidden light on the ceiling of the Welcome Gallery, beside each crown.
+if(style==16&&n.z<-.9&&p.z>3.85&&across>33.1&&across<35.5){
+ float glow=1.-smoothstep(.0,.72,min(across-33.075,35.525-across)-.17);
+ c=mix(c*vec3(.955,.945,.925),vec3(1.,.905,.715),glow*.82);
+}
+// Laurel House forest green, one paint for walls and all joinery.
+if(style==19&&inner)c=vec3(.90,1.,.62)*(.05+c.g*1.32)*(1.+.02*grit);
+else if(style==19)c=vec3(.93,1.,.57)*(.03+c.g*.98)*(1.+.02*grit);
+// Honed limestone keeps its veining and loses the orange travertine cast.
+tex=mix(vec3(1.,1.,1.)*dot(tex,vec3(.35,.45,.20)),tex,.22);
 if(style==1||style==9||style==15){
  vec2 fine=abs(fract(q*.53)*2.-1.)*.491+.004;
- float textureMix=style==9?.39:(style==15?.77:(hall?.68:.12));
- c*=mix(vec3(1.,1.,1.),tex*vec3(1.21,1.30,1.44),textureMix);
+ float textureMix=style==9?.39:(style==15?.46:(hall?.68:.12));
+ c*=mix(vec3(1.,1.,1.),tex*1.36,textureMix*.72);
  c*=.91+.22*atlas(fine).r+.045*grit;
+ // Large dressed blocks on the bath walls.
+ if(style==15&&abs(n.z)<.5&&p.x>17.3&&p.x<40.3&&p.y>13.2&&p.y<30.5){
+  vec2 course=q/vec2(1.24,.62);
+  course.x+=fract(floor(course.y)*.5);
+  vec2 joint=abs(fract(course)-.5);
+  c*=.965+.06*fract(sin(dot(floor(course),vec2(12.9,78.2)))*4375.85);
+  c*=1.-.13*smoothstep(.4955,.4985,max(joint.x*1.0015,joint.y));
+ }
  if(style==9&&n.z>.6){
   vec2 tile=abs(fract(q/vec2(1.04,.78))-.5);
   c*=1.-.22*smoothstep(.495,.5,max(tile.x,tile.y));
+  if(inner)c*=vec3(1.07,1.045,1.);
  }
 }
-if(style==2||style==8){
+if(style==2||style==8||style==32){
+ if(style==32){
+  // Wide plank: nine inches across, long random lengths, with a fine eased joint.
+  float row=floor(q.y/.23);
+  float along=q.x/2.6+fract(sin(row*12.9898)*4375.85);
+  float board=fract(sin(row*17.3+floor(along)*41.7)*2357.11);
+  float near=clamp(1.3-length(Eye)*.0011,.15,1.);
+  vec2 gap=abs(vec2(fract(along),fract(q.y/.23))-.5);
+  float edge=min((.5-gap.x)*2.6,(.5-gap.y)*.23);
+  c*=(.90+.17*board)*(1.-near*.30*(1.-smoothstep(.0010,.0034,edge)));
+  q+=board*vec2(7.1,3.7);
+ }
  if(style==8){
   q=vec2(q.x+q.y,q.y-q.x)*.7071;
   vec2 plank=floor(q/.16);
@@ -38,46 +96,256 @@ if(style==2||style==8){
   c*=1.-.22*step(.986,fract(q.y/.16));
  }
  vec3 wood=atlas(.004+abs(fract(q*vec2(.14,.38))*2.-1.)*.49+vec2(0.,.5));
- if(style==8){
+ if(style==8||style==32){
   // Pale unfinished white oak. Keep plank shading and a fine open grain.
   float oakLight=(.095+.90*c.r)*(.81+.37*wood.r+.022*grit);
-  c=vec3(1.,.899,.748)*oakLight;
- }else c*=.51+wood*vec3(.73,1.,1.55);
+  c=inner?vec3(1.,.899,.748)*oakLight*mix(vec3(1.,1.,1.),c/max(c.r,.01)*vec3(1.,1.10,1.31),.85):vec3(1.,.899,.748)*oakLight;
+ }else if(pale)c=vec3(1.,.925,.815)*(.10+.93*c.r)*(.84+.32*wood.r+.018*grit)*mix(vec3(1.,1.,1.),c/max(c.r,.01)*vec3(1.,1.07,1.18),.8);
+ else c*=mix(vec3(1.04,1.02,.99),.56+wood*vec3(.66,.96,1.50),.30+.70*smoothstep(.86,.40,c.r));
+}
+// Small stone mosaic. The joints soften with distance so they never shimmer.
+// Limestone and marble mosaic stay pale and neutral under warm lamps.
+if(inner&&(style==15||style==9||style==25))c*=vec3(1.13,1.18,1.28);
+if(style==25){
+ vec2 m=q/.036;
+ float nearby=clamp(1.25-length(Eye)*.0019,0.,1.);
+ vec2 joint=abs(fract(m)-.5);
+ c*=1.+nearby*(.20*fract(sin(dot(floor(m),vec2(12.9,78.2)))*4375.85)-.10);
+ c*=1.-nearby*.30*smoothstep(.41,.47,max(joint.x,joint.y));
+ c+=c*rim*.22;
+}
+// Tall glazed tile in house green with fine gilded joints.
+if(style==26){
+ vec2 m=q/vec2(.078,.30);
+ float light=c.g*2.15;
+ float each=fract(sin(dot(floor(m),vec2(12.9,78.2)))*4375.85);
+ vec2 f=fract(m);
+ float bow=f.x-.42+.10*sin(q.y*2.6+each*6.);
+ c=vec3(.250,.276,.136)*light*(.80+.40*each);
+ c+=vec3(1.,.92,.74)*light*(.055*exp(-bow*bow*60.)+.30*rim);
+ float joint=min(min(f.x,1.-f.x)*.078,min(f.y,1.-f.y)*.30);
+ c=mix(vec3(.62,.49,.29)*light,c,smoothstep(.0012,.0030,joint));
+}
+// The same tall tile in warm ivory, for the Salon.
+if(style==41){
+ vec2 m=q/vec2(.078,.30);
+ float each=fract(sin(dot(floor(m),vec2(12.9,78.2)))*4375.85);
+ vec2 f=fract(m);
+ float bow=f.x-.42+.10*sin(q.y*2.6+each*6.);
+ c*=.88+.16*each+.05*exp(-bow*bow*60.)+.16*rim;
+ float joint=min(min(f.x,1.-f.x)*.078,min(f.y,1.-f.y)*.30);
+ c*=mix(vec3(.70,.64,.55),vec3(1.,1.,1.),smoothstep(.0012,.0030,joint));
+}
+// The Workroom damask in a softer sage, for walls and chair backs.
+if(style==30){
+ float figure=dot(decor(.507+.485*fract(q*1.9)),vec3(.35,.45,.20));
+ c*=mix(vec3(.69,.74,.57),vec3(1.,.985,.95),smoothstep(.22,.56,figure));
+}
+// Cushion linen: a small printed sprig in light green on beige, set in a half drop.
+if(style==37){
+ vec2 m=q/.046;
+ m.y+=.5*fract(floor(m.x)*.5)*2.;
+ vec2 f=fract(m)-.5;
+ float flip=fract((floor(m.x)+floor(m.y))*.5)>.25?-1.:1.;
+ f.x*=flip;
+ // A curved stem with two pairs of leaves and a bud.
+ float bend=f.x-.10*sin(f.y*5.);
+ float sprig=1.-smoothstep(.012,.035,max(abs(bend),abs(f.y)-.30));
+ for(int k=0;k<4;k++){
+  float side=fract(float(k)*.5)>.25?1.:-1.;
+  float up=-.17+.115*float(k);
+  vec2 leaf=vec2(f.x-.10*sin(up*5.)-side*.115,f.y-up-.055);
+  vec2 turned=vec2(leaf.x*.82+side*leaf.y*.57,leaf.y*.82-side*leaf.x*.57);
+  sprig=max(sprig,1.-smoothstep(.75,1.12,length(turned*vec2(8.6,17.))));
+ }
+ sprig=max(sprig,1.-smoothstep(.7,1.15,length(vec2(bend,f.y-.32)*vec2(17.,14.))));
+ float nearby=clamp(1.5-length(Eye)*.0016,0.,1.);
+ c*=mix(vec3(.87,.88,.81),mix(vec3(.96,.94,.90),vec3(.58,.66,.47),sprig),nearby)*(1.+.05*grit*nearby);
+}
+// Thick basket weave for rugs.
+if(style==31){
+ vec2 m=q/.034;
+ vec2 f=abs(fract(m)-.5);
+ float over=fract((floor(m.x)+floor(m.y))*.5);
+ float strand=over>.25?f.x:f.y;
+ float nearby=clamp(1.35-length(Eye)*.0016,0.,1.);
+ c*=1.+nearby*(.10-.34*strand*strand*4.+.10*(fract(sin(dot(floor(m),vec2(12.9,78.2)))*4375.85)-.5));
+}
+// Flat-woven runner in a small sage herringbone. The weave softens with distance.
+if(style==28){
+ float column=q.x/.046;
+ float odd=2.*fract(floor(column)*.5);
+ float slope=fract(column);
+ slope=odd>.5?1.-slope:slope;
+ float yarn=abs(fract((q.y+slope*.046+odd*.0115)/.023)-.5);
+ float nearby=clamp(1.45-length(Eye)*.0021,0.,1.);
+ c*=mix(vec3(.95,.955,.91),mix(vec3(.69,.74,.55),vec3(1.08,1.06,1.05),smoothstep(.13,.21,yarn)),nearby)*(1.+.05*grit*nearby);
+}
+// White porcelain, hand painted with green leaves and blossom, for the ginger jars.
+if(style==29){
+ vec2 d=normalize(n.xy+vec2(.0001,.0));
+ float turn=acos(clamp(d.x,-1.,1.))*(d.y<0.?-1.:1.);
+ vec2 g=vec2(turn*1.9099,p.z*15.);
+ g.x+=fract(floor(g.y)*.5);
+ float pick=fract(sin(dot(floor(vec2(g.x+24.,g.y)),vec2(12.9,78.2)))*4375.85);
+ vec2 f=fract(g)-.5;
+ float t=pick*6.283;
+ f=vec2(f.x*cos(t)-f.y*sin(t),f.x*sin(t)+f.y*cos(t));
+ float r=length(f);
+ float flower=smoothstep(.03,-.03,r-.17-.62*abs(f.x*f.x-f.y*f.y)/max(r,.01))*smoothstep(.05,.09,r);
+ float leaf=smoothstep(.03,-.03,length(vec2(f.x,f.y*2.8))-.42)*smoothstep(.012,.035,abs(f.y));
+ float vine=smoothstep(.16,.07,abs(sin(turn*2.+1.3*sin(p.z*21.))));
+ float brush=abs(n.z)>.86?0.:max(pick<.36?flower:leaf,vine*.62);
+ c=mix(c,c*vec3(.35,.45,.24),brush*.92);
+ vec3 shine=reflect(-v,n);
+ c+=.10*rim+.35*pow(max(0.,dot(shine,normalize(vec3(.3,-.5,.8)))),24.);
 }
 if(style==3){
  vec3 refl=reflect(-v,n);
- float metal=pow(abs(sin(5.*refl.x+refl.z*5.)),9.);
+ float metal=pow(abs(sin(2.1*refl.x+refl.z*2.3)),5.);
  c*=.81+.46*metal;
  c+=.15*rim+.72*pow(max(0.,dot(refl,normalize(vec3(.3,-.67,.8)))),12.);
 }
-if(style==4)return pow(c,vec3(3.,3.,3.))*2.7;
-if(style==6)c*=1.+.115*grit+.07*rim;
+// Clear glass. Its opacity comes from glass.glsl.
+if(style==22)return mix(vec3(.86,.88,.86),vec3(.40,.47,.43),smoothstep(.25,.95,rim));
+// Polished white marble with soft grey and honey veins, reflecting the street windows.
+if(style==23){
+ vec3 lit=c;
+ vec2 m=q*2.15+vec2(.3*p.z,.21*p.x);
+ for(int k=1;k<8;k++){
+  float f=float(k);
+  m+=vec2(sin(m.y*1.31*f+f*1.7),cos(m.x*1.17*f-f*2.3))*.50/f;
+ }
+ // Veins swell and fade along their length, with a soft grey wash around them.
+ float cloud=.5+.5*sin(m.x*.9-m.y*.7);
+ float broken=smoothstep(.15,.95,.5+.5*sin(q.x*5.3+m.y*1.9)*sin(q.y*4.1-m.x*1.6));
+ float seam=1.-abs(sin(m.x*1.7+m.y*1.1));
+ float vein=pow(seam,14.)*broken;
+ float wash=pow(seam,3.)*(.35+.65*cloud);
+ float fine=pow(1.-abs(sin(m.x*3.3-m.y*2.9+1.2)),18.)*(1.-broken);
+ vec3 stoneTint=vec3(.970,.963,.948)-cloud*vec3(.03,.03,.028)-wash*vec3(.105,.105,.10)-vein*vec3(.20,.215,.24)-fine*vec3(.09,.115,.15);
+ c=stoneTint*(.30+.76*lit);
+ // In the Salon the marble is a creamy white, matched to the ceiling and the millwork.
+ if(p.x>42.1&&p.y>21.5&&p.y<33.9)c*=vec3(1.,.972,.905);
+ vec3 r=2.*dot(v,n)*n-v;
+ float fresnel=.045+.62*pow(clamp(1.-abs(dot(n,v)),0.,1.),4.);
+ vec3 room=vec3(.90,.89,.87);
+ if(r.y>.02&&p.y>35.6){
+  float t=(41.1-p.y)/r.y;
+  vec3 h=p+r*t;
+  float d=min(min(abs(h.x-32.),abs(h.x-35.5)),min(abs(h.x-39.),min(abs(h.x-42.5),abs(h.x-45.87))));
+  float top=2.272+1.023*sqrt(max(0.,1.-d*d/1.346));
+  if(d<1.16&&h.z>.4&&h.z<top){
+   float bar=min(abs(d-.387),min(abs(fract((h.z-.395)/.469+.5)-.5)*.469,abs(1.13-d)));
+   room=mix(vec3(.24,.22,.17),vec3(1.42,1.52,1.30),smoothstep(.02,.05,bar));
+   fresnel+=.10;
+  }
+ }
+ return pow(max(mix(c,room,clamp(fresnel,0.,.7)),vec3(.001,.001,.001)),vec3(2.2,2.2,2.2));
+}
+if(style==4)return pow(c,vec3(3.,3.,3.))*1.22;
+if(style==35)c*=(.985+.03*sin(q.x*1570.)*sin(q.y*1570.))*(1.+.05*grit);
+if(style==36){
+ // Cut crystal lit from inside: each face flashes as the view moves.
+ vec3 r=reflect(-v,n);
+ float cut=abs(sin(r.x*9.+r.y*7.+r.z*5.+p.z*7.));
+ c*=mix(mix(vec3(.74,.67,.56),vec3(1.,.93,.79),smoothstep(.1,.7,cut)),vec3(1.1,1.09,1.05),cut*cut*cut);
+ return pow(c,vec3(2.3,2.3,2.3))*1.08;
+}
+if(style==34){
+ // Backlit alabaster: soft clouds and a few warm veins, brighter towards the middle of each panel.
+ vec2 cloud=abs(fract(q*vec2(.31,.22)+floor(n.xy*4.)*.173)*2.-1.)*.491+.004;
+ float milk=dot(atlas(cloud),vec3(.35,.45,.20));
+ float vein=smoothstep(.10,.0,abs(milk-.62))*.5;
+ // The lamps sit at the middle of the shade.
+ float mid=(p.z-2.49)/.15;
+ float lamp=exp(-mid*mid);
+ c*=mix(vec3(.97,.87,.73),vec3(1.05,1.01,.94),clamp(lamp*1.05-(.72-milk)*.5-vein*.25,.0,1.));
+ return pow(c,vec3(2.6,2.6,2.6))*1.14;
+}
+if(style==6)c*=1.05+.05*grit+.07*rim;
 if(style==7){
- vec2 garden=vec2(.502+.49*abs(fract((p.x+v.x*.57)*.071)*2.-1.),.494-.48*clamp(p.z*.19,0.,1.));
+ float along=abs(n.x)>.7?p.y*1.6+v.y*.57:p.x+v.x*.57;
+ vec2 garden=vec2(.502+.49*abs(fract(along*.071)*2.-1.),.494-.48*clamp(p.z*.19,0.,1.));
  vec3 foliage=atlas(garden);
- return pow(foliage,vec3(2.,2.,2.))*1.62+vec3(.075,.081,.058);
+ foliage=mix(foliage,vec3(1.,1.,1.)*dot(foliage,vec3(.35,.5,.15)),.34);
+ return pow(foliage,vec3(2.,2.,2.))*vec3(1.42,1.62,1.36)+vec3(.078,.084,.070);
 }
 if(style==10){
- vec2 art=vec2(.506+.485*clamp((q.x-2.*floor((q.x+1.)*.5))*.5+.5,0.,1.),.99-.48*clamp((p.z-1.55)/1.49,0.,1.));
- c=atlas(art)*.96;
+ // The pictures are 2 m wide and sit on even marks, except over the Concierge desk at 27.
+ float along=q.x+((p.y>35.5&&p.x>25.9&&p.x<28.1)?1.:0.);
+ vec2 art=vec2(.506+.485*clamp((along-2.*floor((along+1.)*.5))*.5+.5,0.,1.),.99-.48*clamp((p.z-1.55)/1.49,0.,1.));
+ c=atlas(art);
+ c=mix(vec3(1.,1.,1.)*dot(c,vec3(.33,.5,.17)),c,.72)*vec3(.95,1.02,.97);
 }
 if(style==11){
- float x=p.x-(p.x>47.?50.:44.);
- vec2 woodFire=clamp(vec2(.25+x*.302,.495-(p.z-.21)*.393),.004,.495);
+ // The Library and Salon fires match, each on a raised hearth.
+ // Both are open hearths: buff firebrick behind the flames, brightest near the logs.
+ bool study=p.y<21.5;
+ float x=p.y-(study?16.3:27.7);
+ float rise=p.z-.48;
+ vec2 woodFire=clamp(vec2(.25+x*.27,.495-rise*.31),.004,.495);
  vec3 flame=decor(woodFire);
  float flicker=1.+.14*sin(5.9*Seconds+3.*x)+.12*sin(11.1*Seconds-4.*x);
- return pow(flame,vec3(2.2,2.2,2.2))*1.84*flicker;
+ float course=floor(q.y/.075);
+ vec2 cell=vec2(q.x/.23+.5*course,q.y/.075);
+ vec2 joint=abs(fract(cell)-.5);
+ float tone=.86+.22*fract(sin(floor(cell.x)*12.9898+course*78.233)*4375.85);
+ tone*=1.-.28*smoothstep(.455,.485,max(joint.y,.5-(.5-joint.x)*3.07));
+ vec3 wall=vec3(.52,.36,.235)*tone*(.15+.62*exp(-2.4*x*x-1.5*rise*rise))*flicker;
+ return pow(flame,vec3(2.2,2.2,2.2))*2.5*flicker+wall;
+}
+// Cast stone: greige, with a fine sandy grain.
+if(style==39){
+ // A sandy greige, warm beside the cream chairs and sage walls.
+ c*=vec3(1.06,1.012,.925);
+ float close=clamp(1.2-length(Eye)*.0016,0.,1.);
+ vec2 g=floor(q*420.);
+ c*=1.+close*.09*(fract(sin(dot(g,vec2(12.9898,78.233)))*4375.85)-.5);
+}
+// Firebrick for the sides and floor of the hearths.
+if(style==38){
+ float course=floor(q.y/.075);
+ vec2 cell=vec2(q.x/.23+.5*course,q.y/.075);
+ vec2 joint=abs(fract(cell)-.5);
+ c*=.86+.22*fract(sin(floor(cell.x)*12.9898+course*78.233)*4375.85);
+ c*=1.-.28*smoothstep(.455,.485,max(joint.y,.5-(.5-joint.x)*3.07));
 }
 if(style==12){
- vec2 carpet=clamp((p.xy-vec2(41.16,13.07))/vec2(6.38,6.17),.0,1.);
- c*=decor(vec2(.504,.005)+carpet*.49)*1.27;
+ // The rugs share the pattern: deep green by the Library fire, sage in the Salon, soft taupe for the games table.
+ bool games=p.x<46.5,taupeRug=games;
+ bool salon=p.y>21.5;
+ vec2 carpet=clamp(salon?vec2((p.x-45.2)/7.14,(4.4-abs(p.y-27.75))/5.7):games?(p.xy-vec2(42.6,16.55))/vec2(3.4,3.1):(p.xy-vec2(47.55,p.y<16.3?12.6:16.6))/vec2(4.9,3.4),.0,1.);
+ vec3 weave=decor(vec2(.504,.005)+carpet*.49);
+ float pile=dot(weave,vec3(.35,.45,.20));
+ // The border and vines in forest and sage on a parchment field.
+ if(salon){
+  // In the Salon: the Library's deep green vines on a lighter, warm ivory field.
+  c*=mix(mix(vec3(.47,.55,.38),vec3(1.38,1.42,1.45),smoothstep(.20,.66,pile)),weave*1.3,.05);
+ }else c*=mix(mix(taupeRug?vec3(.52,.46,.38):vec3(.315,.37,.235),vec3(.93,.91,.86),smoothstep(.20,.66,pile)),weave*1.1,.16);
 }
 if(style==13){
- float x=p.x-(p.x>47.?50.:44.);
- vec2 painting=clamp(vec2(.5+x/1.44,1.-(p.z-2.15)/1.04),.0,1.);
+ bool study=p.y<21.5;
+ float x=p.y-(study?16.3:27.7);
+ vec2 painting=clamp(vec2(.5+x/1.4,.5-(p.z-2.86)*.98),.0,1.);
  c=decor(vec2(.005,.505)+painting*.49)*.98;
 }
-if(style==14)c*=decor(.507+.485*fract(q*1.9))*1.3;
+if(style==40){
+ // The Salon's landscape mural, 12.24 m long, painted in model/scenery.html. It fills the lower
+ // part of the sheet in two halves, and is read four times so fine leaves stay calm from afar.
+ float along=clamp((33.82-p.y)/12.24,0.,.99999)*2.;
+ float down=clamp((3.62-p.z)/3.42,0.,1.);
+ vec2 scene=vec2(.0006+.9988*fract(along),.309019+.345490*(floor(along)+.002+.996*down));
+ vec2 near=vec2(.0003,.0003);
+ vec3 view=mural(scene+near)+mural(scene-near)+mural(scene+vec2(near.x,-near.y))+mural(scene+vec2(-near.x,near.y));
+ // Washed evenly by the lights in the crown, so the sky stays pale and airy.
+ float wash=clamp(dot(c,vec3(.34,.5,.16)),0.,1.3);
+ c=view*.25*mix(vec3(1.02,1.005,.965),vec3(1.,.96,.88)*wash,.1);
+}
+if(style==14){
+ float figure=dot(decor(.507+.485*fract(q*1.9)),vec3(.35,.45,.20));
+ c*=mix(vec3(.360,.392,.236),vec3(.97,.95,.90),smoothstep(.22,.56,figure));
+}
 if(style==5){
  float t=Seconds*.73;
  float a=sin(18.*q.y+3.*sin(4.*q.x-t)+t)+.56*sin(q.x*22.+q.y*26.-t)+.28*sin(q.y*63.+2.*t);
@@ -86,23 +354,57 @@ if(style==5){
  vec2 screen=vec2(ScreenUV.x,1.-ScreenUV.y);
  vec3 reflected=reflection(clamp(screen+disturb,.001,.999));
  float caustic=pow(clamp(1.-abs(a+b*.4)*1.8,0.,1.),4.);
- vec3 base=vec3(.019,.118,.084)*(.85+.18*b)+caustic*vec3(.078,.092,.034);
+ vec3 base=vec3(.105,.292,.238)*(.88+.12*b)+caustic*vec3(.115,.150,.108);
  return mix(base,reflected*vec3(.68,.78,.68),.075+.56*rim);
 }
-if(style<16&&style!=8)c=pow(max(c,vec3(.001,.001,.001)),vec3(1.29,1.30,1.32))*vec3(.95,.918,.87);
-if(hall){
- float d=p.y-13.34;
- float rayX=p.x+d*.42;
- float rayZ=p.z+.52*d;
- float pane=abs(fract((rayX-17.65)/4.46)-.5)*4.46;
- float sun=(1.-smoothstep(1.59,1.76,pane))*(1.-smoothstep(4.54,4.78,rayZ+.34*pane*pane));
- sun*=smoothstep(20.,20.32,rayX)*(1.-smoothstep(37.24,37.48,rayX));
- sun*=.3+.7*smoothstep(.02,.106,abs(pane-.58));
- sun*=.41+.59*smoothstep(.014,.12,abs(fract((rayZ-.25)/.664)-.5));
- sun*=clamp(dot(n,normalize(vec3(.42,-1.,.52)))*1.8,0.,1.);
- float leaf=atlas(vec2(.505,.006)+abs(fract(vec2(rayX*.087,rayZ*.118))*2.-1.)*.48).g;
- if(style>=16)c*=.87+sun*(.36+leaf)*.51;
- else c*=vec3(.87,.798,.72)+sun*(.36+leaf)*vec3(.87,.89,.85);
- c+=.015*rim;
+// Silvered mirrors trace one ray into a simple box of the room they hang in,
+// so the glass shows floor, ceiling, white panelling and the studio windows.
+if(style==21){
+ vec3 r=2.*dot(v,n)*n-v;
+ r+=vec3(.0004,.0004,.0004);
+ bool studio=p.y<7.2&&p.x>14.;
+ float x0=studio?(p.x<25.7?14.08:25.78):p.x-3.1;
+ float x1=studio?(p.x<25.7?25.62:35.62):p.x+3.1;
+ float y0=studio?.09:p.y-3.1;
+ float y1=studio?7.12:p.y+3.1;
+ float tx=((r.x>0.?x1:x0)-p.x)/r.x;
+ float ty=((r.y>0.?y1:y0)-p.y)/r.y;
+ float tz=((r.z>0.?3.88:0.)-p.z)/r.z;
+ if(tx<.02)tx=99.;
+ if(ty<.02)ty=99.;
+ float t=min(tz,min(tx,ty));
+ vec3 h=p+r*t;
+ c=vec3(.905,.903,.892);
+ if(t==tz){
+  c=r.z>0.?vec3(.925,.925,.918):(studio||p.y<8.9?vec3(.83,.755,.645):vec3(.84,.82,.775));
+  if(r.z<0.)c*=.95+.07*fract(sin(floor(h.y/.16)*13.+floor(h.x/.9)*7.)*235.61);
+ }else{
+  float along=t==tx?h.y:h.x;
+  float rail=smoothstep(.05,.03,abs(h.z-1.06))+smoothstep(.10,.08,abs(h.z-.14))+smoothstep(.10,.08,abs(h.z-3.62));
+  float stile=smoothstep(.05,.03,abs(fract(along/1.95)-.5)*1.95);
+  c*=1.-.055*clamp(rail+stile,0.,1.);
+  if(studio&&t==ty&&r.y<0.){
+   float d=min(min(abs(h.x-16.),abs(h.x-19.7)),min(abs(h.x-23.4),min(abs(h.x-27.6),min(abs(h.x-30.75),abs(h.x-33.9)))));
+   float top=2.272+1.023*sqrt(max(0.,1.-d*d/1.19));
+   if(d<1.16&&h.z>.36&&h.z<top+.05){
+    vec3 view=atlas(vec2(.502+.49*abs(fract(h.x*.071)*2.-1.),.494-.48*clamp(h.z*.19,0.,1.)));
+    view=mix(view,vec3(1.,1.,1.)*dot(view,vec3(.35,.5,.15)),.34)*vec3(1.12,1.18,1.09);
+    float bar=min(abs(abs(d)-.363),min(abs(fract((h.z-.395)/.469+.5)-.5)*.469,min(abs(h.z-2.272),abs(1.10-d))));
+    if(h.z>top-.03)bar=0.;
+    c=mix(vec3(.20,.18,.14),view,smoothstep(.014,.026,bar));
+   }
+   if(d>1.2&&d<1.53&&h.z<3.4)c=vec3(.925,.915,.89)*(.95+.05*sin(h.x*108.));
+  }
+ }
+ c=c*vec3(.955,.96,.945)+.05*rim;
+ if(inner)c*=vec3(.80,.73,.62);
+}
+c*=board;
+if(style<16&&style!=8)c=pow(max(c,vec3(.001,.001,.001)),vec3(1.20,1.20,1.20))*vec3(.985,.968,.935);
+if(hall&&p.z>3.4){
+ // Light off the pool moves slowly over the vault.
+ float t=Seconds*.45;
+ float wave=sin(p.x*2.9+1.9*sin(p.y*2.1+t)+t)+sin(p.y*3.6-1.7*sin(p.x*1.7-t)-t*.8);
+ c*=1.+.085*pow(clamp(1.-abs(wave)*.9,0.,1.),2.);
 }
 return pow(max(c,vec3(.001,.001,.001)),vec3(2.2,2.2,2.2));

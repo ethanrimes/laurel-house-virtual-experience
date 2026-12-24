@@ -1,0 +1,316 @@
+<!doctype html>
+<!-- Paints the Salon's landscape mural and adds it below the finishes in public/estate.jpg.
+     Serve the project folder, open this page, and save the picture it posts as /estate. -->
+<body style="margin:0;background:#777">
+<script>
+const W = 5016, H = 1402, PX = W / 12.24
+let seed = 7741
+const rnd = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296
+const rand = (a, b) => a + (b - a) * rnd()
+const bell = () => (rnd() + rnd() + rnd() - 1.5) / 1.5
+const pick = (list) => list[Math.floor(rnd() * list.length)]
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x))
+const rgb = (h) => [0, 2, 4].map((k) => parseInt(h.slice(k, k + 2), 16))
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t)
+const ramp = (list, t) => {
+  const g = clamp(t, 0, 0.9999) * (list.length - 1), k = Math.floor(g)
+  return mix(list[k], list[k + 1], g - k)
+}
+const css = (c, a = 1) => `rgba(${c.map(Math.round).join()},${a})`
+const layer = () => Object.assign(document.createElement('canvas'), { width: W, height: H }).getContext('2d')
+const g = layer()
+// The picture spans the wall from the crown (3.62 m) to just behind the top of the baseboard (0.2 m); x runs left to right in metres.
+const X = (m) => m * PX, Y = (z) => (3.62 - z) * PX
+const MIST = rgb('dccfae')
+function dab(c, x, y, l, w, a, col, alpha) {
+  c.fillStyle = css(col, alpha)
+  c.beginPath()
+  c.ellipse(x, y, l, w, a, 0, 2 * Math.PI)
+  c.fill()
+}
+function soft(c, x, y, rx, ry, col, alpha) {
+  c.save()
+  c.translate(x, y)
+  c.scale(rx, ry)
+  const s = c.createRadialGradient(0, 0, 0, 0, 0, 1)
+  s.addColorStop(0, css(col, alpha))
+  s.addColorStop(0.5, css(col, alpha * 0.55))
+  s.addColorStop(1, css(col, 0))
+  c.fillStyle = s
+  c.fillRect(-1, -1, 2, 2)
+  c.restore()
+}
+// ---- Sky ----
+const sky = g.createLinearGradient(0, 0, 0, Y(1.5))
+for (const [t, h] of [[0, 'd2c5a6'], [0.3, 'dccda9'], [0.6, 'e6d2a8'], [0.85, 'ecd3a2'], [1, 'ecd9b2']]) sky.addColorStop(t, '#' + h)
+g.fillStyle = sky
+g.fillRect(0, 0, W, H)
+const shades = ['c4b796', 'bfb494', 'b7ae8e'].map(rgb), creams = ['eedbb6', 'ead4aa', 'f0e0bf', 'e6cc9f'].map(rgb)
+for (let k = 0; k < 90; k++) soft(g, rand(0, W), rand(-40, Y(1.9)), rand(260, 700), rand(60, 190), pick(k % 5 < 2 ? shades : creams), rand(0.12, 0.34))
+// Banks of cloud: pale sage below, warm cream along the tops. No blue, to suit the room.
+for (const [cx, z, w, n] of [[1.6, 3.3, 2.6, 46], [4.4, 3.2, 1.8, 40], [7.9, 2.95, 2.3, 70], [8.9, 2.45, 1.7, 46], [6.9, 3.4, 1.6, 34], [10.6, 3.35, 1.9, 40]])
+  for (let k = 0; k < n; k++) {
+    const u = bell(), v = bell(), r = rand(70, 210)
+    soft(g, X(cx + (u * w) / 2), Y(z + v * 0.16), r * 1.5, r * 0.62, v > 0.02 ? pick(creams) : pick(shades), rand(0.25, 0.6))
+  }
+// Dry brush over the clouds.
+for (let k = 0; k < 9000; k++) {
+  const x = rand(0, W), y = rand(0, Y(1.75))
+  dab(g, x, y, rand(18, 80), rand(3, 11), rand(-0.6, 0.15), pick(rnd() < 0.36 + 0.2 * Math.sin(x / 390 + y / 170) ? shades : creams), rand(0.03, 0.1))
+}
+// ---- Land ----
+const wave = (x, list) => list.reduce((s, [f, a, p]) => s + a * Math.sin(f * x + p), 0)
+function ground(top, tones, haze, blur = 0) {
+  g.save()
+  if (blur) g.filter = `blur(${blur}px)`
+  g.beginPath()
+  g.moveTo(-60, H + 60)
+  for (let x = -60; x <= W + 60; x += 12) g.lineTo(x, Y(top(x / PX)))
+  g.lineTo(W + 60, H + 60)
+  const s = g.createLinearGradient(0, Y(1.75), 0, H)
+  tones.forEach((h, i) => s.addColorStop(i / (tones.length - 1), css(mix(rgb(h), MIST, haze))))
+  g.fillStyle = s
+  g.fill()
+  g.restore()
+}
+// Far hills nearly lost in the light.
+ground((x) => 2.06 + wave(x, [[0.9, 0.07, 1.2], [2.3, 0.03, 0.3]]), ['aeab82', 'cdbf96'], 0.35, 7)
+ground((x) => 1.93 + wave(x, [[1.2, 0.05, 4], [3.1, 0.018, 1]]), ['8f946a', 'b9b083'], 0.28, 5)
+// ---- Trees ----
+const green = ['1f2714', '2f3b1e', '45532b', '606c3b', '848a53', 'b3ae7a'].map(rgb)
+const sage = ['2f3822', '414c2e', '58643e', '747d53', '979a6d', 'bdb88b'].map(rgb)
+const gold = ['3c3f1d', '58592a', '7a743a', '9c8f4f', 'bda968', 'd8c78c'].map(rgb)
+const taupe = ['453d24', '635734', '86774a', 'a59463', 'c0ae7e', 'd9c99c'].map(rgb)
+const bark = [rgb('32261a'), rgb('55422e'), rgb('8b7350')]
+function limb(c, pts, w0, w1, haze, flare = 0) {
+  const alpha = 1
+  for (const [off, k, col] of [[0, 1, bark[0]], [-0.16, 0.62, bark[1]], [-0.34, 0.22, bark[2]]]) {
+    c.fillStyle = css(mix(col, MIST, haze), alpha)
+    const L = [], R = []
+    pts.forEach(([x, y], i) => {
+      const [p, q] = pts[Math.min(pts.length - 1, i + 1)], [r, s] = pts[Math.max(0, i - 1)],
+        d = Math.hypot(p - r, q - s) || 1, t = i / (pts.length - 1),
+        w = ((w0 + (w1 - w0) * t) * (1 + flare * Math.exp(-t * 16))) / 2, [nx, ny] = [-(q - s) / d, (p - r) / d]
+      L.push([x + nx * w * (-off + k), y + ny * w * (-off + k)])
+      R.push([x + nx * w * (-off - k), y + ny * w * (-off - k)])
+    })
+    c.beginPath()
+    L.concat(R.reverse()).forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)))
+    c.fill()
+  }
+}
+// One tree: a forked trunk whose branches fan into a rounded crown of separate leafy clouds,
+// each lit from the upper left, with the sky showing between them.
+function tree(x, z, h, o = {}) {
+  const { tones = green, haze = 0, wide = 0.62, stems = 1, bare = 0.42, dense = 1, lean = 0, blur = 0, leaf = 1, thick = 1, clouds = 15, puff = 1, boughs = [], arms = [], close = 0.62, contrast = 1 } = o
+  const c = layer()
+  const size = h * PX, base = [X(x), Y(z)]
+  const crown = [base[0] + Math.sin(lean) * size * 0.7, base[1] - size * (bare + (1 - bare) * 0.5)], [rx, ry] = [(size * wide) / 2, (size * (1 - bare)) / 2]
+  // Clouds of leaves spaced through the crown, small at the edge.
+  const puffs = []
+  for (let k = 0; k < 900 && puffs.length < clouds; k++) {
+    const a = rand(0, 2 * Math.PI), q = Math.sqrt(rnd()) * 0.86, r = size * puff * rand(0.085, 0.135) * (1.12 - 0.35 * q),
+      p = [crown[0] + Math.cos(a) * q * rx, crown[1] + Math.sin(a) * q * ry * (Math.sin(a) > 0 ? 0.82 : 1), r]
+    if (puffs.every((e) => Math.hypot((e[0] - p[0]) * 0.8, e[1] - p[1]) > (e[2] + r) * close)) puffs.push(p)
+  }
+  // Long boughs that reach out past the crown, in metres from the foot of the tree.
+  for (const [dx, dz, q] of boughs) puffs.push([base[0] + dx * PX, base[1] - dz * PX, q * PX])
+  const wood = [], nodes = []
+  const grow = (pts, w0, w1, flare = 0) => {
+    wood.push([pts, w0, w1, flare])
+    pts.forEach(([p, q], i) => i > pts.length * 0.3 && nodes.push([p, q, w0 + ((w1 - w0) * i) / (pts.length - 1)]))
+  }
+  const reach = (from, to, w0, w1, bow, sway = 0.004, flare = 0) => {
+    const n = 14, pts = [], [dx, dy] = [to[0] - from[0], to[1] - from[1]], wob = rand(0, 6)
+    for (let k = 0; k <= n; k++) {
+      const t = k / n, side = t ** bow
+      pts.push([from[0] + dx * side + (Math.sin(t * 6 + wob) - Math.sin(wob) * (1 - t) - Math.sin(6 + wob) * t) * size * sway, from[1] + dy * t])
+    }
+    grow(pts, w0, w1, flare)
+  }
+  for (let k = 0; k < stems; k++) {
+    const s = stems > 1 ? k / (stems - 1) - 0.5 : 0, w = size * 0.036 * thick * (stems > 1 ? 0.66 : 1)
+    const foot = [base[0] + s * size * 0.1 + rand(-4, 4), base[1] + rand(0, 8)], head = [crown[0] + s * rx * 0.95, crown[1] - ry * 0.35 + Math.abs(s) * ry * 0.5]
+    reach(foot, head, w, w * 0.2, 1.35, 0.009, 0.75)
+  }
+  // Heavy limbs, given as points in metres from the foot.
+  for (const [w, ...path] of arms) {
+    const pts = []
+    for (let k = 0; k < path.length - 1; k++)
+      for (let i = 0; i < 6; i++) {
+        const [a, b, c2, d] = [path[Math.max(0, k - 1)], path[k], path[k + 1], path[Math.min(path.length - 1, k + 2)]], t = i / 6
+        pts.push([0, 1].map((q) => 0.5 * (2 * b[q] + (c2[q] - a[q]) * t + (2 * a[q] - 5 * b[q] + 4 * c2[q] - d[q]) * t * t + (3 * b[q] - a[q] - 3 * c2[q] + d[q]) * t ** 3)))
+      }
+    pts.push(path.at(-1))
+    grow(pts.map(([p, q]) => [base[0] + p * PX, base[1] - q * PX]), w * PX, w * PX * 0.2)
+  }
+  // Every cloud of leaves is fed from the nearest branch below it, so limbs fork as they climb.
+  const heart = [crown[0], crown[1] + ry * 0.7]
+  for (const [p, q] of [...puffs].sort((a, b) => Math.hypot(a[0] - heart[0], a[1] - heart[1]) - Math.hypot(b[0] - heart[0], b[1] - heart[1]))) {
+    let best = null, least = 1e9
+    for (const e of nodes) {
+      const far = Math.hypot(e[0] - p, e[1] - q) + 2.2 * Math.max(0, q + size * 0.03 - e[1])
+      if (far < least) [best, least] = [e, far]
+    }
+    if (!best) continue
+    const w = Math.min(best[2] * 0.72, size * 0.02 * thick)
+    reach(best, [p, q], w, w * 0.35, 0.75, 0.005)
+    // Twigs.
+    for (let i = 0; i < 3; i++) reach([p, q], [p + rand(-1, 1) * size * 0.07, q - rand(0.02, 0.07) * size], w * 0.35, w * 0.12, 1)
+  }
+  const mass = ([p, q, r], n, bias, alpha, scale, loose = 1) => {
+    const over = clamp(((crown[0] - p) / rx) * 0.16 + ((crown[1] - q) / ry) * 0.2, -0.1, 0.3)
+    for (let k = 0; k < n; k++) {
+      const a = rand(0, 2 * Math.PI), edge = 1 + 0.16 * Math.sin(a * 3 + p) + 0.1 * Math.sin(a * 7 + q),
+        d = rnd() ** 0.62 * edge * loose * (rnd() < 0.08 ? 1.28 : 1), [u, v] = [Math.cos(a) * d, Math.sin(a) * d * 0.8]
+      const light = 0.4 + over + contrast * (-0.26 * u - 0.44 * v) + bias + 0.2 * bell(), l = size * scale * leaf * rand(0.5, 1.4)
+      dab(c, p + u * r * 1.22, q + v * r * 1.12, l, l * rand(0.35, 0.8), rand(-1, 1) - 0.25, mix(ramp(tones, light), MIST, haze), alpha * rand(0.45, 1))
+    }
+  }
+  puffs.sort((a, b) => a[1] - b[1])
+  // Soft shadowed leaves behind the branches, then the branches, then each cloud in turn.
+  for (const e of puffs) mass(e, 120 * dense, -0.3, 0.34, 0.013, 1.12)
+  for (const [pts, a, b, flare] of [...wood.slice(stems), ...wood.slice(0, stems)]) limb(c, pts, a, b, clamp(haze * 0.95 + 0.04), flare)
+  for (const [pts, a] of wood.slice(0, stems)) for (let k = 0; k < 300; k++) {
+    // Broken strokes of bark.
+    const [u, v] = pts[Math.floor(rnd() * Math.min(9, pts.length))]
+    dab(c, u + (a / 2) * rand(-0.8, 0.7), v + Math.min(20, a * 0.4) * rand(-1, 0.7), rand(0.25, 1) * Math.min(24, a * 0.42 + 4), rand(0.9, 3), Math.PI / 2 + rand(-0.2, 0.2), mix(pick([...bark, bark[0], rgb('8a8468')]), MIST, haze), 0.42)
+  }
+  for (const e of puffs) {
+    mass(e, 230 * dense, -0.12, 0.42, 0.0095)
+    mass(e, 260 * dense, 0.04, 0.55, 0.0065, 0.98)
+    mass([e[0] - e[2] * 0.2, e[1] - e[2] * 0.22, e[2] * 0.82], 130 * dense, 0.16, 0.6, 0.005, 0.95)
+  }
+  g.save()
+  if (blur) g.filter = `blur(${blur}px)`
+  g.drawImage(c.canvas, 0, 0)
+  g.restore()
+}
+function shrub(x, z, w, h, tones, haze, n = 260) {
+  for (let k = 0; k < n; k++) {
+    const a = rand(0, Math.PI), q = Math.sqrt(rnd()), p = Math.cos(a) * q, s = Math.sin(a) * q
+    const light = 0.12 + 0.5 * s - 0.22 * p + 0.2 * bell() + (0.25 * k) / n
+    const l = rand(2.5, 8) * (0.7 + h)
+    dab(g, X(x + (p * w) / 2 * (1 + 0.1 * Math.sin(a * 7 + x))), Y(z + s * h * (1 + 0.14 * Math.sin(a * 9 + x * 5))), l, l * rand(0.35, 0.7), rand(-0.8, 0.8), mix(ramp(tones, light), MIST, haze), rand(0.4, 0.9))
+  }
+}
+const mist = (z, n, a, h = 60) => {
+  for (let k = 0; k < n; k++) soft(g, rand(0, W), Y(z + 0.12 * bell()), rand(260, 720), rand(h * 0.5, h), pick([MIST, rgb('dccfae'), rgb('cdc3a2')]), a * rand(0.5, 1))
+}
+// Far woods, pale in the warm light.
+for (let k = 0; k < 46; k++) tree(rand(-0.2, 12.4), 1.82 + rand(-0.04, 0.04), rand(0.34, 0.7), { tones: [sage, gold, green][k % 3], haze: rand(0.5, 0.68), dense: 0.35, blur: 2.5, bare: 0.2, wide: rand(0.75, 1.1), leaf: 1.8, clouds: 9 })
+mist(1.84, 30, 0.42)
+const meadow = (x) => 1.8 + wave(x, [[1.1, 0.03, 0.6], [2.9, 0.012, 2]])
+ground(meadow, ['a59f6b', '86854f', '5c6135'], 0.14, 3)
+for (const [x, h, t, z, s, w] of [[4.9, 0.72, gold, 0.42, 1, 0.95], [5.35, 0.8, sage, 0.45, 2, 0.95], [5.8, 0.68, gold, 0.36, 1, 1.05], [6.35, 0.6, sage, 0.46, 2, 1], [0.35, 1.0, sage, 0.38, 2, 0.8], [2.7, 0.75, gold, 0.42, 1, 0.9]])
+  tree(x, 1.74 + rand(-0.02, 0.02), h, { tones: t, haze: z, stems: s, wide: w, blur: 1.2, dense: 0.7, bare: 0.24, leaf: 1.3, clouds: 14 })
+mist(1.76, 16, 0.26, 40)
+// Meadow grass in broken strokes.
+for (let k = 0; k < 14000; k++) {
+  const x = rand(0, 12.24), z = rand(0.2, meadow(x) - 0.01), near = (meadow(x) - z) / 1.2
+  dab(g, X(x), Y(z), rand(14, 60) * (0.5 + near), rand(1.4, 5) * (0.6 + near), rand(-0.08, 0.08), mix(ramp(pick([gold, green, taupe]), 0.62 - 0.3 * near + 0.22 * bell() + 0.14 * Math.sin(x * 2.1 + z * 11)), MIST, 0.22 * (1 - near)), rand(0.1, 0.36))
+}
+// A quiet stream winds from the far meadow to the foreground, holding the color of the sky.
+const bend = (z) => { const t = (1.7 - z) / 1.45; return 6.75 + 0.75 * Math.sin(t * 5.6 + 0.5) * (0.5 + 0.5 * t) + 0.25 * t * t }
+const reachOf = (z) => { const t = Math.max(0, (1.7 - z) / 1.45); return 0.1 + 1.25 * t ** 1.3 }
+const water = (grow, col, alpha) => {
+  g.save()
+  g.filter = 'blur(6px)'
+  g.fillStyle = css(col, alpha)
+  g.beginPath()
+  const L = [], R = []
+  for (let k = 0; k <= 80; k++) {
+    const z = 1.7 - (k / 80) * 1.6, w = reachOf(z) * grow, n = (0.10 * Math.sin(z * 31) + 0.05 * Math.sin(z * 83 + 1)) * (0.12 + 0.6 * (1.7 - z))
+    L.push([X(bend(z) - w + n), Y(z)])
+    R.push([X(bend(z) + w - n), Y(z)])
+  }
+  L.concat(R.reverse()).forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)))
+  g.fill()
+  g.restore()
+}
+water(1.12, rgb('454c2b'), 0.4)
+water(1, rgb('c2ba94'), 1)
+for (let k = 0; k < 3000; k++) {
+  const z = rand(0.2, 1.69), w = reachOf(z), u = bell() * 0.95, near = (1.7 - z) / 1.45
+  dab(g, X(bend(z) + u * w), Y(z), rand(8, 60) * (0.3 + near), rand(0.8, 3.4) * (0.5 + near), rand(-0.02, 0.02), Math.abs(u) > 0.62 ? pick([rgb('6d7349'), rgb('575f3a'), rgb('8b8a5d')]) : pick([rgb('ecdcb4'), rgb('e0cfa4'), rgb('bfb68c'), rgb('a5a277')]), rand(0.12, 0.42))
+}
+// Soft reflections, then reeds, tufts and stones that break the line of each bank.
+for (let k = 0; k < 420; k++) {
+  const z = rand(0.25, 1.62), w = reachOf(z), u = pick([-1, 1]) * rand(0.35, 0.95), near = (1.7 - z) / 1.45
+  soft(g, X(bend(z) + u * w), Y(z), 90 * (0.3 + near), 26 * (0.3 + near), pick([rgb('4c5631'), rgb('646c42'), rgb('3a4525')]), 0.24)
+}
+for (let k = 0; k < 520; k++) {
+  const z = 1.69 - 1.47 * Math.sqrt(rnd()), side = pick([-1, 1]), near = (1.7 - z) / 1.45, x = bend(z) + side * (reachOf(z) * rand(0.93, 1.2) + 0.02)
+  if (Math.sin(z * 23 + side * 2) + Math.sin(z * 57) + rand(-0.6, 0.6) < -0.35) continue
+  if (k % 9 === 0) for (let i = 0; i < 26; i++) dab(g, X(x + 0.05 * bell() * (0.4 + near)), Y(z + 0.018 * bell() * (0.4 + near)), rand(5, 15) * (0.3 + near), rand(3, 8) * (0.3 + near), rand(-0.2, 0.2), pick([rgb('b7a98a'), rgb('9b8d6e'), rgb('d3c7a8'), rgb('7d7355')]), 0.6)
+  else shrub(x, z - 0.015, rand(0.1, 0.34) * (0.35 + near), rand(0.03, 0.09) * (0.4 + near), pick([green, gold, taupe]), 0.12 * (1 - near), 90)
+}
+// The wood across the water: tall sage trees behind, golden ones in the sun before them.
+for (const [x, h, o] of [
+  [8.35, 1.5, { tones: sage, haze: 0.28, stems: 2, bare: 0.24, wide: 0.72, clouds: 26 }],
+  [9.75, 1.85, { tones: sage, haze: 0.24, stems: 2, bare: 0.28, wide: 0.62, clouds: 30 }],
+  [9.05, 1.72, { tones: sage, haze: 0.16, stems: 3, bare: 0.26, wide: 0.68, clouds: 30 }],
+  [8.0, 0.72, { tones: gold, haze: 0.08, stems: 2, bare: 0.14, wide: 1.05, clouds: 20, leaf: 1.3 }],
+]) tree(x, 1.55 - 0.02 * (x - 8), h + 0.08, { puff: 0.92, dense: 1.1, ...o })
+// The near banks.
+const slope = (x) => (x < 6.6 ? 1.18 - 0.05 * x + 0.03 * Math.sin(x * 1.9) - 1.3 * clamp((x - 4.4) / 1.8) ** 2 : 0.1 + 1.1 * clamp((x - 8.2) / 2.6) ** 0.8) + wave(x, [[5.3, 0.007, 2]])
+ground(slope, ['7e7f49', '616737', '485129', '353f1f', '262f17'], 0.04, 2)
+for (let k = 0; k < 22000; k++) {
+  const x = rand(0, 12.24), top = slope(x)
+  if (top < 0.22) continue
+  const z = rand(0.2, top - 0.004), near = (top - z) / 0.9, light = 0.62 - 0.45 * near + 0.22 * bell() + 0.18 * Math.sin(x * 2.3 + z * 9)
+  dab(g, X(x), Y(z), rand(8, 34) * (0.5 + near), rand(1.2, 4.5) * (0.6 + near), rand(-0.16, 0.12), ramp(pick([green, gold, taupe]), light), rand(0.14, 0.44))
+}
+// Warm earth and shrubs along the water's edge.
+for (const [x, w, h, t, z] of [[8.75, 0.9, 0.14, taupe, 0.05], [9.6, 1.1, 0.2, green, 0.04], [10.4, 0.8, 0.26, green, 0.02], [5.2, 0.8, 0.2, green, 0.05], [4.6, 0.7, 0.24, gold, 0.04], [5.5, 0.5, 0.14, taupe, 0.05], [2.75, 0.6, 0.26, green, 0.05], [0.3, 0.8, 0.3, green, 0.06], [11.95, 0.8, 0.34, green, 0]]) shrub(x, slope(x) - 0.05, w, h, t, z, 1700)
+// The great trees frame the view and run up past the crown molding. Their trunks stand clear of the doorway at the left.
+const old = { puff: 0.78, leaf: 0.72, dense: 1.7, close: 0.5, contrast: 1.25 }
+tree(0.25, slope(0.25) - 0.06, 3.0, { ...old, tones: sage, haze: 0.12, stems: 1, bare: 0.42, wide: 0.78, clouds: 40, thick: 1.3 })
+tree(11.9, slope(11.9) - 0.05, 3.05, { ...old, tones: gold, haze: 0.06, stems: 1, bare: 0.37, wide: 0.66, clouds: 46, thick: 1.3, arms: [[0.07, [-0.02, 1.15], [-0.3, 1.5], [-0.75, 1.75], [-1.2, 1.9]]], boughs: [[-0.7, 1.85, 0.24], [-1.0, 2.0, 0.24], [-1.3, 1.92, 0.2], [-0.95, 1.68, 0.19]] })
+tree(11.0, slope(11.0) - 0.08, 2.5, { ...old, tones: green, haze: 0.04, stems: 1, bare: 0.42, wide: 0.66, clouds: 40, thick: 1.4 })
+tree(2.85, slope(2.85) - 0.05, 3.3, { ...old, tones: sage, haze: 0.08, stems: 1, bare: 0.4, wide: 0.6, clouds: 46, thick: 1.25, lean: -0.05 })
+tree(3.75, slope(3.75) - 0.1, 3.55, { ...old, tones: green, haze: 0.01, stems: 1, bare: 0.41, wide: 0.72, clouds: 62, thick: 1.75, lean: 0.04,
+  arms: [[0.12, [0.0, 1.25], [0.35, 1.6], [0.95, 1.9], [1.6, 2.02], [2.45, 2.25]], [0.09, [0.12, 1.42], [0.5, 2.1], [1.1, 2.45]], [0.09, [0.09, 1.2], [-0.32, 1.75], [-0.85, 2.1]]],
+  boughs: [[0.05, 2.42, 0.3], [0.08, 2.02, 0.24], [0.2, 2.65, 0.3], [1.0, 2.1, 0.27], [1.35, 2.25, 0.27], [1.7, 2.16, 0.25], [2.05, 2.32, 0.23], [1.45, 1.85, 0.2], [2.4, 2.2, 0.19], [1.95, 1.92, 0.17], [2.7, 2.33, 0.15], [1.1, 2.5, 0.27], [1.55, 2.55, 0.24], [2.3, 1.98, 0.12]] })
+// Foreground grasses, seed heads and white meadow flowers.
+for (let k = 0; k < 150; k++) {
+  const x = rand(0, 12.24), z = rand(0.2, 0.75)
+  if (slope(x) > z + 0.2) shrub(x, z, rand(0.3, 0.7), rand(0.06, 0.2), k % 3 ? green : sage, 0, 260)
+}
+for (let k = 0; k < 20000; k++) {
+  const x = rand(0, W), y = rand(Y(1.15), H + 10), l = rand(14, 52)
+  if (slope(x / PX) < 3.62 - y / PX + 0.03) continue
+  g.strokeStyle = css(ramp(k % 3 ? green : taupe, rand(0.2, 0.85)), rand(0.12, 0.45))
+  g.lineWidth = rand(1, 2.4)
+  g.beginPath()
+  g.moveTo(x, y)
+  g.quadraticCurveTo(x + rand(-4, 4), y - l * 0.6, x + rand(-16, 16), y - l)
+  g.stroke()
+}
+for (const [x, w] of [[3.3, 0.9], [4.9, 0.6], [10.2, 0.6], [11.5, 0.7], [2.75, 0.4]])
+  for (let k = 0; k < 420; k++) dab(g, X(x + w * bell() * 1.3), Y(slope(x) - 0.36 + 0.17 * bell()), rand(2, 6), rand(1.5, 4), rand(0, 3), pick([rgb('e4d8ba'), rgb('cfc29c'), rgb('b3a983')]), rand(0.3, 0.85))
+// A last veil of light, then the weave of the canvas.
+mist(1.8, 10, 0.1, 70)
+const px = g.getImageData(0, 0, W, H)
+for (let i = 0; i < W * H; i++) {
+  const x = i % W, y = (i / W) | 0, k = 1 + 0.012 * Math.sin(x * 1.05) * Math.sin(y * 1.05) + 0.02 * bell()
+  for (let q = 0; q < 3; q++) px.data[i * 4 + q] *= k
+}
+g.putImageData(px, 0, 0)
+document.body.append(g.canvas)
+;(async () => {
+  const post = (c, name, q) => new Promise((r) => c.toBlob(r, 'image/jpeg', q)).then((b) => fetch('/' + name, { method: 'POST', body: b }))
+  const small = Object.assign(document.createElement('canvas'), { width: 2000, height: 840 }), v = Object.assign(small.getContext('2d'), { imageSmoothingQuality: 'high' })
+  for (const k of [0, 1]) v.drawImage(g.canvas, k * 2508, 0, 2508, H, k * 1000, 0, 1000, 420)
+  v.drawImage(g.canvas, 1000, 0, 2508, H, 0, 420, 1000, 420)
+  await post(small, 'muralpreview', 0.92)
+  // The finishes keep the top 1254 rows; the mural follows in two halves, left above right.
+  const old = await createImageBitmap(await (await fetch('/estate_prev.jpg')).blob())
+  const sheet = Object.assign(document.createElement('canvas'), { width: 2508, height: 1254 + 2 * H }), s = sheet.getContext('2d')
+  s.drawImage(old, 0, 0)
+  s.drawImage(g.canvas, 0, 0, 2508, H, 0, 1254, 2508, H)
+  s.drawImage(g.canvas, 2508, 0, 2508, H, 0, 1254 + H, 2508, H)
+  await post(sheet, 'estate', 0.94)
+  document.title = 'painted'
+})()
+</script>

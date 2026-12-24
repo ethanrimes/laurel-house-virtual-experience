@@ -20,7 +20,7 @@ void main(){
  Tint=color;
  Surface=vec2(style,0.);
 }`
-const fragmentSource = (body) => `#version 300 es
+const fragmentSource = (body, glass) => `#version 300 es
 precision highp float;
 in vec3 Pos, Norm, Tint, Eye;
 in vec2 Surface;
@@ -28,16 +28,20 @@ uniform float Seconds;
 uniform vec2 size;
 uniform sampler2D finishes, pool;
 out vec4 outColor;
-vec3 atlas(vec2 uv){return textureLod(finishes,uv*vec2(.5,1.),0.).rgb;}
-vec3 decor(vec2 uv){return textureLod(finishes,uv*vec2(.5,1.)+vec2(.5,0.),0.).rgb;}
+vec3 atlas(vec2 uv){return textureLod(finishes,uv*vec2(.5,.309019),0.).rgb;}
+vec3 decor(vec2 uv){return textureLod(finishes,uv*vec2(.5,.309019)+vec2(.5,0.),0.).rgb;}
+vec3 mural(vec2 uv){return textureLod(finishes,uv,0.).rgb;}
 vec3 reflection(vec2 uv){return pow(texture(pool,vec2(uv.x,1.-uv.y)).rgb,vec3(2.2));}
 vec3 shade(){
  vec2 ScreenUV=vec2(gl_FragCoord.x/size.x,1.-gl_FragCoord.y/size.y);
  ${body}
 }
+float opacity(){
+ ${glass}
+}
 void main(){
  vec3 linear=shade();
- outColor=vec4(pow(max(linear,vec3(.0)),vec3(.454545)),1.);
+ outColor=vec4(pow(max(linear,vec3(.0)),vec3(.454545)),int(Surface.x+.5)==22?opacity():1.);
 }`
 
 // Convert packed 13-byte UE records to a 14-byte GPU stride. Sort small spatial
@@ -58,8 +62,10 @@ function mesh(gl, bytes) {
     const j = indices[i] * 7
     const x = Math.floor((positions[j] + 27000) / 3500)
     const y = Math.floor((positions[j + 1] + 20000) / 3500)
-    const key = (x + 4) * 32 + y + 4
-    if (!groups.has(key)) groups.set(key, { x: x * 3.5 + 1.75, y: y * 3.5 + 1.75, count: 0 })
+    // Clear glass is drawn last, over everything behind it.
+    const glass = records[indices[i] * 14 + 12] === 22
+    const key = (x + 4) * 32 + y + 4 + (glass ? 32768 : 0)
+    if (!groups.has(key)) groups.set(key, { x: x * 3.5 + 1.75, y: y * 3.5 + 1.75, count: 0, glass })
     groups.get(key).count += 3
     keys[i / 3] = key
   }
@@ -89,7 +95,7 @@ function mesh(gl, bytes) {
   }
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer())
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, elements, gl.STATIC_DRAW)
-  return [...groups.values()]
+  return [...groups.values()].sort((a, b) => a.glass - b.glass)
 }
 async function model() {
   const file = await fetch('/house.lh', { cache: 'no-store' })
@@ -104,9 +110,10 @@ export async function createRenderer(canvas) {
     powerPreference: 'high-performance',
   })
   if (!gl) throw Error('Enable WebGL 2 to walk through the house.')
-  const [bytes, body, atlas] = await Promise.all([
+  const [bytes, body, glass, atlas] = await Promise.all([
     model(),
     fetch('/surface.glsl').then((r) => r.text()),
+    fetch('/glass.glsl').then((r) => r.text()),
     fetch('/estate.jpg')
       .then((r) => r.blob())
       .then((blob) => createImageBitmap(blob)),
@@ -117,7 +124,7 @@ export async function createRenderer(canvas) {
   const program = gl.createProgram()
   for (const [kind, src] of [
     [gl.VERTEX_SHADER, vertexSource],
-    [gl.FRAGMENT_SHADER, fragmentSource(body)],
+    [gl.FRAGMENT_SHADER, fragmentSource(body, glass)],
   ]) {
     const shader = gl.createShader(kind)
     gl.shaderSource(shader, src)
@@ -144,6 +151,7 @@ export async function createRenderer(canvas) {
     uniform[key] = gl.getUniformLocation(program, key)
   const groups = mesh(gl, bytes)
   gl.enable(gl.DEPTH_TEST)
+  gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
   gl.clearColor(0.36, 0.31, 0.22, 1)
   gl.uniform1i(uniform.finishes, 0)
   gl.uniform1i(uniform.pool, 1)
@@ -215,7 +223,9 @@ export async function createRenderer(canvas) {
       gl.uniform3f(uniform.forward, dx * c, dy * c, s)
       gl.uniform3f(uniform.up, -dx * s, -dy * s, c)
       gl.uniform1i(uniform.mirrored, pass)
+      let clear = false
       for (const group of groups) {
+        if (group.glass && pass) continue
         const a = group.x - x,
           b = group.y - y
         const z = dx * a + dy * b
@@ -223,8 +233,15 @@ export async function createRenderer(canvas) {
         // floor and ceiling groups to either side of the horizontal frustum.
         const maxDepth = z * c + Math.abs(s) * 9 + 3.5
         if (maxDepth < 0 || Math.abs(-dy * a + dx * b) > maxDepth / fx + 3.5) continue
+        if (group.glass && !clear) {
+          clear = true
+          gl.enable(gl.BLEND)
+          gl.depthMask(false)
+        }
         gl.drawElements(gl.TRIANGLES, group.count, gl.UNSIGNED_INT, group.offset * 4)
       }
+      gl.disable(gl.BLEND)
+      gl.depthMask(true)
     }
   }
   return Object.assign(draw, { meshId })

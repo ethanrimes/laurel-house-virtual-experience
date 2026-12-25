@@ -511,29 +511,30 @@ function shell(x, col) {
   face('north', 30.5, x - 2.22, x + 2.22, [], col)
   return at(x, 30.5, pi)
 }
-// A pair of arched glass doors in slim aged brass, inside a stone arch. One leaf stands open,
+// A pair of arched glass doors in slim bronze, inside a stone arch. One leaf stands open,
 // towards +v. Every way out of the Caldarium has the same pair.
+const doorBronze = material('7b5d40', 3)
 function archedDoors(x, y, turn, half) {
   const F = at(x, y, turn),
     rise = Math.min(0.77, half) - 0.012,
     span = half - 0.012
-  F.box(0, 0, 0.004, 2 * half, 0.3, 0.008, agedBrass)
+  F.box(0, 0, 0.004, 2 * half, 0.3, 0.008, doorBronze)
   const h = (q) => 2.24 + rise * Math.sqrt(Math.max(0, 1 - ((span - q) / span) ** 2))
   // The frame in the reveal follows the arch.
-  F.cord([[-span, 0, 0], [-span, 0, 2.24]], 0.019, agedBrass, 10)
-  F.cord([[span, 0, 0], [span, 0, 2.24]], 0.019, agedBrass, 10)
-  F.cord(Array.from({ length: 41 }, (_, i) => { const a = (i / 40) * pi; return [-Math.cos(a) * span, 0, 2.24 + Math.sin(a) * rise] }), 0.019, agedBrass, 10)
+  F.cord([[-span, 0, 0], [-span, 0, 2.24]], 0.019, doorBronze, 10)
+  F.cord([[span, 0, 0], [span, 0, 2.24]], 0.019, doorBronze, 10)
+  F.cord(Array.from({ length: 41 }, (_, i) => { const a = (i / 40) * pi; return [-Math.cos(a) * span, 0, 2.24 + Math.sin(a) * rise] }), 0.019, doorBronze, 10)
   // q runs from the hinge to the meeting stile, along the closed or the opened leaf.
   const w = span - 0.03
   for (const open of [false, true]) {
     const P = open ? (q, d = 0) => [span - 0.035 + d, 0.03 + q] : (q, d = 0) => [-span + 0.025 + q, d],
       top = (q) => h(q + 0.025) - 0.045,
-      bar = (list, r) => F.cord(list.map(([q, z]) => [...P(q), z]), r, agedBrass, 8)
+      bar = (list, r) => F.cord(list.map(([q, z]) => [...P(q), z]), r, doorBronze, 8)
     const curve = (a, b, n = 24) => Array.from({ length: n + 1 }, (_, i) => { const q = a + ((b - a) * i) / n; return [q, top(q)] })
     bar([[0.012, 0.03], [0.012, top(0.012)]], 0.017)
     bar([[w - 0.012, 0.03], [w - 0.012, top(w - 0.012)]], 0.017)
     bar(curve(0.012, w - 0.012), 0.017)
-    F.box(...P(w / 2), 0.14, open ? 0.03 : w, open ? w : 0.03, 0.22, agedBrass)
+    F.box(...P(w / 2), 0.14, open ? 0.03 : w, open ? w : 0.03, 0.22, doorBronze)
     // Slim divided lights.
     bar([[w / 2, 0.25], [w / 2, top(w / 2)]], 0.0085)
     for (const z of [0.95, 1.6, 2.24]) bar([[0.012, z], [w - 0.012, z]], 0.0085)
@@ -622,7 +623,7 @@ function sauna(x) {
   })
   F.light(h, k, 1.35, 0.7, 1.5)
   // Bronze bucket and ladle.
-  F.lathe(1.35, 1.3, 0.5, [[0.1, 0], [0.13, 0.2], [0.133, 0.205], [0.12, 0.2], [0.105, 0.14], [0, 0.14]], agedBrass, 30)
+  F.lathe(1.35, 1.3, 0.5, [[0.1, 0], [0.13, 0.2], [0.133, 0.205], [0.12, 0.2], [0.105, 0.14], [0, 0.14]], doorBronze, 30)
   F.cord([[1.3, 1.3, 0.66], [1.48, 1.33, 0.87]], 0.012, bench, 8)
   for (const u of [-1.1, 0.9]) {
     F.light(u, 2.3, 2.5, 1.7, 3.6)
@@ -668,7 +669,7 @@ function steam(x) {
   F.lathe(0, 0.46, 0.57, smooth([[0.06, 0], [0.12, 0.03], [0.2, 0.1], [0.205, 0.115], [0.19, 0.112], [0.1, 0.05], [0, 0.045]], 4), travertine, 36)
   times(7, (i) => F.blade(vary(-0.08, 0.08), 0.46 + vary(-0.06, 0.06), 0.655, 0.1, 0.09, i * 0.9, vary(0, 0.4), material('8fa58e')))
   towelStack(F, -1.8, 1.25, 0.57)
-  F.box(0, 2.3, 0.013, 0.2, 0.2, 0.006, agedBrass)
+  F.box(0, 2.3, 0.013, 0.2, 0.2, 0.006, doorBronze)
   times(5, (i) => times(5, (j) => F.box(-0.07 + i * 0.035, 2.23 + j * 0.035, 0.0165, 0.018, 0.018, 0.002, iron)))
   // A tall stone jar of eucalyptus by the door.
   F.solid(-1.72, 3.42, 0.44, 0.44)
@@ -693,7 +694,7 @@ function rain(x) {
   for (const z of [1.14, 2.02]) F.cord([[0.42, FACE, z], [0.42, FACE + 0.07, z]], 0.012, brass, 10)
   F.cord([[0.42, FACE + 0.09, 1.82], [0.42, FACE + 0.2, 1.9], [0.42, FACE + 0.23, 1.9]], 0.012, brass, 10)
   F.lathe(0.42, FACE + 0.24, 1.86, [[0, 0], [0.055, 0], [0.058, 0.012], [0.02, 0.03], [0, 0.03]], brass, 24)
-  F.cord([[0.42, FACE + 0.09, 1.8], [0.55, FACE + 0.12, 1.3], [0.44, FACE + 0.12, 0.8], [0.2, FACE + 0.08, 1.04]], 0.006, agedBrass, 8)
+  F.cord([[0.42, FACE + 0.09, 1.8], [0.55, FACE + 0.12, 1.3], [0.44, FACE + 0.12, 0.8], [0.2, FACE + 0.08, 1.04]], 0.006, doorBronze, 8)
   F.box(0, FACE + 0.035, 1.12, 0.36, 0.05, 0.06, brass)
   for (const s of sides) {
     F.cord([[s * 0.13, FACE + 0.05, 1.12], [s * 0.13, FACE + 0.12, 1.12]], 0.026, brass, 18)

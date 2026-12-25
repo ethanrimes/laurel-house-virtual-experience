@@ -512,7 +512,7 @@ export function repaint(from, to, test, level = false) {
     if (!level && Math.abs(n[2]) > 0.5) continue
     const x = (data.readInt16LE(i) + 27000) / 1000,
       y = back((data.readInt16LE(i + 2) + 20000) / 1000)
-    if (!test(x + n[0] * 0.2, y + n[1] * 0.2, data.readInt16LE(i + 4) / 1000, n[2])) continue
+    if (!test(x + n[0] * 0.2, y + n[1] * 0.2, data.readInt16LE(i + 4) / 1000, n[2], n[0])) continue
     data[i + 9] = to >> 16
     data[i + 10] = to >> 8
     data[i + 11] = to

@@ -945,6 +945,45 @@ function apothecaryTable(x, y) {
 
 export { rose, gardenRoses, dinnerware, tray, robe, weave, at, times, sides, vary, smooth, scaled, plate, bowl, hydrangeas, branches, topiary, folded, pitcher, sprig, candle, books, flacon }
 
+// A leaning ladder shelf in the green of the dressers: upright posts at the wall, front legs
+// that slope back to meet them, and five trays that grow shallower as they climb.
+const LADDERS = [
+  [['basket'], ['towels'], ['topiary', 'creams'], ['ribboned'], ['candles']],
+  [['throws'], ['books'], ['vase', 'topiary'], ['flacons'], ['creams']],
+  [['boxes'], ['throws'], ['candles'], ['topiary', 'print'], ['flacons']],
+]
+function ladderShelf(F, rows) {
+  const [w, tall, t] = [0.68, 1.92, 0.034],
+    back = 0.1,
+    wood = shade(paint, 1.05),
+    // The front face of the sloping leg at any height.
+    front = (z) => 0.54 - (0.35 * z) / tall
+  F.solid(0, 0.29, w, 0.5)
+  for (const s of sides) {
+    const u = s * (w / 2 - t / 2)
+    F.box(u, back, tall / 2, t, 0.045, tall, wood)
+    for (const k of sides) {
+      F.sheet(1, 8, (i, j) => [u + (k * t) / 2, front(tall * j) - 0.05 * i, tall * j], wood, () => [k, 0, 0])
+      F.sheet(1, 8, (i, j) => [u + (i - 0.5) * t, front(tall * j) - (k > 0 ? 0 : 0.05), tall * j], wood, () => [0, k, 0])
+    }
+    // The two meet under a softly rounded cap.
+    F.padded(u, (back - 0.02 + front(tall)) / 2, tall + 0.004, t + 0.004, front(tall) - back + 0.052, 0.034, wood, 0, 0.5)
+  }
+  rows.forEach((names, i) => {
+    const z = 0.22 + i * 0.365,
+      [v0, v1] = [back - 0.018, front(z) - 0.006],
+      d = v1 - v0
+    F.box(0, (v0 + v1) / 2, z - 0.011, w - 2 * t, d, 0.022, wood)
+    F.box(0, v0 + 0.006, z + 0.016, w - 2 * t, 0.012, 0.034, wood)
+    F.box(0, v1 - 0.006, z - 0.012, w - 2 * t, 0.014, 0.034, shade(paint, 1.14))
+    for (const s of sides) {
+      F.box(s * (w / 2 - t - 0.006), (v0 + v1) / 2, z + 0.013, 0.012, d, 0.028, wood)
+      // Small brass pins where each tray meets the leg.
+      F.ball(s * (w / 2 + 0.001), front(z) - 0.026, z - 0.004, 0.006, 0.011, 0.011, brass, 8)
+    }
+    arrange(F, -w / 2 + t, w / 2 - t, (v0 + v1) / 2 + 0.012, z + 0.001, names)
+  })
+}
 export function boutique() {
   const wall = 35.705
   const robes = [linen, silk, linen, sage, linen, silk]
@@ -1016,15 +1055,8 @@ export function boutique() {
     const top = folded(F, 0.36, 0.86, 0.49, 2, { cols: [linen, sage] })
     giftBox(F, 0.36, 0.86, top, 0.17, 0.14, 0.07, { band: brass })
   }
-  // Pedestals between the street windows.
-  for (const [x, kind] of [[3.7, 1], [7.1, 0], [10.5, 2], [13.9, 1], [17.3, 0], [20.55, 2]]) {
-    const F = at(x, 40.86)
-    F.solid(0, 0, 0.42, 0.42)
-    F.lathe(0, 0, 0, [[0.19, 0], [0.19, 0.045], [0.12, 0.08], [0.1, 0.62], [0.16, 0.69], [0.2, 0.7], [0.2, 0.735], [0, 0.735]], kind === 1 ? walnut : oak, 28)
-    if (kind === 0) hydrangeas(F, 0, 0, 0.735, 0.92, 7)
-    else if (kind === 1) topiary(F, 0, 0, 0.735, 1.9)
-    else branches(F, 0, 0, 0.735, 0.8)
-  }
+  // Ladder shelves between the street windows.
+  for (const [i, x] of [3.7, 7.1, 10.5, 13.9, 17.3, 20.55].entries()) apart(() => ladderShelf(at(x, 41.135, pi), LADDERS[i % 3]))
 
   // Wrapping counter: painted panels, honed top, ribbon and tissue. No screens.
   const F = at(21.35, 37.02)

@@ -177,8 +177,8 @@ function rearGallery() {
   // The two ends stand on outside walls, so these windows are real.
   const [C, c] = clad('west', 0, S + 0.08, N - 0.08, [], taupe)
   const [D, d] = clad('east', 54, S + 0.08, N - 0.08, [], taupe)
-  gardenWindow(C, daylight, c(8.05), 0.5, FACE + 0.055, { base: 0.5, top: 3, gather: 0.14 })
-  gardenWindow(D, daylight, d(8.05), 0.5, FACE + 0.055, { base: 0.5, top: 3, gather: 0.14 })
+  gardenWindow(C, daylight, c(8.05), 0.5, { base: 0.5, top: 3 })
+  gardenWindow(D, daylight, d(8.05), 0.5, { base: 0.5, top: 3 })
   for (const x of [3.1, 11.2, 21.2, 32.1, 42, 49.5]) pair(A, x)
   for (const x of [5.2, 25.9, 34.2, 44.2]) largeArt(B, b(x), FACE + 0.002)
   for (const x of [39.4, 50.85]) pair(B, b(x))

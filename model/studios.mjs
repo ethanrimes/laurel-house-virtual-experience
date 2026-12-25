@@ -267,18 +267,18 @@ function reformer(x, y, towel) {
 }
 function reformerStudio() {
   times(2, (r) => times(6, (i) => reformer(1.27 + i * 2.28, 1.92 + r * 3.05, (i + r) % 2 === 0)))
-  // Real windows on the outside wall, with linen curtains.
+  // Real windows on the outside wall, with roman shades.
   const W = at(0, 0, -pi / 2)
-  for (const y of [2.05, 5.15]) gardenWindow(W, daylight, -y, 0.92, 0.13, { base: 0.42, top: 3, gather: 0.36 })
+  for (const y of [2.05, 5.15]) gardenWindow(W, daylight, -y, 0.92, { base: 0.42, top: 3, face: 0.078, flat: true, shade: material('e2d9c4', 6) })
   // A tall framed mirror and towel shelves on the end wall.
   const E = at(14, 0, pi / 2)
   mirrorRun(E, 0.85, 3.2, 3, false)
   E.light(2.05, 0.73, 2.6, 0.8, 2.6)
   builtIn(E, 3.95, 7.12, [[5.535, ['towels', 'balls', 'towels', 'ivy']]], { open: -1 })
   drumSconce(E, 3.56, 0.13, 1.85)
-  // Coffered ceiling with brass lanterns.
+  // Brass lanterns down the middle, among the recessed lights.
   const C = at(0, 0)
-  for (const x of [1.75, 5.25, 8.75, 12.25]) cageLantern(C, x, 3.6, 2.72)
+  for (const x of [1.75, 5.25, 8.75, 12.25]) cageLantern(C, x, 3.6, 2.72, 0.7)
   // Trees in woven baskets between the windows.
   for (const x of [3.65, 6.95, 10.25]) basketTree(x, 0.5, 1.35)
   const G = at(0, 7.2, pi)
@@ -592,7 +592,7 @@ function longevity() {
   H.box(h(10.1), FACE + 0.053, 1.75, 0.93, 0.004, 0.55, material('46534f'))
   pictureLight(H, h(10.1), FACE + 0.03, 2.2, 0.5)
   // Stretching beside the outside wall, where the windows are real.
-  for (const y of [10.75, 14.35]) gardenWindow(B, daylight, b(y), 0.86, FACE + 0.055, { base: 0.5, top: 3, gather: 0.42 })
+  for (const y of [10.75, 14.35]) gardenWindow(B, daylight, b(y), 0.86, { base: 0.5, top: 3, shade: material('3c4a2c', 6) })
   stretchTable(3.55, 13.75)
   nook(C, c(3.7), 1, ['floorwork', 'free', 'boxes', 'trailing'], { spring: 2.24, col: laurel, fill: laurel, grand: true })
   for (const x of [2.1, 5.3]) drumSconce(C, c(x), FACE, 1.85)

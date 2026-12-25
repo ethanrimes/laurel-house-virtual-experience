@@ -4,7 +4,7 @@ import { teapot, teacup } from './bistro.mjs'
 import { front } from './suites.mjs'
 import { staffDoor } from './parlors.mjs'
 import { feature } from './millwork.mjs'
-import { archWindow } from './windows.mjs'
+import { sashWindow } from './tearoom.mjs'
 
 // The Scullery: the working side of the house. Cleared plates arrive at the Bistro end
 // and move along through scraping, washing and drying to the warm, clean side near the
@@ -353,12 +353,13 @@ export function scullery(daylight) {
   reseed(77120931)
   // One end is open to the Bistro kitchen. A panelled leaf screens the other from the Rear Gallery.
   staffDoor(53.1, 8.9, 1.35, 0, 2.45)
-  // Arched windows over the trolleys, on the outside wall.
+  // White windows with roman shades over the trolleys, on the outside wall.
   for (const y of [14.6, 21.1, 27.77]) {
     const W = at(53.925, y, pi / 2)
     feature(W, 'gap', 0, 0, 1.3, 1.1, 2.75)
-    archWindow(W, daylight, { half: 0.5, base: 1.22, spring: 2.1, rise: 0.5 })
-    W.box(0, 0.075, 1.17, 1.2, 0.15, 0.045, material('f0eee4', 16))
+    for (const s of sides) W.box(s * 0.525, 0.02, 1.9, 0.05, 0.04, 1.46, material('f0eee4', 16))
+    W.box(0, 0.02, 2.655, 1.1, 0.04, 0.05, material('f0eee4', 16))
+    sashWindow(W, 0, 1, { sill: 1.22, head: 2.63, glass: 0.004, face: 0.042, daylight, linen: material('e2d9c4', 6) })
     W.light(0, 0.6, 1.9, 2.6, 4.6, 1)
   }
   clearing()

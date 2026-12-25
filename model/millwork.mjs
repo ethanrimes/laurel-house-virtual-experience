@@ -105,7 +105,7 @@ function sweep(F, a, b, z, face, profile, col) {
   }
 }
 // Four mitred mouldings around a rectangle. Pairs are [inset, projection].
-function ring(F, u0, u1, z0, z1, face, profile, col) {
+export function ring(F, u0, u1, z0, z1, face, profile, col) {
   const w = u1 - u0,
     h = z1 - z0
   for (let k = 1; k < profile.length; k++) {
@@ -126,10 +126,10 @@ function ring(F, u0, u1, z0, z1, face, profile, col) {
 }
 const BASE = [[0, 0.036], [0.024, 0.036], [0.036, 0.022], [0.2, 0.022], [0.206, 0.031], [0.224, 0.031], [0.24, 0.018], [0.256, 0.014], [0.268, 0]]
 // Every frame has two raised ribs with a groove between them.
-const FRAME = [[0, 0], [0, 0.013], [0.007, 0.02], [0.016, 0.02], [0.021, 0.009], [0.029, 0.009], [0.034, 0.02], [0.043, 0.02], [0.048, 0.008], [0.056, 0]]
+export const FRAME = [[0, 0], [0, 0.013], [0.007, 0.02], [0.016, 0.02], [0.021, 0.009], [0.029, 0.009], [0.034, 0.02], [0.043, 0.02], [0.048, 0.008], [0.056, 0]]
 const CROWN = [[-0.31, -0.02], [-0.31, 0.013], [-0.298, 0.021], [-0.28, 0.021], [-0.272, 0.033], [-0.254, 0.035], [-0.245, 0.047], [-0.205, 0.055], [-0.155, 0.078], [-0.105, 0.12], [-0.07, 0.168], [-0.058, 0.186], [-0.022, 0.19], [-0.022, 0]]
 // The bolder moulding around the wide panels.
-const FRAMEWIDE = [[0, 0], [0, 0.014], [0.009, 0.023], [0.022, 0.023], [0.028, 0.01], [0.038, 0.01], [0.044, 0.026], [0.057, 0.026], [0.063, 0.014], [0.074, 0.012], [0.082, 0.004]]
+export const FRAMEWIDE = [[0, 0], [0, 0.014], [0.009, 0.023], [0.022, 0.023], [0.028, 0.01], [0.038, 0.01], [0.044, 0.026], [0.057, 0.026], [0.063, 0.014], [0.074, 0.012], [0.082, 0.004]]
 // Inside a slim panel, a fine raised line whose corners step inward.
 function notched(F, u0, u1, z0, z1, face, col, cut = 0.032) {
   if (u1 - u0 < 3 * cut || z1 - z0 < 3 * cut) return
@@ -311,11 +311,9 @@ export function hiddenDoor(F, u, face, { w = 1.06, field = roomField, pull = fal
 // The paint above the chair rail in every hallway.
 export const hallPaint = material('e8ddc9', 6)
 // The color inside the wide panels: a warm straw in the hallways, taupe in the rooms.
-const hallField = material('e5dac6', 6),
-  roomField = material('dfd3c1', 6),
-  suiteField = material('b3bd9b', 6),
-  // The Bistro's wide panels: a soft sage, from the palest green in its floor.
-  bistroField = material('bcc6a8', 6)
+export const hallField = material('e5dac6', 6)
+const roomField = material('dfd3c1', 6),
+  suiteField = material('b3bd9b', 6)
 export function whitenWalls() {
   // Runs on one wall face join across its doorways, so the wall over each arch is white too.
   const faces = new Map()
@@ -350,22 +348,24 @@ export const paintHalls = () => {
   repaint(taupe, suiteGreen, inSuite)
   repaint(taupe, hallPaint, inHall)
 }
-const inFront = (x, y) => y > 35.6 && y < 41.3 && x < 47.3,
-  inConcierge = (x, y) => inFront(x, y) && x > 24 && x < 30
+const inFront = (x, y) => y > 35.6 && y < 41.3 && x < 47.3
 // One wall in each of these rooms carries the soft sage wallpaper of the front rooms. Rows are
 // strips just inside the wall, on the first plan: Wellness Support, the Ritual Suites, the
 // Longevity Studio, the Dressing Suite and the Reformer Studio.
 const FEATURES = [
   [0, 21.9, 15.4, 22.32],
   [0, 19.2, 15.4, 19.6],
+  [0, 16, 0.42, 19.6],
   [0, 9.0, 0.42, 15.95],
   [17.3, 12.75, 40.3, 13.16],
   [0, 6.8, 14, 7.19],
 ]
 const cream = material('f3ebdc', 6)
-const onFeature = (x, y) => FEATURES.some(([a, b, c, d]) => x > a && x < c && y > b && y < d)
+// Each strip papers only the wall it runs along, not the ends of the walls that meet it. The
+// Ritual Suite's paper also turns the corner, around its window.
+const onFeature = (x, y, z, up, across) => FEATURES.some(([a, b, c, d]) => x > a && x < c && y > b && y < d && Math.abs(across) > 0.5 === d - b > c - a)
 export function paperWalls() {
-  repaint(taupe, greenDamask, inConcierge)
+  // The Concierge and the Boutique share one paper, since each is seen from the other.
   // The Bistro is panelled, not papered.
   repaint(taupe, whiteTrim, (x, y) => y > 35.6 && x > 30)
   repaint(taupe, softDamask, inFront)
@@ -413,7 +413,7 @@ export function trimWalls() {
       for (const f of tall) low = low.flatMap(([m, n], _, __, half = (f.low ?? f.w) / 2) => (f.u + half <= m || f.u - half >= n ? [[m, n]] : [[m, f.u - half], [f.u + half, n]].filter(([p, q]) => q - p > 0.03)))
       const bare = r.bare || b - a < 0.5,
         [cx, cy] = F.spot((a + b) / 2, 0.6),
-        papered = col === salonPaper || col === powderPaper || (!r.own && !r.paper && !hall && col === taupe && inFront(cx, cy) && !(cx > 30)) || ((col === taupe || col === cream) && onFeature(...F.spot((a + b) / 2, face + 0.15))),
+        papered = col === salonPaper || col === powderPaper || (!r.own && !r.paper && !hall && col === taupe && inFront(cx, cy) && !(cx > 30)) || ((col === taupe || col === cream) && onFeature(...F.spot((a + b) / 2, face + 0.15), 0, 0, Math.sin(F.turn))),
         white = !papered && !r.paper && !r.scene && paint !== col
       whitened.push({ F, a, b, face, col, white })
       if (white && !hall && ((inFront(cx, cy) && [a, b].some((u) => Math.abs(F.spot(u, 0)[0] - 30) < 0.3)) || shared(cx, cy))) skin(F, a, b, face, whiteTrim)
@@ -443,7 +443,7 @@ export function trimWalls() {
       const low_ = list.some((f) => f.kind === 'cap'),
         head = low_ ? 2.72 : hall ? 3.22 : 3.27,
         // The Rear Gallery is papered inside its panels, so its white millwork frames the pattern.
-        inside = inSuite(cx, cy) ? suiteField : cy > 35.6 && cx > 30 ? bistroField : hall && cy < 8.9 && cy > 7.2 ? greenDamask : hall ? hallField : paint === col ? null : roomField
+        inside = inSuite(cx, cy) ? suiteField : cy > 35.6 && cx > 30 ? null : hall && cy < 8.9 && cy > 7.2 ? greenDamask : hall ? hallField : paint === col ? null : roomField
       if (low_) sweep(F, a, b, 2.765, face, [[0, 0], [0, 0.014], [0.012, 0.022], [0.026, 0.022], [0.036, 0.01], [0.04, 0]], paint)
       for (const [m, n, wide] of panels) {
         const paper = r.paper && softDamask

@@ -1,4 +1,5 @@
 import { paneRows } from './windows.mjs'
+import { sashWindow } from './tearoom.mjs'
 import { material, shade, padded, pi } from './mesh.mjs'
 import { at, times, sides, vary, smooth, hydrangeas, branches, folded, candle, flacon } from './boutique.mjs'
 import { glassVase, cushion } from './bistro.mjs'
@@ -303,49 +304,25 @@ export function grandSconce(F, u, v, z = 1.9, power = 1.1) {
   }
   F.light(u, v + 0.24, z + 0.2, power, 2.5)
 }
-// Black divided-light window onto the garden, with linen curtains on a brass rod.
-function gardenWindow(F, daylight, u, half, v, { base = 0.72, top = 2.98, drapes = linen, gather = 0.42, power = 3.4 } = {}) {
-  feature(F, 'gap', u, v, 2 * (half + (drapes ? gather + 0.12 : 0.04)), 0, top, { low: 2 * half + 0.14 })
+// A white garden window with a roman shade, set into the panelling. `shade` is its fabric, and
+// `face` the depth of the wall around it. Where there is no panelling, `flat` keeps it slim.
+function gardenWindow(F, daylight, u, half, { base = 0.72, top = 2.98, shade: fabric = linen, power = 3.4, face = 0.16, flat = false } = {}) {
+  feature(F, 'gap', u, face, 2 * half + 0.1, 0, top + 0.04, { low: 2 * half + 0.02, recess: !flat, half, base: base - 0.04, spring: top, rise: 0 })
   // The wainscot carries on beneath the sill as one white panel.
-  const [apron, wide0] = [base - 0.068, 2 * half + 0.15]
-  F.box(u, v - 0.012, apron / 2, wide0, 0.05, apron, white)
-  F.box(u, v + 0.02, 0.1, wide0, 0.03, 0.2, white)
-  F.box(u, v + 0.017, 0.206, wide0, 0.02, 0.014, white)
+  const [apron, wide, v] = [base - 0.06, 2 * half + 0.02, face]
+  F.box(u, v, apron / 2, wide, 0.04, apron, white)
+  F.box(u, v + 0.026, 0.1, wide, 0.02, 0.2, white)
   for (const s of sides) {
-    F.box(u, v + 0.017, (0.27 + apron - 0.06) / 2 + (s * (apron - 0.33)) / 2, 2 * half - 0.14, 0.014, 0.016, white)
-    F.box(u + s * (half - 0.07), v + 0.017, (0.27 + apron - 0.06) / 2, 0.016, 0.014, apron - 0.33, white)
+    F.box(u, v + 0.02, (0.27 + apron - 0.06) / 2 + (s * (apron - 0.33)) / 2, 2 * half - 0.14, 0.014, 0.016, white)
+    F.box(u + s * (half - 0.07), v + 0.02, (0.27 + apron - 0.06) / 2, 0.016, 0.014, apron - 0.33, white)
   }
-  F.sheet(8, 8, (i, j) => [u + (i - 0.5) * 2 * half, v + 0.006, base + (top - base) * j], daylight, () => [0, 1, 0])
-  const mid = (base + top) / 2,
-    h = top - base
-  for (const s of sides) {
-    F.box(u + s * half, v + 0.02, mid, 0.03, 0.05, h + 0.03, sash)
-    F.box(u, v + 0.02, mid + (s * h) / 2, 2 * half, 0.05, 0.03, sash)
-    // White casing around the slim black frame.
-    F.box(u + s * (half + 0.045), v + 0.03, mid + 0.03, 0.06, 0.07, h + 0.12, white)
-    if (s > 0) F.box(u, v + 0.03, top + 0.045, 2 * half + 0.03, 0.07, 0.06, white)
+  if (flat) {
+    // A narrow flat surround, where the wall has no depth to spare.
+    for (const s of sides) F.box(u + s * (half + 0.025), v + 0.02, (base + top) / 2, 0.05, 0.04, top - base + 0.1, white)
+    F.box(u, v + 0.02, top + 0.025, 2 * half + 0.1, 0.04, 0.05, white)
   }
-  // Upright panes with fine mullions, and slender paired stiles where two leaves meet.
-  const wide = half > 0.6,
-    count = paneRows(h, wide ? half / 2 : half)
-  if (wide) {
-    for (const s of sides) {
-      F.box(u + s * 0.0125, v + 0.018, mid, 0.021, 0.045, h, sash)
-      F.box(u + (s * (half + 0.02)) / 2, v + 0.014, mid, 0.018, 0.024, h, sash)
-    }
-    F.box(u, v + 0.01, mid, 0.006, 0.02, h, sash)
-  } else F.box(u, v + 0.014, mid, 0.018, 0.024, h, sash)
-  for (let i = 1; i < count; i++) F.box(u, v + 0.013, base + (h * i) / count, 2 * half, 0.024, 0.018, sash)
-  F.box(u, v + 0.045, base - 0.05, 2 * half + (drapes ? -0.12 : 0.16), 0.09, 0.035, white)
-  F.light(u, v + 0.75, 1.95, power, 5.2)
-  if (!drapes) return
-  F.cord([[u - half - gather - 0.06, v + 0.13, 3.235], [u + half + gather + 0.06, v + 0.13, 3.235]], 0.013, brass, 10)
-  for (const s of sides) {
-    F.ball(u + s * (half + gather + 0.07), v + 0.13, 3.235, 0.024, 0.024, 0.024, brass, 12)
-    F.box(u + s * (half + gather - 0.03), v + 0.065, 3.235, 0.014, 0.13, 0.014, brass)
-    const [a, b] = [half - 0.09, half + gather]
-    curtain(F, s < 0 ? u - b : u + a, s < 0 ? u - a : u + b, v + 0.13, drapes)
-  }
+  sashWindow(F, u, 2 * half, { sill: base, head: top, glass: flat ? face + 0.004 : 0.086, face: flat ? face + 0.042 : face, daylight, linen: fabric })
+  F.light(u, face + 0.7, 1.95, power, 5.2)
 }
 
 // ---- Loose pieces ----
@@ -672,7 +649,7 @@ function suite({ x, back, dir, half, c, aesthetic, art, daylight }) {
   tubChair(...world(-c * (room ? 1.72 : 1.27), 0.98), base + c * -0.42, aesthetic ? sage : olive)
   sideTable(R, -c * (room ? 1.1 : 0.72), 0.62, !aesthetic)
   stool(R, -c * (room ? 1.45 : 1.18), 2.5)
-  if (outer) gardenWindow(side, daylight, p(2.75), 0.92, 0.17, { gather: 0.44, drapes: tweed })
+  if (outer) gardenWindow(side, daylight, p(2.75), 0.92, { shade: tweed })
   else {
     for (const d of room ? [2.485, 4.03] : [2.485]) picture(side, p(d), 0.17, 2.12, 0.54, 0.84)
     drumSconce(side, p(3.257), 0.17, 1.8)
@@ -864,7 +841,7 @@ function headSpa(daylight) {
   const far = at(3.85, 19.6, pi)
   for (const u of [-0.98, 0.98]) picture(far, u, FACE + 0.03, 1.95, 0.56, 0.76)
   const west = at(0, 17.8, -pi / 2)
-  gardenWindow(west, daylight, -0.1, 0.86, FACE + 0.055, { drapes: material('8f9a7c', 6), gather: 0.42 })
+  gardenWindow(west, daylight, -0.1, 0.86, { shade: material('8f9a7c', 6) })
   // Backlit oak screen.
   const s0 = -2.5,
     w = 1.25

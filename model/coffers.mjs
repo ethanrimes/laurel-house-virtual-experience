@@ -62,7 +62,11 @@ export function coffers(xs, ys, spot = 0) {
 }
 // A tray ceiling: a flat band around the room with small recessed lights, then a raised panel
 // inside a built-up crown. A hidden line of light on the lip washes up over the mouldings.
-const lit = material('ffd08a', 4)
+const lit = material('ffd08a', 4),
+  // The raised panel and the lower band are beige; the mouldings stay white. Daylight
+  // is stronger by the windows, so the band deepens toward them to look even.
+  beige = material('f4e6cb', 6),
+  band = (t) => material([[0xf0, 0xcb], [0xe5, 0xbe], [0xcf, 0xa6]].map(([p, q]) => Math.round(p + (q - p) * Math.min(1, Math.max(0, (t - 0.2) / 0.6))).toString(16).padStart(2, '0')).join(''), 6)
 export const TRAY = 0.46
 const LIP = [[-0.13, 0], [-0.13, -0.014], [-0.118, -0.024], [-0.085, -0.024], [-0.078, -0.01], [-0.05, -0.01], [-0.042, -0.03], [-0.008, -0.036], [0, -0.028], [0, 0.05], [-0.1, 0.05]],
   RISE = [[-0.1, 0.14], [-0.088, 0.146], [-0.088, 0.165], [-0.072, 0.175], [-0.066, 0.2], [-0.045, 0.24], [-0.01, 0.275], [0.03, 0.29], [0.036, 0.304], [0.036, 0.33], [0.052, 0.34], [0.06, 0.366], [0.085, 0.4], [0.12, 0.42], [0.128, 0.434], [0.15, 0.44], [0.15, TRAY]],
@@ -88,17 +92,22 @@ function mitred(F, [a, b, c, d], P, base, col) {
 export function tray([x0, x1, y0, y1], [a, b, c, d], parts, extra = []) {
   const F = at(0, 0),
     down = () => [0, 0, -1],
-    plate = (p, q, r, s, z) => F.sheet(Math.ceil((q - p) / 0.3), Math.ceil((s - r) / 0.3), (i, j) => [p + (q - p) * i, r + (s - r) * j, z], white, down)
-  plate(x0, x1, y0, c - 0.1, FLOOR)
-  plate(x0, x1, d + 0.1, y1, FLOOR)
-  plate(x0, a - 0.1, c - 0.1, d + 0.1, FLOOR)
-  plate(b + 0.1, x1, c - 0.1, d + 0.1, FLOOR)
+    plate = (p, q, r, s, z, col = white) => F.sheet(Math.ceil((q - p) / 0.3), Math.ceil((s - r) / 0.3), (i, j) => [p + (q - p) * i, r + (s - r) * j, z], col, down)
+  // Laid in narrow strips, so the paint can deepen by degrees toward the windows.
+  const strips = (p, q, r, s) => {
+    const n = Math.ceil((s - r) / 0.15)
+    for (let i = 0; i < n; i++) plate(p, q, r + ((s - r) * i) / n, r + ((s - r) * (i + 1)) / n, FLOOR, band((r + ((s - r) * (i + 0.5)) / n - y0) / (y1 - y0)))
+  }
+  strips(x0, x1, y0, c - 0.1)
+  strips(x0, x1, d + 0.1, y1)
+  strips(x0, a - 0.1, c - 0.1, d + 0.1)
+  strips(b + 0.1, x1, c - 0.1, d + 0.1)
   mitred(F, [a, b, c, d], LIP, FLOOR, white)
   mitred(F, [a, b, c, d], [[-0.1, 0.05], [-0.1, 0.14]], FLOOR, lit)
   // The mouldings nearest the light take its amber warmth, fading to white by the panel.
   const warmth = ['f7deb4', 'f7dfb8', 'f6e0bc', 'f6e2c1', 'f5e3c5', 'f4e5ca', 'f4e6ce', 'f3e8d2', 'f3e9d5', 'f2ead8', 'f2ebdb', 'f1ecdd', 'f1ecdf', 'f1ede1', 'f0ede3', 'f0eee4']
   for (let k = 1; k < RISE.length; k++) mitred(F, [a, b, c, d], RISE.slice(k - 1, k + 1), FLOOR, material(warmth[k - 1] ?? 'f0eee4', k <= warmth.length ? 0 : 16))
-  plate(a + 0.15, b - 0.15, c + 0.15, d - 0.15, FLOOR + TRAY)
+  plate(a + 0.15, b - 0.15, c + 0.15, d - 0.15, FLOOR + TRAY, beige)
   // One moulded frame around each chandelier.
   const w = (b - a - 0.3) / parts
   for (let i = 0; i < parts; i++) mitred(F, [a + 0.15 + i * w + 0.2, a + 0.15 + (i + 1) * w - 0.2, c + 0.42, d - 0.42], INNER, FLOOR + TRAY, white)
@@ -118,6 +127,18 @@ export function tray([x0, x1, y0, y1], [a, b, c, d], parts, extra = []) {
     F.light(x, y, 3.3, 0.34, 2.4)
   }
 }
+// A flat painted ceiling with a close grid of recessed lights.
+function plain([x0, x1, y0, y1], nx, ny, power = 0.55) {
+  const F = at(0, 0)
+  F.sheet(Math.ceil((x1 - x0) / 0.3), Math.ceil((y1 - y0) / 0.3), (i, j) => [x0 + (x1 - x0) * i, y0 + (y1 - y0) * j, FLOOR], white, () => [0, 0, -1])
+  for (let i = 0; i < nx; i++)
+    for (let j = 0; j < ny; j++) {
+      const [x, y] = [x0 + ((i + 0.5) * (x1 - x0)) / nx, y0 + ((j + 0.5) * (y1 - y0)) / ny]
+      F.lathe(x, y, FLOOR - 0.009, [[0, 0.004], [0.05, 0.004]], glow, 20)
+      F.lathe(x, y, FLOOR - 0.012, [[0.05, 0.007], [0.052, 0], [0.074, 0.002], [0.077, 0.012]], white, 24)
+      F.light(x, y, 3.3, power, 3.6)
+    }
+}
 const even = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n)
 const front = even(35.6, 41.3, 4)
 export function gatheringCeilings() {
@@ -128,12 +149,10 @@ export function gatheringCeilings() {
   tray([30, 47.34, 35.6, 41.3], [31.25, 43.55, 36.9, 40], 3, [37.4, 39.5].map((y) => [44.75, y]))
   coffers(even(40.3, 52.2, 8), even(21.5, 33.9, 8))
   coffers(even(40.3, 52.2, 8), even(11.1, 21.5, 6))
-  // The studios, instead of wood beams.
-  const rear = even(0, 7.2, 4),
-    third = 3.98 / 3
-  coffers(even(0, 14, 8), rear)
-  coffers(even(14, 25.7, 6), rear)
-  coffers(even(25.7, 35.7, 6), rear)
-  coffers(even(0, 7.7, 5), [8.9, 8.9 + third, 8.9 + 2 * third, 12.88, 14.44, 16])
-  coffers(even(7.7, 15.4, 5), [8.9, 8.9 + third, 8.9 + 2 * third, 12.88])
+  // The studios have plain ceilings and many recessed lights.
+  plain([14, 25.7, 0, 7.2], 8, 4, 0.7)
+  plain([25.7, 35.7, 0, 7.2], 7, 4, 0.7)
+  plain([0, 14, 0, 7.2], 8, 5, 0.85)
+  plain([0, 15.4, 8.9, 12.88], 10, 3)
+  plain([0, 7.7, 12.88, 16], 5, 2)
 }

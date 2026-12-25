@@ -131,7 +131,6 @@ function refrigerator() {
 }
 function passage() {
   // From the counter: a door held open against the street wall, and aprons on oak pegs.
-  leaf(47.47, 41.1, 0.82, 0)
   const F = at(49.15, 39.9)
   feature(F, 'gap', 0, 0.075, 1.7, 0.9, 1.9)
   F.box(0, 0.088, 1.76, 1.6, 0.026, 0.09, oak)

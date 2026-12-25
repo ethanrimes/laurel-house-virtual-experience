@@ -1481,7 +1481,7 @@ function stool(x, y) {
 
 // ---- The Library ----
 // Six-sided brass lantern with candles.
-function cageLantern(F, u, v, z) {
+function cageLantern(F, u, v, z, power = 4.6) {
   const ring = (r, h) => times7.map((i) => [u + Math.cos((i * pi) / 3) * r, v + Math.sin((i * pi) / 3) * r, h])
   const levels = [[0.17, z], [0.25, z + 0.46], [0.1, z + 0.62]]
   for (const [r, h] of levels) for (let i = 0; i < 6; i++) F.cord([ring(r, h)[i], ring(r, h)[i + 1]], 0.0095, agedBrass, 6)
@@ -1503,7 +1503,7 @@ function cageLantern(F, u, v, z) {
     F.lathe(...p, z + 0.26, [[0.003, 0], [0.012, 0.02], [0.008, 0.045], [0, 0.08]], glow, 10)
   })
   F.lathe(u, v, 3.83, [[0.05, 0], [0.075, 0.03], [0.075, 0.05]], agedBrass, 24)
-  F.light(u, v, z - 0.1, 4.6, 6.4)
+  F.light(u, v, z - 0.1, power, 6.4)
 }
 const times7 = [0, 1, 2, 3, 4, 5, 6]
 // A deep, soft sofa or armchair with rolled arms and loose cushions.

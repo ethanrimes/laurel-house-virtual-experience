@@ -12,7 +12,7 @@ export const layout = [
     27,
     40.95,
     0,
-    'Black-framed street doors open to a green and marble concierge desk under a crystal chandelier. Soft white glass walls and doors on either side look into the Boutique and the Bistro. Matching glass doors beside the desk lead to the members’ rooms, and the Founding Circle is engraved in stone beside the entrance.',
+    'Arched bronze and glass doors open to a green and marble concierge desk under a crystal chandelier. Soft white glass walls and doors on either side look into the Boutique and the Bistro. Matching glass doors beside the desk lead to the members’ rooms, and the Founding Circle is engraved in stone beside the entrance.',
   ],
   [
     'The Boutique',
@@ -23,7 +23,7 @@ export const layout = [
     22.5,
     38,
     -90,
-    'Street-facing windows and painted built-ins frame an edit of linens, apothecary goods and gifts, with a dedicated wrapping station.',
+    'Tall white windows, green ladder shelves and painted built-ins frame an edit of linens, apothecary goods and gifts, with a dedicated wrapping station.',
   ],
   [
     'Bistro & Kitchen',
@@ -34,7 +34,7 @@ export const layout = [
     33.3,
     38.45,
     90,
-    'A neighborhood bistro with forty seats for coffee, a light lunch and afternoon tea, on a floor of penny mosaic tile in soft white and three greens. Look for the menu in its brass-edged arch, the pastry counter, velvet banquettes, and a marble bar along the garden windows. A small kitchen for salads, sandwiches and warm rolls sits behind the counter.',
+    'A neighborhood bistro with forty seats for coffee, a light lunch and afternoon tea, under white windows with sage roman shades. Look for the menu in its brass-edged arch, the marble counter with salads, sandwiches and cakes under glass, long green banquettes with tub chairs in three fabrics, marble tables that slide together, and a small bar with stools by the window. A small kitchen for salads, sandwiches and warm rolls sits behind the counter.',
   ],
   [
     'Welcome Gallery',
@@ -45,7 +45,7 @@ export const layout = [
     30.4,
     34.3,
     90,
-    'A wide, daylit gallery connects the private spa wing with the social rooms.',
+    'A wide, daylit gallery connects the private spa wing with the social rooms, with a cushioned window seat at each end.',
   ],
   [
     'Treatment Suites',
@@ -243,7 +243,7 @@ export const layout = [
     26,
     8.05,
     -90,
-    'The three studios share this passage behind the Dressing Suite. Framed landscapes and prints hang within panelled walls, with a garden window at each end.',
+    'The three studios share this passage behind the Dressing Suite. Framed landscapes and prints hang within panelled walls, with a tall white window at each end.',
   ],
   [
     'Reformer Studio',
@@ -254,7 +254,7 @@ export const layout = [
     7,
     6.45,
     0,
-    'Twelve Balanced Body reformers in warm rock maple with olive pads, beneath a coffered ceiling and tall arched windows.',
+    'Twelve Balanced Body reformers in warm rock maple with olive pads, beneath brass lanterns and recessed lights, with tall white windows onto the garden.',
   ],
   [
     'Movement A',
@@ -265,7 +265,7 @@ export const layout = [
     15.25,
     6.5,
     45,
-    'An operable mirrored wall divides the two movement studios. Studio A has mirrors, a maple barre and lit oak shelves of mats and weights.',
+    'An operable mirrored wall divides the two movement studios. Studio A has a plain ceiling with recessed lights and three drum lights, mirrors, a maple barre and lit oak shelves of mats and weights.',
   ],
   [
     'Movement B',
@@ -342,7 +342,7 @@ export const layout = [
     50.0,
     37.25,
     -172,
-    'A men’s restroom and a family restroom with a changing table, reached through the arch at the back of the Bistro. Bistro and Boutique guests never pass the biometric doors.',
+    'A men’s restroom and a family restroom with a changing table, reached through the paneled door at the back of the Bistro. Bistro and Boutique guests never pass the biometric doors.',
   ],
 ].map(([name, x, y, w, h, px, py, yaw, description], id) => ({
   id,

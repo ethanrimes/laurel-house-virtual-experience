@@ -289,7 +289,7 @@ function supplyRoom() {
   const [B, b] = clad('north', N, W + 0.08, E - 0.08, [], cream)
   const [C, c] = clad('west', W, S + 0.08, N - 0.08, [], cream)
   clad('east', E, S + 0.08, N - 0.08, WAY, cream)
-  gardenWindow(C, daylight, c(21.1), 0.7, FACE + 0.055, { base: 0.5, top: 3, gather: 0.2 })
+  gardenWindow(C, daylight, c(21.1), 0.7, { base: 0.5, top: 3 })
   lockers(A, 0.75, 6)
   trolley(4.62, 20.02, 0)
   // Packing bench under two pictures, clear of the way through.

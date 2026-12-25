@@ -1,10 +1,10 @@
 import { material, shade, pi } from './mesh.mjs'
-import { at, times, sides, hydrangeas, candle, books, topiary, bowl } from './boutique.mjs'
-import { twinSconce, gardenArch } from './bistro.mjs'
-import { archWindow } from './windows.mjs'
+import { at, times, sides, hydrangeas, candle, books, bowl } from './boutique.mjs'
+import { twinSconce, gardenArch, cushion } from './bistro.mjs'
+import { sashWindow, leafPrint, creamVelvet, greenLeafPrint } from './tearoom.mjs'
 import { stack, porcelainLamp, hallSconce } from './hall.mjs'
 import { plate, POWDER } from './restrooms.mjs'
-import { runner, feature, joinery, wainscot, hallBase, hallRail } from './millwork.mjs'
+import { runner, feature, joinery, wainscot, hallRail, hallField, ring, FRAME, FRAMEWIDE } from './millwork.mjs'
 
 // The Welcome Gallery: a broad, daylit promenade. Rugs, ceiling bays and
 // seating break its length into rooms, and arched glass looks into the Boutique
@@ -88,41 +88,90 @@ function drum(x, z = 3.12, r = 0.3) {
   for (const [h, k] of [[-0.142, 1.012], [0.132, 0.942]]) F.lathe(0, 0, z + h, [[r * k, 0], [r * k + 0.004, 0.003], [r * k + 0.002, 0.014], [r * k * 0.97, 0.014]], brass, 36)
   F.light(0, 0, z - 0.22, 5.6, 6)
 }
-function endWall(x, turn, daylight, styled) {
-  const F = at(x, CENTER, turn)
-  F.box(0, 0.09, 1.72, SOUTH - NORTH, 0.2, 3.44, joinery)
-  const half = (SOUTH - NORTH) / 2
-  hallBase(F, -half, half, 0.19)
-  wainscot(F, -0.95, 0.95, 0.19, 0.555)
+// A built-in seat the full width of the hallway: a panelled white base and a long velvet
+// cushion, 18 inches from the floor, with the window rising straight from it.
+const SEAT = 0.457
+function windowSeat(F, w, wall) {
+  const deep = 0.52,
+    front = wall + deep,
+    v = wall + deep / 2
+  F.solid(0, v, w, deep)
+  F.box(0, v - 0.01, 0.18, w, deep - 0.02, 0.36, joinery)
+  F.box(0, front - 0.004, 0.045, w, 0.024, 0.09, joinery)
+  F.box(0, front - 0.007, 0.096, w, 0.016, 0.012, joinery)
+  const n = 3,
+    each = (w - 0.12) / n
+  times(n, (i) => {
+    const u = (i - 1) * each
+    for (const [k, t, d] of [[0, 0.018, 0.014], [0.018, 0.009, 0.008]])
+      for (const s of sides) {
+        F.box(u + s * (each / 2 - 0.04 - k), front - 0.01 + d / 2, 0.228, t, d, 0.17 - 2 * k, joinery)
+        F.box(u, front - 0.01 + d / 2, 0.228 + s * (0.085 - k - t / 2), each - 0.08 - 2 * k, d, t, joinery)
+      }
+  })
+  F.box(0, v + 0.008, 0.368, w, deep + 0.016, 0.026, joinery)
+  F.box(0, front + 0.004, 0.35, w, 0.012, 0.012, joinery)
+  F.padded(0, v + 0.004, SEAT - 0.039, w - 0.03, deep - 0.012, 0.082, velvet, 0, 0.12)
+  F.sheet(20, 8, (i, j) => [(i - 0.5) * (w - 0.075), v + 0.004 + (j - 0.5) * (deep - 0.05), SEAT + 0.001 + 0.007 * (1 - (2 * i - 1) ** 6) * (1 - (2 * j - 1) ** 4)], velvet, () => [0, 0, 1])
+  for (const z of [SEAT - 0.012, SEAT - 0.068]) F.cord([[-w / 2 + 0.05, front - 0.004, z], [w / 2 - 0.05, front - 0.004, z]], 0.0045, shade(velvet, 0.86), 6)
   for (const s of sides) {
+    cushion(F, s * (w / 2 - 0.27), wall + 0.15, SEAT - 0.008, 0.46, creamVelvet, s * -0.3, 0.3)
+    cushion(F, s * (w / 2 - 0.52), wall + 0.22, SEAT - 0.008, 0.38, s < 0 ? leafPrint : greenLeafPrint, s * -0.18, 0.34)
+  }
+}
+function endWall(x, turn, daylight) {
+  const F = at(x, CENTER, turn)
+  const half = (SOUTH - NORTH) / 2
+  // One finely divided face of paint, so the light falls evenly across it.
+  const paint = (u0, u1, z0, z1) => F.sheet(Math.ceil((u1 - u0) / 0.09), Math.ceil((z1 - z0) / 0.09), (i, j) => [u0 + (u1 - u0) * i, 0.1925, z0 + (z1 - z0) * j], hallField, () => [0, 1, 0])
+  if (daylight) {
+    // The wall is cut away for a real window, set back inside it.
+    // The wall is the beige of the side panels. The casing, wainscot and seat are white.
+    for (const s of sides) {
+      F.box((s * (half + 0.88)) / 2, 0.09, 1.72, half - 0.88, 0.2, 3.44, hallField)
+      paint(...(s < 0 ? [-half, -0.9] : [0.9, half]), 0.9, 3.06)
+      F.box(s * 0.913, 0.2, 1.76, 0.066, 0.024, 2.6, joinery)
+      F.box(s * 0.953, 0.206, 1.785, 0.02, 0.036, 2.65, joinery)
+    }
+    F.box(0, 0.2, 3.095, 1.9, 0.024, 0.07, joinery)
+    F.box(0, 0.206, 3.14, 1.926, 0.036, 0.02, joinery)
+    F.box(0, 0.212, 3.158, 1.97, 0.052, 0.018, joinery)
+    F.box(0, 0.09, (SEAT - 0.04) / 2, 1.76, 0.2, SEAT - 0.04, joinery)
+    F.box(0, 0.09, 3.25, 1.76, 0.2, 0.38, hallField)
+    paint(-half, half, 3.06, 3.44)
+  } else {
+    // The side walls' millwork carries on above the cushions: a row of low panels, the chair
+    // rail, then one wide panel for the mirror between two slim ones.
+    F.box(0, 0.09, 1.72, SOUTH - NORTH, 0.2, 3.44, joinery)
+    F.box(0, 0.2, 0.67, SOUTH - NORTH, 0.02, 0.52, joinery)
+    const each = (2 * half - 0.12) / 3
+    for (const i of [-1, 0, 1]) ring(F, i * each - each / 2 + 0.04, i * each + each / 2 - 0.04, 0.525, 0.85, 0.21, FRAME, joinery)
+    hallRail(F, -half, half, 0.19)
+    F.sheet(60, 82, (i, j) => [(i - 0.5) * 1.5, 0.1955, 1.13 + 2.06 * j], hallField, () => [0, 1, 0])
+    ring(F, -0.8, 0.8, 1.1, 3.22, 0.19, FRAMEWIDE, joinery)
+    for (const s of sides) ring(F, s * 1.0125 - 0.1225, s * 1.0125 + 0.1225, 1.1, 3.22, 0.19, FRAME, joinery)
+  }
+  if (daylight) for (const s of sides) {
     const [p, q] = s < 0 ? [-half, -0.95] : [0.95, half]
     wainscot(F, p, q, 0.19)
     hallRail(F, p, q, 0.19)
   }
   const W = at(x - Math.sin(turn) * 0.19, CENTER, turn)
-  if (daylight) archWindow(W, daylight, { half: 0.88, base: 0.62, spring: 2.18, rise: 0.88 })
-  else gardenArch(W, material('f5f5f0', 21), { half: 0.88, base: 0.62, spring: 2.18, rise: 0.88, rows: 7 })
-  W.box(0, 0.07, 0.575, 2.0, 0.17, 0.04, material('ffffff', 17))
-  if (daylight) W.light(0, 0.5, 2.1, 8.7, 6.8, 1)
-  else W.light(0, 0.9, 2.5, 2, 4.4)
-  if (!styled) return
-  // Round table with a tall arrangement: the view at the end of the walk.
-  W.solid(0, 0.62, 0.66, 0.66)
-  W.lathe(0, 0.62, 0, [[0.25, 0], [0.25, 0.02], [0.05, 0.07], [0.036, 0.12], [0.036, 0.6], [0.09, 0.68], [0.09, 0.7]], brass, 28)
-  W.lathe(0, 0.62, 0.7, [[0, 0], [0.33, 0], [0.336, 0.012], [0.33, 0.032], [0.2, 0.032], [0, 0.032]], marble, 44)
-  hydrangeas(W, 0, 0.62, 0.732, 0.95, 11)
-  for (const s of sides) {
-    W.solid(s * 0.94, 0.33, 0.36, 0.36)
-    topiary(W, s * 0.94, 0.33, 0, 2.6)
-  }
+  if (daylight) sashWindow(F, 0, 1.76, { sill: SEAT, head: 3.06, glass: 0.086, face: 0.19, daylight, linen: material('858b70', 6) })
+  else gardenArch(W, material('f5f5f0', 21), { half: 0.54, base: 1.36, spring: 2.32, rise: 0.54, rows: 3, bars: 1 })
+  if (daylight) W.light(0, 0.95, 1.9, 2.9, 5.5, 1)
+  else W.light(0, 1.1, 1.7, 0.8, 4)
+  windowSeat(F, SOUTH - NORTH, 0.19)
 }
 
 export function gallery({ daylight }) {
   times(10, (i) => {
     const x = i < 9 ? BAY * (i + 0.5) : 50.4
     // One long runner passes the Salon doorway without a break.
-    if (i < 8) rug(x)
-    else if (i === 8) runner(at(47.7, CENTER), 0, 0, 8.1, 1.42)
+    // The first and last stop short of the window seats.
+    if (!i) runner(at(3.03, CENTER), 0, 0, 3.84, 1.42)
+    else if (i < 8) rug(x)
+    else if (i === 8) runner(at(47.38, CENTER), 0, 0, 7.46, 1.42)
     drum(x)
     if (!i) return
     // Shallow beams mark each bay without narrowing the walk.
@@ -131,7 +180,7 @@ export function gallery({ daylight }) {
     F.box(0, 0, 3.725, 0.2, SOUTH - NORTH, 0.07, white)
   })
   ;[4.4, 10.2, 21.6, 33.35, 42.6, 49.9].forEach(console_)
-  for (const x of [2.2, 7.03, 18.95, 27, 33.35]) bench(x)
+  for (const x of [7.03, 18.95, 27, 33.35]) bench(x)
   bench(46.25, 1.9)
   const north = at(27, NORTH)
   for (const x of [13.4, 19.2, 31.2]) twinSconce(north, x - 27)
@@ -149,7 +198,7 @@ export function gallery({ daylight }) {
     }
   for (const s of sides) hallSconce(south, 27 - 46.25 + s * 1.36, 0.002)
   south.light(27 - 46.25, 0.8, 2.7, 0.7, 2.4)
-  endWall(0.075, -pi / 2, daylight, true)
-  // The Scullery passes behind the other end, so it has a mirror in the same arch, not a window.
-  endWall(52.125, pi / 2, null, false)
+  endWall(0.075, -pi / 2, daylight)
+  // The Scullery passes behind the other end, so it has a mirror above its seat, not a window.
+  endWall(52.125, pi / 2, null)
 }

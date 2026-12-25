@@ -16,12 +16,12 @@ export function logo(F, u, v, z, high) {
 }
 
 // The Concierge and the glass walls it shares with the Boutique and the Bistro.
-// All three rooms use the same aged bronze window frames, green joinery, white marble,
+// All three rooms use the same white windows, green joinery, white marble,
 // brass and hydrangeas, because they are always seen together.
 const white = material('f0eee4', 16),
   marble = material('ffffff', 23),
   clear = material('ffffff', 22),
-  sash = material('1e1d1c', 3),
+  sash = material('7b5d40', 3),
   paint = material('7c806a', 6),
   brass = material('cbb584', 3),
   agedBrass = material('a58c60', 3),
@@ -72,7 +72,7 @@ export function pull(F, u, v, z = 1.12, tall = 0.62) {
 }
 // Floor-to-ceiling glass between the Concierge and a public room. The pair of
 // doors stands open by day and closes the room off outside its hours.
-export function glassWall(x, turn, name) {
+export function glassWall(x, turn, name, flat = false) {
   const F = at(x, 38.45, turn),
     end = 2.55,
     door = 1
@@ -84,6 +84,20 @@ export function glassWall(x, turn, name) {
     glazed(F, from, to, 3, { frame: white })
     F.box(s * door, 0, CEILING / 2, 0.075, 0.1, CEILING, white)
     F.solid((s * (end + door)) / 2, 0, end - door, 0.1)
+    if (flat) {
+      // Door leaf, swung all the way back against the fixed glass, clear of the seating.
+      const [p, q] = s < 0 ? [-door - 0.98, -door - 0.04] : [door + 0.04, door + 0.98],
+        v = 0.135,
+        grip = s * (door + 0.925)
+      glazed(F, p, q, 2, { v, top: CEILING - 0.05, depth: 0.045, frame: white })
+      F.solid((p + q) / 2, 0.12, 0.94, 0.12)
+      for (const t of sides) {
+        pull(F, grip, v + t * 0.062)
+        for (const k of sides) F.box(grip, v + t * 0.035, 1.12 + k * 0.24, 0.012, 0.055, 0.012, brass)
+      }
+      for (const z of [0.25, 1.35, 2.5, 3.6]) F.tube(s * (door + 0.02), 0.085, z, 0.011, 0.11, brass, 0.011, 10)
+      continue
+    }
     // Door leaf, folded back at a right angle into the room.
     glazed(F, 0.045, 0.985, 2, { v: s * (door - 0.055), along: false, top: CEILING - 0.05, depth: 0.045, frame: white })
     F.solid(s * (door - 0.055), 0.52, 0.06, 0.94)
@@ -97,22 +111,48 @@ export function glassWall(x, turn, name) {
   F.box(0, 0, 0.004, 2 * door, 0.1, 0.008, agedBrass)
   letters(F, name, 1.775, -0.036, 1.655, 0.094, brass, -1)
 }
-// The street entrance: a full-height pair of black doors with side lights.
+// The street entrance: an arched pair of bronze doors between side lights, all under one arch.
 export function frontDoor(x, daylight) {
   const F = at(x, 41.3, pi),
     half = 1.25,
-    v = 0.17
+    spring = 2.2,
+    v = 0.17,
+    face = 0.31,
+    arch = (u, r = half) => spring + Math.sqrt(Math.max(0, r * r - u * u)),
+    round = (n, r, f, col, normal) => F.sheet(n, 1, (i, j) => { const q = i * pi; return f(-Math.cos(q), Math.sin(q), j, r) }, col, normal)
   for (const s of sides) {
     F.box(s * (half + 0.11), 0.17, CEILING / 2, 0.22, 0.34, CEILING, white)
     F.box(s * (half + 0.11), 0.18, 0.15, 0.24, 0.36, 0.3, white)
-    F.box(s * (half + 0.11), 0.18, 3.5, 0.24, 0.36, 0.05, white)
-    glazed(F, s < 0 ? -half : 0.94, s < 0 ? -0.94 : half, 1, { v, glass: daylight })
-    glazed(F, s < 0 ? -0.93 : 0.004, s < 0 ? -0.004 : 0.93, 2, { v: v + 0.012, top: CEILING - 0.05, glass: daylight, stile: 0.034 })
+    // A stepped capital where the arch springs.
+    F.box(s * (half + 0.11), 0.18, spring - 0.03, 0.24, 0.37, 0.06, white)
+    F.box(s * (half + 0.11), 0.18, spring - 0.075, 0.23, 0.355, 0.03, white)
+  }
+  // The wall above the arch, its underside, and a moulding that follows the curve.
+  F.sheet(64, 6, (i, j) => { const u = -Math.cos(i * pi) * half; return [u, face, arch(u) + (CEILING - arch(u)) * j] }, white, () => [0, 1, 0])
+  F.sheet(64, 2, (i, j) => { const q = i * pi; return [-Math.cos(q) * half, 0.1 + (face - 0.1) * j, spring + Math.sin(q) * half] }, white, (i) => [Math.cos(i * pi), 0, -Math.sin(i * pi)])
+  for (const [r0, r1, d] of [[half, half + 0.13, 0.358], [half + 0.035, half + 0.115, 0.368], [half + 0.09, half + 0.115, 0.378]]) {
+    F.sheet(64, 1, (i, j) => { const q = i * pi, r = r0 + (r1 - r0) * j; return [-Math.cos(q) * r, d, spring + Math.sin(q) * r] }, white, () => [0, 1, 0])
+    for (const [r, s] of [[r0, -1], [r1, 1]]) F.sheet(64, 1, (i, j) => { const q = i * pi; return [-Math.cos(q) * r, face + (d - face) * j, spring + Math.sin(q) * r] }, white, (i) => [-Math.cos(i * pi) * s, 0, Math.sin(i * pi) * s])
+  }
+  F.box(0, 0.35, spring + half + 0.075, 0.17, 0.09, 0.23, white)
+  // Bronze: upright bars run up into the arch, and level bars stop at it.
+  const R = half - 0.02,
+    upright = (u, w, d, z0 = 0.012) => F.box(u, v, (z0 + arch(u, R)) / 2, w, d, arch(u, R) - z0, sash),
+    reach = (z) => (z <= spring ? R : Math.sqrt(Math.max(0, R * R - (z - spring) ** 2))),
+    level = (z, h, d) => F.box(0, v, z, 2 * reach(z), d, h, sash)
+  for (const s of sides) {
+    upright(s * (half - 0.018), 0.036, 0.09)
+    upright(s * 0.94, 0.05, 0.075)
+    upright(s * 0.022, 0.036, 0.075)
+    upright(s * 0.49, 0.018, 0.04)
     pull(F, s * 0.036, v + 0.085, 1.14, 0.95)
     for (const k of sides) F.box(s * 0.036, v + 0.06, 1.14 + k * 0.38, 0.012, 0.05, 0.012, brass)
   }
-  F.box(0, 0.11, CEILING / 2, 2 * half, 0.02, CEILING, sash)
-  F.box(0, v, CEILING - 0.018, 2 * half, 0.09, 0.036, sash)
+  F.cord(Array.from({ length: 65 }, (_, i) => { const q = (i / 64) * pi; return [-Math.cos(q) * R, v, spring + Math.sin(q) * R] }), 0.028, sash, 10)
+  F.box(0, v, 0.12, 2 * R, 0.07, 0.216, sash)
+  for (let i = 1; i < 7; i++) level(0.23 + i * 0.4925, 0.018, 0.04)
+  F.sheet(16, 12, (i, j) => { const u = (i * 2 - 1) * R; return [u, v, 0.23 + (arch(u, R) - 0.23) * j] }, daylight, () => [0, 1, 0])
+  F.box(0, 0.09, spring / 2, 2 * half, 0.02, spring, sash)
   F.box(0, v + 0.03, 0.006, 2 * half, 0.16, 0.012, agedBrass)
   // Coir mat let into the oak floor.
   F.box(0, 0.78, 0.004, 1.9, 0.8, 0.008, agedBrass)
@@ -321,7 +361,7 @@ function clerkChair(x, y) {
 
 export function concierge({ art, tree, daylight }) {
   glassWall(24, pi / 2, 'The Boutique')
-  glassWall(30, -pi / 2, 'The Bistro')
+  glassWall(30, -pi / 2, 'The Bistro', true)
   frontDoor(27, daylight)
   foundingWall()
   // Everything is centred between the Boutique and the Bistro.

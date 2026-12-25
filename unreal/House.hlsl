@@ -335,6 +335,47 @@ if(style==56){
  c*=1.+nearby*(.15*(loop-.5)-.20*f.y*f.y*4.-.05*smoothstep(.34,.5,f.x)+.06);
  c*=1.+(.4+.6*nearby)*(.07*(yarn-.5)+.09*(slub-.5));
 }
+// A watercolor leaf print in three greens with a little honey. 58 is on cream, 60 on green.
+if(style==58||style==60){
+ bool night=style==60;
+ float3 motif=float3(1.,1.,1.);
+ for(int k=0;k<4;k++){
+  float layer=float(k);
+  float turn=.45+layer*1.9;
+  float ct=cos(turn);
+  float st=sin(turn);
+  float2 g=float2(q.x*ct-q.y*st,q.x*st+q.y*ct)/(.060-.005*layer)+layer*float2(.37,.71);
+  float2 cell=floor(g);
+  float2 f=frac(g)-.5;
+  float each=frac(sin(dot(cell+layer*7.3,float2(12.9,78.2)))*4375.85);
+  float tone=frac(sin(dot(cell+layer*3.1,float2(39.3,11.1)))*2718.28);
+  float3 dye=float3(.50,.57,.38);
+  if(tone>.40)dye=float3(.72,.77,.61);
+  if(tone>.68)dye=float3(.34,.41,.25);
+  if(tone>.86)dye=float3(.88,.74,.52);
+  if(night){dye=float3(1.55,1.48,1.60);if(tone>.45)dye=float3(2.25,1.80,1.95);if(tone>.8)dye=float3(.70,.72,.70);}
+  float mask=0.;
+  for(int b=0;b<3;b++){
+   float a=(each-.5)*2.6-turn+(float(b)-1.)*.60;
+   float ca=cos(a);
+   float sa=sin(a);
+   float body=(each-.5)*2.6-turn;
+   float2 root=f-float2(sin(body),-cos(body))*.36;
+   float2 l=float2(root.x*ca+root.y*sa,root.y*ca-root.x*sa);
+   float t=clamp(l.y/(b==1?.76:.58),0.,1.);
+   float half_=.125*sin(3.14159*t)*(1.25-.5*t);
+   mask=max(mask,1.-smoothstep(half_*.72,half_+.004,abs(l.x)+(l.y<0.||t>=1.?1.:0.)));
+  }
+  float wash=.86+.24*frac(sin(dot(cell,float2(7.7,51.3)))*911.7)+.10*sin(q.x*210.+q.y*170.);
+  motif=lerp(motif,dye*wash,mask*(night?.62:.86));
+ }
+ c*=motif*(1.+.06*grit+.06*rim);
+}
+// Short velvet: soft clouds where the pile has been brushed, and a pale edge.
+if(style==59){
+ float cloud=sin(q.x*21.+2.2*sin(q.y*15.))*sin(q.y*18.+1.7*sin(q.x*12.));
+ c*=(1.+.055*cloud+.05*grit)*(1.+.24*rim);
+}
 // A mosaic of penny rounds: about half soft white, the rest pale sage, leaf and deep green, on white grout.
 if(style==57){
  float2 g=q/.030;

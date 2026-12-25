@@ -114,16 +114,6 @@ export function fitOut({
     frame(x, y + 0.026, z, w - height * 0.4, h - height * 0.4, height * 0.055, gold)
     serif(label, x, y + 0.0255, z, height, inlay)
   }
-  // Lined linen drapery on a brass rod, clear of the glass and its fanlight.
-  function drapery(x) {
-    for (const s of sides)
-      for (let i = 0; i < 6; i++) {
-        const u = x + s * (1.215 + i * 0.058)
-        tube(u, 0.235 + (i % 2) * 0.03, 1.735, 0.042, 3.33, linen, 0.034, 10)
-      }
-    rod([x - 1.66, 0.25, 3.43], [x + 1.66, 0.25, 3.43], 0.026, gold)
-    for (const s of sides) ball(x + s * 1.68, 0.25, 3.43, 0.034, 0.034, 0.034, gold)
-  }
   function arrivals() {
     reseed(4153873954)
     // The two call booths flank the central meeting table.
@@ -159,11 +149,7 @@ export function fitOut({
     for (const s of sides) box(x + s * (r + 0.067), y, (z + top) / 2, 0.136, 0.184, z - top, c)
     box(x, y, top, 2 * r + 0.312, 0.337, 0.097, c)
   }
-  function exercise() {
-    for (const x of [16, 19.7, 23.4, 27.6, 30.75, 33.9]) drapery(x)
-  }
   backOfHouse({ daylight })
   scullery(daylight)
   arrivals()
-  exercise()
 }

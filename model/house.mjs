@@ -2,6 +2,7 @@ import { layout } from '../public/rooms.js'
 import { restrooms, POWDER, REST, PUBLIC } from './restrooms.mjs'
 import { fitOut } from './interiors.mjs'
 import { bistro } from './bistro.mjs'
+import { shadedWindow } from './tearoom.mjs'
 import { kitchen } from './kitchen.mjs'
 import { support } from './support.mjs'
 import { boutique, at, apart } from './boutique.mjs'
@@ -70,7 +71,7 @@ const bronze = material('a58c60', 3),
 const mirror = material('f5f5f0', 21),
   silk = material('dcd8ce', 6),
   petal = material('fffdf6')
-// Window sash is black, from windows.mjs. No other near-black outside the fireboxes.
+// Window sash is white, from tearoom.mjs. The front doors and the Caldarium's are bronze.
 const enamel = material('f1ede4')
 const maple = material('ecd6b2', 2)
 const sides = [-1, 1]
@@ -201,44 +202,17 @@ function tree(x, y, k = 1) {
 const DEEP = 0.235
 const rearBays = [2, 5.3, 8.6, 11.9, 16, 19.7, 23.4, 27.6, 30.75, 33.9, 38.5, 44.52]
 const streetBays = [2, 5.4, 8.8, 12.2, 15.6, 19, 22.1, 27, 32, 35.5, 39, 42.5, 45.87]
-function windowBay(x, y, width, dir, thermal = false, bar = false) {
-  const r = width / 2
-  // Along the street every window starts at the height of the Bistro's marble bar.
-  const sill = thermal ? 0.279 : bar ? 1.13 : 0.395
-  const spring = thermal ? 3.52 : 2.272
-  const rise = thermal ? 1.322 : 1.023
-  const h = spring - sill
-  // The window sits deep in the wall, nine inches behind its face, with plain plaster returns
-  // and no casing. y is the middle of the wall.
-  const turn = dir > 0 ? 0 : pi,
-    W = at(x, y, turn),
-    F = at(x, y - dir * DEEP, turn),
-    face = 0.0765,
-    glass = 0.032 - DEEP,
-    curve = (i, k = 0) => [-Math.cos(i * pi) * (r + k), spring + Math.sin(i * pi) * (rise + k)]
-  W.sheet(6, 6, (i, j) => [(i - 0.5) * width, glass, sill + h * j], daylight, () => [0, 1, 0])
-  W.sheet(40, 2, (i, j) => { const [u, z] = curve(i); return [u * j, glass, spring + (z - spring) * j] }, daylight, () => [0, 1, 0])
-  // The returns, and the face of the wall cut to the curve above them.
-  for (const s of sides) {
-    W.sheet(3, 8, (i, j) => [s * (r - 0.003), glass + (face + 0.001 - glass) * i, sill - 0.04 + (h + 0.04) * j], whitePaint, () => [-s, 0, 0])
-    W.sheet(1, 12, (i, j) => [s * (r - 0.003 + 0.015 * i), face + 0.001, sill - 0.04 + (3.7 - sill + 0.04) * j], taupe, () => [0, 1, 0])
-  }
-  W.sheet(48, 3, (i, j) => { const [u, z] = curve(i, -0.003); return [u, glass + (face + 0.001 - glass) * j, z] }, whitePaint, (i) => {
-    const [a, b] = [Math.cos(i * pi) / r, -Math.sin(i * pi) / rise], m = Math.hypot(a, b)
-    return [a / m, 0, b / m]
-  })
-  W.sheet(48, 5, (i, j) => { const [u, z] = curve(i, -0.003); return [u, face + 0.001, z + (spring + rise + 0.03 - z) * j] }, taupe, () => [0, 1, 0])
-  // A slim black frame against the returns.
-  vault(x, y - dir * (DEEP - 0.062), spring, 0.05, rise - 0.03, r - 0.03, 0.028, ironBlack, false)
-  for (const s of sides) box(x + s * (r - 0.016), y - dir * (DEEP - 0.062), (sill + spring) / 2, 0.028, 0.05, h, ironBlack)
-  sashBars(F, r - 0.02, sill, spring)
-  fanBars(F, r - 0.02, spring, rise - 0.02)
-  // A stone sill between the returns, just proud of the wall.
-  W.box(0, (glass + 0.1) / 2, sill - 0.03, width - 0.004, 0.1 - glass, 0.06, whiteStone)
+// Street and garden windows: white standard sashes with roman shades, set deep in the wall.
+const sageLinen = material('858b70', 6),
+  flax = material('e2d9c4', 6)
+function windowBay(x, y, width, dir) {
+  const street = dir < 0,
+    sill = street ? 1.13 : 0.395
+  shadedWindow(x, y, width, { deep: DEEP, sill, daylight, field: taupe, linen: street ? sageLinen : flax, turn: street ? pi : 0 })
   // A plain white band joins the sill to the chair rail in the Boutique.
-  if (bar && x < 25) W.box(0, face + 0.004, sill - 0.1, width + 0.02, 0.012, 0.09, whitePaint)
+  if (street && x < 25) at(x, y, pi).box(0, 0.0805, sill - 0.1, width + 0.02, 0.012, 0.09, whitePaint)
   // Daylight comes from the opening itself, so it grazes the wall around the window.
-  light(x, y + dir * 0.2, 2.3, 9.2, 6.8, 1)
+  light(x, y + dir * 0.2, 2.1, street && x > 30 ? 8.6 : 9.2, 6.8, 1)
 }
 // Arched clear glass between two rooms: the street window again, with the same panes,
 // sash, fan and arch. The lowest row of panes gives way to panelling behind the seats.
@@ -287,15 +261,15 @@ function transom(x, y, w) {
     mid = (z0 + z1) / 2,
     F = at(x, y)
   feature(at(x, y, pi), 'cap', 0, 0.08, w, z0, z1)
-  // White casing on both faces, a slim black sash and upright divided panes.
+  // White casing on both faces, a slim white sash and upright divided panes.
   for (const s of sides) {
     F.box(s * (w / 2 + 0.012), 0, mid, 0.056, 0.2, z1 - z0 + 0.08, whitePaint)
-    F.box(s * (w / 2 - 0.028), 0, mid, 0.024, 0.06, z1 - z0 - 0.032, ironBlack)
+    F.box(s * (w / 2 - 0.028), 0, mid, 0.024, 0.06, z1 - z0 - 0.032, whitePaint)
   }
   for (const z of [z0 - 0.012, z1 + 0.012]) F.box(0, 0, z, w - 0.032, 0.2, 0.056, whitePaint)
-  for (const z of [z0 + 0.028, z1 - 0.028]) F.box(0, 0, z, w - 0.032, 0.06, 0.024, ironBlack)
+  for (const z of [z0 + 0.028, z1 - 0.028]) F.box(0, 0, z, w - 0.032, 0.06, 0.024, whitePaint)
   const n = Math.round(w / 0.36)
-  repeat(n - 1, (i) => F.box(-w / 2 + ((i + 1) * w) / n, 0, mid, 0.017, 0.04, z1 - z0 - 0.07, ironBlack))
+  repeat(n - 1, (i) => F.box(-w / 2 + ((i + 1) * w) / n, 0, mid, 0.017, 0.04, z1 - z0 - 0.07, whitePaint))
   F.sheet(4, 1, (i, j) => [(i - 0.5) * (w - 0.06), 0, z0 + 0.03 + j * (z1 - z0 - 0.06)], material('ffffff', 22), () => [0, 1, 0])
 }
 // Continuous partitions. Gaps correspond to the walkable connections in the plan.
@@ -582,15 +556,12 @@ function shell() {
       0,
       0.19,
     )
-    // Penny rounds in soft white and three greens run through the whole Bistro and its kitchen,
-    // inside one dark green border with a fine brass line where it meets the Concierge's oak.
+    // The Bistro has the same oak herringbone as the Concierge. Penny rounds start behind the
+    // counter wall, where the floor is washed down.
     if (id === 2) {
-      box(x + w / 2, y + h / 2, 0.003, w, h, 0.006, material('f8f5ef', 57))
-      const [a, b, c, d] = [x + 0.16, x + w - 0.08, y + 0.13, y + h - 0.13],
-        deep = material('6b8a62', 46)
-      for (const v of [c + 0.06, d - 0.06]) box((a + b) / 2, v, 0.0045, b - a, 0.12, 0.007, deep)
-      box(a + 0.06, (c + d) / 2, 0.0049, 0.12, d - c, 0.007, deep)
-      box(x + 0.02, (c + d) / 2, 0.005, 0.012, d - c, 0.008, material('cbb584', 3))
+      const a = 47.34,
+        b = x + w
+      box((a + b) / 2, y + h / 2, 0.003, b - a, h, 0.006, material('f8f5ef', 57))
     }
     if (id === 15) continue
     // The gathering rooms have coffers, drawn in coffers.mjs, under a higher ceiling.
@@ -630,7 +601,7 @@ function shell() {
     }
   }
   for (const x of rearBays) windowBay(x, 0, 2.18, 1)
-  for (const x of streetBays) if (x !== 27) windowBay(x, 41.3, 2.32, -1, false, true)
+  for (const x of streetBays) if (x !== 27) windowBay(x, 41.3, 2.32, -1)
 }
 
 function cushion(x, y, z, w, d, h, c) {
@@ -774,7 +745,7 @@ function arrival() {
   reseed(1541844536)
   // Behind the counter: the public restrooms through the arch, and a small kitchen that opens
   // to the staff side of the counter at one end and to the Scullery at the other.
-  east(47.34, 35.6, 41.3, [[36.84, 1.2], [40.6, 0.84, 'members']], cream)
+  east(47.34, 35.6, 41.3, [[36.24, 0.92, 'members'], [40.66, 0.84, 'members']], cream)
   east(50.7, 35.6, 39.9, [], cream)
   north(39.9, 47.34, 50.7, [], cream)
   north(PUBLIC.y0, 47.34, 50.7, PUBLIC.doors.map((x) => [x, 0.95, 'square']), whitePaint)

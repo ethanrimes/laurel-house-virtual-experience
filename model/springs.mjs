@@ -1,6 +1,6 @@
 import { material, shade, padded, vault, box, solid, light, pi } from './mesh.mjs'
 import { at, times, sides, vary, smooth, hydrangeas, branches, folded, robe } from './boutique.mjs'
-import { glassVase, cushion } from './bistro.mjs'
+import { glassVase, cushion, teapot, teacup, teaStand } from './bistro.mjs'
 import { sideTable, votive, downlight, curtain } from './suites.mjs'
 import { oliveTree } from './parlors.mjs'
 import { pull } from './concierge.mjs'
@@ -16,10 +16,13 @@ const travertine = material('f4f0e9', 15),
   tile = material('6b8a62', 26),
   // Penny rounds in the same green glass as the tall wall tile.
   penny = material('6b8a62', 46),
-  timber = material('b4946c', 24),
+  // The heated loungers: penny rounds in three lighter greens.
+  paleRounds = material('6b8a62', 54),
+  // Planters and the great urn: smooth cream glaze.
+  glazed = material('f3eee0', 16),
   welting = material('5f6a45', 6),
-  throwBeige = material('fbf3e4', 48),
-  throwPlain = material('fff1d8', 6),
+  throwGreen = material('56684a', 48),
+  throwEdge = material('4b5b3f', 6),
   pillowBeige = material('fbf4e6', 6),
   drapery = material('fffaf1', 6),
   cedar = material('ffd3a8', 27),
@@ -32,6 +35,7 @@ const travertine = material('f4f0e9', 15),
   brass = material('cbb584', 3),
   agedBrass = material('a58c60', 3),
   walnut = material('80644a', 2),
+  marble = material('ffffff', 23),
   linen = material('f4ecdf', 6),
   sheet = material('fcf9f2', 6),
   taupe = material('d9cbb8', 6),
@@ -131,10 +135,23 @@ function jarTree(F, u, v, k = 1, tree = 1.3, pot = weathered) {
   oliveTree(F, u, v, tree, { pot: false, base: 0.76 * k })
 }
 // A round wood planter with two brass bands, holding an olive tree.
+// A fluted cream planter on a turned foot, with a band of brass laurel leaves below the rim.
 function planter(F, u, v, tree = 1.3, k = 1) {
   F.solid(u, v, 0.52 * k, 0.52 * k)
-  F.lathe(u, v, 0, [[0.2, 0], [0.206, 0.012], [0.262, 0.46], [0.266, 0.5], [0.24, 0.5], [0.232, 0.44]].map((q) => q.map((m) => m * k)), timber, 40)
-  for (const [r, h] of [[0.2195, 0.1], [0.253, 0.37]]) F.lathe(u, v, h * k, [[r * k, 0], [(r + 0.006) * k, 0.003], [(r + 0.0085) * k, 0.024], [(r + 0.003) * k, 0.027]], brass, 40)
+  const T = 2 * pi,
+    lathe = (list, col = glazed, n = 44) => F.lathe(u, v, 0, list.map((q) => q.map((m) => m * k)), col, n)
+  lathe([[0.185, 0], [0.19, 0.01], [0.19, 0.035], [0.17, 0.045], ...smooth([[0.15, 0.055], [0.14, 0.075], [0.165, 0.1]], 3)])
+  F.sheet(144, 10, (i, j) => {
+    const r = (0.165 + 0.083 * Math.sin((Math.min(1, Math.max(0, j)) * pi) / 2.15) - 0.0075 * Math.abs(Math.sin(i * pi * 24))) * k
+    return [u + Math.cos(i * T) * r, v + Math.sin(i * T) * r, (0.1 + 0.29 * j) * k]
+  }, glazed, (i) => [Math.cos(i * T), Math.sin(i * T), -0.15])
+  lathe([[0.247, 0.388], [0.252, 0.392], [0.252, 0.455], [0.268, 0.468], [0.272, 0.482], [0.268, 0.5], [0.24, 0.5], [0.232, 0.44]])
+  for (const h of [0.396, 0.45]) lathe([[0.2525, h - 0.003], [0.256, h], [0.2525, h + 0.003]], brass)
+  times(30, (i) => {
+    const a = (i / 30) * T,
+      p = (t, h) => [u + Math.cos(a + t) * 0.254 * k, v + Math.sin(a + t) * 0.254 * k, h * k]
+    for (const w of sides) F.cord([p(0, 0.423), p(0.09, 0.423 + w * 0.009), p(0.17, 0.423 + w * 0.016)], 0.0058 * k, brass, 5, 0.35)
+  })
   F.lathe(u, v, 0.45 * k, [[0.236 * k, 0], [0, 0.012]], soot, 20)
   oliveTree(F, u, v, tree, { pot: false, base: 0.45 * k })
 }
@@ -163,11 +180,11 @@ function lounger(F, u, v, w = 0.74) {
     return [0, 1].map((m) => line[k][m] + (line[k + 1][m] - line[k][m]) * (t - k))
   }
   F.solid(u, v + 0.96, w, 1.92)
-  // One green from head to foot. The heat shows as a soft glow of light on the glass.
+  // Mixed light greens from head to foot. The heat shows as a soft glow of light on the glass.
   F.sheet(8, 60, (i, j) => {
     const [a, z] = curve(j)
     return [u + (i - 0.5) * w, v + a, z]
-  }, penny, () => [0, 0.45, 1])
+  }, paleRounds, () => [0, 0.45, 1])
   for (const s of sides) F.cord(Array.from({ length: 34 }, (_, k) => {
     const [a, z] = curve(0.03 + (k / 33) * 0.9)
     return [u + s * (w / 2 + 0.004), v + a, z - 0.035]
@@ -177,35 +194,31 @@ function lounger(F, u, v, w = 0.74) {
     F.sheet(50, 4, (i, j) => {
       const [a, z] = curve(i)
       return [u + (s * w) / 2, v + a, 0.06 + (z - 0.06) * j]
-    }, penny, () => [s, 0, 0])
-  F.sheet(4, 4, (i, j) => [u + (i - 0.5) * w, v, 0.06 + 0.94 * j], penny, () => [0, -1, 0])
+    }, paleRounds, () => [s, 0, 0])
+  F.sheet(4, 4, (i, j) => [u + (i - 0.5) * w, v, 0.06 + 0.94 * j], paleRounds, () => [0, -1, 0])
   F.box(u, v + 0.95, 0.03, w - 0.07, 1.84, 0.045, ember)
   F.light(u, v + 2.05, 0.1, 0.3, 1.1)
   for (const s of sides) F.light(u + s * (w / 2 + 0.12), v + 1, 0.09, 0.26, 1.1)
-  // A beige throw laid over the foot, with a knotted fringe at both ends.
-  const half = 0.285,
-    [from, to] = [0.6, 0.915]
-  const lay = (i, j, lift = 0.017) => {
+  // A green wool throw, folded into a narrow strip and hung over the end.
+  const [from, to] = [0.665, 0.965]
+  const lay = (i, j, lift, half) => {
     const [a, z] = curve(from + (to - from) * j),
       [b, y] = curve(from + (to - from) * j + 0.01),
       m = Math.hypot(b - a, y - z) || 1
-    return [u + (i * 2 - 1) * half + 0.004 * Math.sin(j * 23), v + a - ((y - z) / m) * lift, z + ((b - a) / m) * lift + 0.002 * Math.sin(i * 19 + j * 9)]
+    return [u + (i * 2 - 1) * half, v + a - ((y - z) / m) * lift, z + ((b - a) / m) * lift]
   }
-  F.sheet(12, 30, (i, j) => lay(i, j), throwBeige, () => [0, 0.35, 1])
-  for (const e of [0, 1]) F.cord(Array.from({ length: 24 }, (_, k) => lay(e, k / 23, 0.01)), 0.009, throwPlain, 6)
-  for (const e of [0, 1]) F.cord([0, 0.25, 0.5, 0.75, 1].map((i) => lay(i, e, 0.013)), 0.009, throwPlain, 6)
-  times(34, (k) => {
-    const i = (k + 0.5) / 34,
-      sway = 0.007 * Math.sin(k * 2.1)
-    for (const e of [0, 1]) {
-      const p = lay(i, e, 0.013),
-        q = lay(i, e ? 0.97 : 0.03, 0.013),
-        dir = p.map((m, n) => m - q[n]),
-        m = Math.hypot(...dir)
-      const step = (d) => p.map((c, n) => c + (dir[n] / m) * d + (n === 0 ? sway * (d / 0.08) : 0))
-      F.cord([p, step(0.04), step(0.082)], 0.0036, throwPlain, 5)
-      F.ball(...step(0.018), 0.006, 0.006, 0.006, throwPlain, 6)
-    }
+  F.sheet(6, 34, (i, j) => lay(i, j, 0.04, 0.126), throwGreen, () => [0, 0.35, 1])
+  for (const [lift, half] of [[0.031, 0.127], [0.019, 0.13], [0.008, 0.128]])
+    for (const e of [0, 1]) F.cord(Array.from({ length: 24 }, (_, k) => lay(e, k / 23, lift, half)), 0.0095, throwEdge, 7)
+  for (const lift of [0.031, 0.019, 0.008]) for (const e of [0, 1]) F.cord([lay(0, e, lift, 0.127), lay(1, e, lift, 0.127)], 0.0095, throwEdge, 7)
+  times(17, (k) => {
+    const i = (k + 0.5) / 17,
+      p = lay(i, 1, 0.02, 0.122),
+      q = lay(i, 0.97, 0.02, 0.122),
+      dir = p.map((m, n) => m - q[n]),
+      m = Math.hypot(...dir),
+      step = (d) => p.map((c, n) => c + (dir[n] / m) * d + (n === 0 ? 0.05 * d * Math.sin(k * 2.1) : 0))
+    F.cord([p, step(0.035), step(0.066)], 0.0042, throwEdge, 5)
   })
   cushion(F, u, v + 0.5, 0.55, 0.44, pillowBeige, 0, 0.95)
 }
@@ -250,6 +263,33 @@ function poolChair(x, y, turn) {
   soft(0, -0.33, 0.62, 0.78, 0.2, 0.66, 0.2, 0.24)
   for (const s of sides) soft(s * 0.36, 0.06, 0.44, 0.13, 0.74, 0.36, 0, 0.24)
   cushion(F, 0, -0.12, 0.47, 0.42, olive, 0, 0.5)
+}
+// Tea by the water: a round marble table with a pot, cups and a tiered stand, and four armchairs.
+function teaTable(x, y, r = 0.5) {
+  const F = at(x, y)
+  F.solid(0, 0, 2 * r - 0.1, 2 * r - 0.1)
+  F.lathe(0, 0, 0, [[0.24, 0], [0.24, 0.014], ...smooth([[0.2, 0.025], [0.05, 0.06], [0.04, 0.14], [0.06, 0.28], [0.036, 0.4], [0.09, 0.52]], 4)], agedBrass, 36)
+  F.lathe(0, 0, 0.52, [[r - 0.01, 0], [r, 0.006], [r, 0.026], [r - 0.008, 0.032], [0, 0.032]], marble, 56)
+  teaStand(F, 0, 0.02, 0.552, 1.05)
+  teapot(F, 0.27, -0.12, 0.552, 0.6)
+  for (const a of [0.96, 2.18, 4.1, 5.32]) teacup(F, Math.cos(a) * (r - 0.12), Math.sin(a) * (r - 0.12), 0.552, a)
+  F.light(0, 0, 2.3, 1, 2.8)
+}
+function teaGroup(x, y) {
+  teaTable(x, y)
+  for (const s of sides) for (const a of [0.96, 2.18]) poolChair(x + Math.cos(s * a) * 1.2, y + Math.sin(s * a) * 1.2, s * a + pi / 2)
+}
+// The tea service: a brass urn with its spout, a pot, and cups ready on a tray.
+function teaService(F, u, v, z) {
+  F.box(u + 0.02, v, z + 0.008, 1.02, 0.4, 0.016, brass)
+  F.box(u + 0.02, v, z + 0.014, 0.98, 0.36, 0.008, walnut)
+  const b = z + 0.018
+  F.lathe(u - 0.3, v - 0.03, b, smooth([[0.085, 0], [0.09, 0.012], [0.045, 0.035], [0.04, 0.06], [0.1, 0.11], [0.125, 0.19], [0.12, 0.28], [0.085, 0.335], [0.09, 0.345], [0.05, 0.375], [0.014, 0.39], [0.02, 0.41], [0, 0.425]], 4), brass, 44)
+  for (const s of sides) F.cord([[u - 0.3 + s * 0.115, v - 0.03, b + 0.27], [u - 0.3 + s * 0.165, v - 0.03, b + 0.285], [u - 0.3 + s * 0.16, v - 0.03, b + 0.2], [u - 0.3 + s * 0.118, v - 0.03, b + 0.17]], 0.007, brass, 8)
+  F.cord([[u - 0.3, v + 0.08, b + 0.12], [u - 0.3, v + 0.135, b + 0.12], [u - 0.3, v + 0.145, b + 0.095]], 0.009, brass, 8)
+  F.ball(u - 0.3, v + 0.12, b + 0.142, 0.022, 0.006, 0.01, brass, 10)
+  teapot(F, u + 0.0, v - 0.02, b, 0.4)
+  for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) teacup(F, u + 0.2 + i * 0.17, v - 0.085 + j * 0.165, b, 0.5, false)
 }
 function brassDrum(F, u, v, h = 0.5) {
   F.solid(u, v, 0.38, 0.38)
@@ -400,9 +440,11 @@ export function caldarium() {
     T.lathe(0, 0, 0, [[0.12, 0], [0.12, 0.012], [0.014, 0.02], [0.014, 0.5], [0.175, 0.505], [0.18, 0.51], [0.18, 0.522], [0, 0.522]], agedBrass, 30)
     glassVase(T, 0, 0, 0.522, 0.66, 7)
   }
-  // Four armchairs at the end of the pool look down its length, in pairs with a table and flowers.
-  for (const s of sides) {
-    const y = cy + s * 2.05
+  // At the end of the pool, four armchairs gather round a tea table on one side of the room. On the
+  // other, a pair looks down the water with a table of flowers between them.
+  teaGroup(37.95, cy + 2.35)
+  {
+    const y = cy - 2.05
     for (const t of sides) poolChair(37.72, y + t * 0.72, pi / 2 + t * 0.12)
     const T = at(37.8, y)
     T.solid(0, 0, 0.34, 0.34)
@@ -410,7 +452,6 @@ export function caldarium() {
     glassVase(T, 0, 0, 0.522, 0.66, 7)
     T.light(-0.3, 0, 2.3, 0.7, 2.4)
   }
-  lantern(at(0, 0), 37.5, cy, 0, 1.45, true)
   const G = at(0, 0)
   // Lanterns stand on the floor between the pairs of loungers. The pool's edge stays clear.
   for (const x of [22.11, 26.57, 31.03, 35.49]) lantern(G, x, 15.35, 0, 1.45, true)
@@ -423,7 +464,7 @@ export function caldarium() {
   haloArch(C, u, FACE, { half: 1.32, base: 0.05, spring: 2.05, rise: 1.28, fill: tile, trim: travertine, ring: 0.26, proud: 0.42, sill: false, power: 1.8 })
   C.solid(u, 0.85, 1.5, 0.9)
   C.padded(u, 0.85, 0.09, 1.5, 0.9, 0.18, travertine, 0, 0.06)
-  C.lathe(u, 0.85, 0.18, smooth([[0.19, 0], [0.19, 0.05], [0.1, 0.1], [0.08, 0.17], [0.2, 0.24], [0.29, 0.38], [0.31, 0.55], [0.35, 0.62], [0.36, 0.64], [0.3, 0.64], [0.26, 0.55]], 4), timber, 44)
+  C.lathe(u, 0.85, 0.18, smooth([[0.19, 0], [0.19, 0.05], [0.1, 0.1], [0.08, 0.17], [0.2, 0.24], [0.29, 0.38], [0.31, 0.55], [0.35, 0.62], [0.36, 0.64], [0.3, 0.64], [0.26, 0.55]], 4), glazed, 44)
   hydrangeas(C, u, 0.9, 0.34, 2.05, 15, { vase: false, tones: creamTones, core: 0.96, full: 1.14 })
   branches(C, u, 0.8, 0.78, 1.25, false)
   C.light(u, 1.7, 2.6, 1.2, 3)
@@ -449,7 +490,8 @@ export function caldarium() {
   lantern(D, v - 1.62, FACE + 0.33, 0.45, 1)
   lantern(D, v + 2.12, FACE + 0.33, 0.45, 1.15)
   towelStack(D, v - 0.35, FACE + 0.3, 0.45)
-  towelStack(D, v + 1.35, FACE + 0.3, 0.45)
+  // Tea is served from the ledge, beside the table.
+  teaService(D, v + 1.2, FACE + 0.31, 0.45)
   F_basket(D, v - 2.2, FACE + 0.3, 0.45)
   planter(at(0, 0), 18.1, 14.3, 1.2, 1.2)
 }

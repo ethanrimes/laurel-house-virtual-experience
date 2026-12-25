@@ -545,7 +545,7 @@ function cakeDome(F, u, v, z, kind) {
 }
 
 // ---- Afternoon tea ----
-function teaStand(F, u, v, z, k = 1) {
+export function teaStand(F, u, v, z, k = 1) {
   const R = 0.15 * k,
     H = 0.31 * k
   // A brass arch with scrolled feet and a carrying ring.

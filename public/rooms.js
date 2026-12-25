@@ -177,7 +177,7 @@ export const layout = [
     38.6,
     19.9,
     -90,
-    'At the heart of the house, a vaulted travertine hall surrounds roughly 600 square feet of mineral water, planned at 98–100°F. A ceiling rain shower falls into the pool, and heated mosaic loungers rest beneath lit arches.',
+    'At the heart of the house, a vaulted travertine hall surrounds roughly 600 square feet of mineral water, planned at 98–100°F. A ceiling rain shower falls into the pool, heated mosaic loungers rest beneath lit arches, and tea is served at the far end of the pool.',
   ],
   [
     'Dressing Suite',

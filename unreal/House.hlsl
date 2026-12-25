@@ -160,7 +160,7 @@ if(style==49||style==50){
  }
 }
 // Penny rounds in green glass, matched to the tall tile, with pale sage joints.
-if(style==46){
+if(style==46||style==54){
  float light=c.g*2.15;
  float2 g=q;
  // On the heated loungers the rows follow the curve of the seat, so every round stays round.
@@ -180,13 +180,19 @@ if(style==46){
  float r=length(f);
  float nearby=clamp(1.5-length(Eye)*.0016,0.,1.);
  float3 glassy=float3(.250,.276,.136)*light*(.84+.34*each);
+ float3 distant=float3(.283,.310,.170);
+ // The loungers mix three lighter greens: fern, sage and celadon.
+ if(style==54){
+  glassy=(each<.34?float3(.40,.455,.265):(each<.70?float3(.545,.60,.40):float3(.72,.765,.565)))*light*(.92+.20*frac(each*7.3));
+  distant=float3(.545,.595,.405);
+ }
  // Each round is slightly domed: a bright spot near the top and a deeper edge.
  float2 spot=f-float2(-.13,.15);
  glassy*=1.10-.55*r*r*2.;
  glassy+=float3(1.,.95,.80)*light*(.16*exp(-dot(spot,spot)*75.)+.26*rim);
  float3 joint=float3(.47,.50,.36)*light*.82;
  float3 tiles=lerp(glassy,joint,smoothstep(.435,.475,r));
- c=lerp(float3(.283,.310,.170)*light*(1.+.9*rim),tiles,nearby);
+ c=lerp(distant*light*(1.+.9*rim),tiles,nearby);
 }
 // Small square tiles in warm ivory, each hand painted with a green quatrefoil, for the Salon bar.
 if(style==41){

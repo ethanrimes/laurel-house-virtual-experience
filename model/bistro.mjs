@@ -1,7 +1,7 @@
 import { material, shade, letterQuads, pi } from './mesh.mjs'
 import { at, times, sides, vary, smooth, scaled, plate, bowl, hydrangeas, branches, weave, sprig, topiary, candle } from './boutique.mjs'
 import { softDamask, joinery } from './millwork.mjs'
-import { feature } from './millwork.mjs'
+import { feature, hiddenDoor } from './millwork.mjs'
 import { clad, gameChair, chandelier } from './parlors.mjs'
 import { haloArch, pictureLight } from './layers.mjs'
 
@@ -487,7 +487,7 @@ const bakes = [
   (F, u, v, z, i) => eclair(F, u, v, z, i % 2 ? pistachio : chocolate),
   (F, u, v, z) => berryTart(F, u, v, z, 0.038),
   (F, u, v, z) => muffin(F, u, v, z),
-  (F, u, v, z, i) => times(3, (k) => macaron(F, u, v, z + k * 0.034, [pistachio, material('eab9b2'), material('ecd596')][(i + k) % 3], 0.024)),
+  (F, u, v, z, i) => times(3, (k) => macaron(F, u, v, z + k * 0.034, [pistachio, material('f3e6c8'), material('ecd596')][(i + k) % 3], 0.024)),
   (F, u, v, z) => creamTart(F, u, v, z, 0.036),
   (F, u, v, z) => scone(F, u, v, z, 0.037),
 ]
@@ -1216,6 +1216,9 @@ export function bistro({ daylight }) {
   counter()
   backBar()
   const wall = at(37.3, 35.76)
+  // The staff's way to the Scullery is part of the paneling, on both sides of the wall.
+  hiddenDoor(at(41.2, 35.6), 0, 0.075)
+  hiddenDoor(at(41.2, 35.6, pi), 0, 0.075, { field: material('e5dac6', 6), pull: true, head: 3.22 })
   const sign = material('f3dca0')
   // A tiled arch with the name of the room in brass, over a channel-back banquette.
   const arch = at(33.35, 35.675)

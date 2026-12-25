@@ -67,7 +67,7 @@ export const layout = [
     15,
     21.35,
     -90,
-    'Members and guests check in here for robes, slippers and a locker key. A small desk with a staff gate on each side keeps the built-in storage and linen rooms for the team.',
+    'Members and guests check in here for robes, slippers and a locker key. A small paneled desk stands in front of the built-in storage and the linen rooms.',
   ],
   [
     'Ritual Suites',
@@ -111,7 +111,7 @@ export const layout = [
     27.1,
     33.05,
     -72,
-    'Six deep blush armchairs sit beneath climbing rose wallpaper and sage green panelling. Each has its own fluted white footbath, set on a marble and green glass tile inlay in the wood floor. Through the drapes, a second sitting room holds four oak manicure tables.',
+    'Six deep camel leather armchairs sit beneath cream blossoms on soft sage wallpaper and sage green panelling. Each has its own fluted white footbath, set on a marble and green glass tile inlay in the wood floor. Through a wide cased opening, a second sitting room holds four oak manicure tables.',
   ],
   [
     'Hinoki Sauna',
@@ -320,7 +320,7 @@ export const layout = [
     37.62,
     33.3,
     8,
-    'Two private powder rooms open from the Welcome Gallery, close to the Bistro and the Concierge. Each has a marble basin in an oak cabinet, sprig wallpaper, and a marble floor with a green tile border.',
+    'Two private powder rooms open from the Welcome Gallery, close to the Bistro and the Concierge. Each has a marble basin in an oak cabinet, deep green walls above white panelling, and a marble floor with a green tile border.',
   ],
   [
     'Studio Restroom',

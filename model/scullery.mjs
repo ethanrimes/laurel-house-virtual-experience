@@ -3,6 +3,7 @@ import { at, times, sides, vary, smooth, folded, plate, bowl } from './boutique.
 import { teapot, teacup } from './bistro.mjs'
 import { front } from './suites.mjs'
 import { staffDoor } from './parlors.mjs'
+import { hiddenDoor } from './millwork.mjs'
 
 // The Scullery: the working side of the house. Cleared plates arrive at the Bistro end
 // and move south through scraping, washing and drying to the warm, clean side near the
@@ -349,9 +350,15 @@ function teaStock() {
 
 export function scullery() {
   reseed(77120931)
-  // A panelled leaf at each end screens the counters from the galleries.
-  staffDoor(41.2, 33.9, 1.3, 0)
-  staffDoor(41.2, 8.9, 1.35, 0)
+  // The door to the Welcome Gallery disappears into its paneling. On this side it is a plain leaf
+  // with a brass kick plate and push plate. An open leaf screens the other end.
+  hiddenDoor(at(41.2, 33.9), 0, 0.075, { field: material('e5dac6', 6), pull: true, head: 3.22 })
+  const D = at(41.2, 33.9, pi)
+  D.box(0, 0.085, 1.22, 1.16, 0.02, 2.44, material('f0eee4', 16))
+  D.box(0, 0.1, 1.17, 1.02, 0.02, 2.32, shade(material('f0eee4', 16), 0.96))
+  D.box(0, 0.112, 0.14, 0.94, 0.004, 0.2, material('cbb584', 3))
+  D.box(0.4, 0.112, 1.15, 0.09, 0.004, 0.32, material('cbb584', 3))
+  staffDoor(41.2, 8.9, 1.35, 0, 2.45)
   // Taupe paint over the stone that belongs to the Caldarium on the other side of this wall.
   at(40.375, 19.9, -pi / 2).box(0, 0.004, 1.95, 13.4, 0.008, 3.9, material('ddd1c0', 6))
   clearing()

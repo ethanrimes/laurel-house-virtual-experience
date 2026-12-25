@@ -876,7 +876,7 @@ function headSpa(daylight) {
   times(15, (i) => F.box(s0 - 0.525 + i * 0.075, 0.28, 2.1, 0.026, 0.04, 2.54, oak))
   for (const z of [1.02, 1.14, 2.86, 2.98]) F.box(s0, 0.265, z, w - 0.08, 0.03, 0.026, oak)
   F.light(s0, 0.42, 2, 0.5, 2)
-  // Low oak cabinets with a travertine top.
+  // Low oak cabinets with a white marble top.
   const a = -1.82,
     b = 1.9,
     mid = (a + b) / 2
@@ -884,8 +884,8 @@ function headSpa(daylight) {
   F.box(mid, 0.42, 0.45, b - a, 0.5, 0.78, oak)
   F.box(mid, 0.39, 0.04, b - a, 0.44, 0.08, shade(oak, 0.7))
   times(6, (i) => front(F, a + ((i + 0.5) * (b - a)) / 6, 0.46, (b - a) / 6, 0.74, 0.67, oak, { pull: [i % 2 ? -1 : 1, 1] }))
-  F.box(mid, 0.43, 0.865, b - a + 0.03, 0.55, 0.05, travertine)
-  F.box(mid, 0.185, 0.95, b - a + 0.03, 0.03, 0.12, travertine)
+  F.box(mid, 0.43, 0.865, b - a + 0.03, 0.55, 0.05, marble)
+  F.box(mid, 0.185, 0.95, b - a + 0.03, 0.03, 0.12, marble)
   const z = 0.89
   const t = woodTray(F, -1.3, 0.42, z, 0.5, 0.3)
   folded(F, -1.3, 0.42, t, 3, { w: 0.4, d: 0.24, cols: [sheet, linen] })

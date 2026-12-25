@@ -235,6 +235,22 @@ function chaise(F, u, v0) {
   towelRoll(F, u + 0.4, v0 + 1.3, 0.466, 0.42, 0.07)
   F.light(u, v0 + 1.3, 2.4, 0.7, 2.6)
 }
+// A single armchair to match the double chaises, for the end of the pool.
+function poolChair(x, y, turn) {
+  const F = at(x, y, turn),
+    soft = (a, b, z, w, d, h, tilt = 0, power = 0.2) => {
+      const [p, q] = F.spot(a, b)
+      padded(p, q, z, w, d, h, softDamask, turn, power, tilt)
+      piping(p, q, z, w, d, h, turn, power, tilt, tilt > 0)
+    }
+  F.solid(0, 0, 0.84, 0.86)
+  F.box(0, 0.02, 0.235, 0.82, 0.8, 0.06, bronze)
+  for (const s of sides) for (const t of sides) F.lathe(s * 0.36, 0.02 + t * 0.35, 0, [[0.018, 0], [0.032, 0.21]], bronze, 12)
+  soft(0, 0.1, 0.365, 0.62, 0.7, 0.2, 0, 0.16)
+  soft(0, -0.33, 0.62, 0.78, 0.2, 0.66, 0.2, 0.24)
+  for (const s of sides) soft(s * 0.36, 0.06, 0.44, 0.13, 0.74, 0.36, 0, 0.24)
+  cushion(F, 0, -0.12, 0.47, 0.42, olive, 0, 0.5)
+}
 function brassDrum(F, u, v, h = 0.5) {
   F.solid(u, v, 0.38, 0.38)
   F.lathe(u, v, 0, [[0.185, 0], [0.185, h - 0.012], [0.19, h - 0.01], [0.19, h], [0, h]], brass, 36)
@@ -312,9 +328,8 @@ export function caldarium() {
     for (const s of sides) box(x, cy + s * 6.32, 4.68, 1.1, 0.56, 0.96, shade(travertine, 0.62))
     if (i < 5) for (const s of sides) vault(x + 2.23, cy + s * 6.23, 3.22, 0.48, 1.68, 1.95, 0.22, travertine, false)
   }
+  // Light washes up the vault from the top of the arcade. Nothing crosses in front of the arches.
   for (const s of sides) {
-    box(cx, cy + s * 5.98, 4.19, 22.6, 0.12, 0.05, travertine)
-    box(cx, cy + s * 6.02, 4.222, 22.5, 0.04, 0.012, glow)
     times(9, (i) => light(cx + (i - 4) * 2.48, cy + s * 5.72, 4.42, 0.6, 3))
   }
   times(4, (i) => light(20.6 + i * 5.46, cy, 4.7, 1.7, 6.4))
@@ -385,6 +400,17 @@ export function caldarium() {
     T.lathe(0, 0, 0, [[0.12, 0], [0.12, 0.012], [0.014, 0.02], [0.014, 0.5], [0.175, 0.505], [0.18, 0.51], [0.18, 0.522], [0, 0.522]], agedBrass, 30)
     glassVase(T, 0, 0, 0.522, 0.66, 7)
   }
+  // Four armchairs at the end of the pool look down its length, in pairs with a table and flowers.
+  for (const s of sides) {
+    const y = cy + s * 2.05
+    for (const t of sides) poolChair(37.72, y + t * 0.72, pi / 2 + t * 0.12)
+    const T = at(37.8, y)
+    T.solid(0, 0, 0.34, 0.34)
+    T.lathe(0, 0, 0, [[0.12, 0], [0.12, 0.012], [0.014, 0.02], [0.014, 0.5], [0.175, 0.505], [0.18, 0.51], [0.18, 0.522], [0, 0.522]], agedBrass, 30)
+    glassVase(T, 0, 0, 0.522, 0.66, 7)
+    T.light(-0.3, 0, 2.3, 0.7, 2.4)
+  }
+  lantern(at(0, 0), 37.5, cy, 0, 1.45, true)
   const G = at(0, 0)
   // Lanterns stand on the floor between the pairs of loungers. The pool's edge stays clear.
   for (const x of [22.11, 26.57, 31.03, 35.49]) lantern(G, x, 15.35, 0, 1.45, true)

@@ -179,7 +179,7 @@ function throwOver(F, u, v0, v1, top, col, half = 0.09, drop = 0.4) {
   across(F, u, v0, v1, { half, top, edge: 0.045, crown: 0.004, lift: 0.012, drop, col, ripple: 0.006, fringe: true })
 }
 // Deep armchair for pedicures: high back, soft track arms, one pillow and a throw.
-function loungeChair(x, y, turn, blanket, boucle = blush) {
+function loungeChair(x, y, turn, blanket, boucle = seatCloth) {
   const F = at(x, y, turn),
     P = lift(x, y, turn)
   F.solid(0, 0, 0.9, 0.9)
@@ -193,7 +193,7 @@ function loungeChair(x, y, turn, blanket, boucle = blush) {
   if (blanket) throwOver(F, blanket * 0.36, -0.02, 0.3, 0.61, sheet)
 }
 // Curved dining armchair on slim walnut legs, for the manicure tables.
-function barrel(x, y, turn, boucle = blush) {
+function barrel(x, y, turn, boucle = seatCloth) {
   const F = at(x, y, turn)
   F.solid(0, 0, 0.54, 0.54)
   for (const s of sides)
@@ -1113,7 +1113,7 @@ function overmantel(F, u, v, z0) {
 }
 
 // ---- Shelves ----
-const covers = ['d9c7a6', 'efe6d3', 'b79a74', 'cbb48f', 'f4eee0', '8f6f55', '9a6a55', 'e2d3b6', '6b7355'].map((h) => material(h))
+const covers = ['d9c7a6', 'efe6d3', 'b79a74', 'cbb48f', 'f4eee0', '8f6f55', '8a6f4a', 'e2d3b6', '6b7355'].map((h) => material(h))
 function bookRow(F, a, b, v, z, tall) {
   let u = a
   while (u < b - 0.05) {
@@ -1215,7 +1215,7 @@ function salonShelf(F, c, w, v, z, h, b, r) {
     jar(F, a + w * 0.74, v, z, 1.05)
   } else if (k === 1) {
     // Polishes, kept to the soft shades in the images.
-    const cols = ['f3e4da', 'e7cdbf', 'd9ab9c', 'c98d80', 'b46a62', '8e4a47', 'f6f0e6'].map((q) => material(q))
+    const cols = ['f6efdc', 'ead9b6', 'd3b684', 'b08d5c', '8a9170', '5d6748', 'f6f0e6'].map((q) => material(q))
     times(Math.floor((w - 0.06) / 0.05), (i) => polish(F, a + 0.045 + i * 0.05, v + 0.03, z, cols[Math.floor(i / 2) % 7]))
   } else if (k === 2) {
     const t = books(F, a + w * 0.28, v, z, 2, { w: w * 0.4, cols: [covers[4], covers[1]], print: brass })
@@ -1233,7 +1233,7 @@ function polish(F, u, v, z, col) {
 }
 
 // ---- The Nail Salon ----
-const blush = material('dfc4b6', 6),
+const seatCloth = sageTweed,
   octagons = material('f6f1e6', 52),
   pennies = material('6b8a62', 46)
 // A tile rug let into the wood floor: ivory marble octagons with green glass dots, inside a
@@ -1297,7 +1297,7 @@ function manicureTable(x, y, turn, flowers) {
   // Polish tray, folded linen and a hand rest.
   F.box(0.12, 0.17, z + 0.006, 0.26, 0.1, 0.012, brass)
   for (const s of sides) F.box(0.12, 0.17 + s * 0.048, z + 0.016, 0.26, 0.006, 0.03, brass)
-  times(5, (i) => polish(F, 0.03 + i * 0.045, 0.17, z + 0.012, material(['f3e4da', 'd9ab9c', 'c98d80', 'e7cdbf', 'f6f0e6'][i])))
+  times(5, (i) => polish(F, 0.03 + i * 0.045, 0.17, z + 0.012, material(['f6efdc', 'd3b684', 'b08d5c', '8a9170', 'f6f0e6'][i])))
   F.padded(0.02, -0.06, z + 0.03, 0.3, 0.12, 0.055, sheet, 0, 0.4)
   folded(F, -0.12, 0.05, z, 2, { w: 0.2, d: 0.13, cols: [sheet, linen] })
   if (flowers) glassVase(F, 0.44, 0.08, z, 0.72, 7)
@@ -1321,18 +1321,12 @@ function nailSalon() {
     paper = rosePaper
   const [F] = clad('south', S, W + 0.08, E - 0.08, [], paper)
   const [G, g] = clad('north', N, W + 0.08, E - 0.08, [[28.8, 1.65]], paper)
-  const [A, a] = clad('west', W, S + 0.08, N - 0.08, [[32.2, 1.5]], paper)
+  clad('west', W, S + 0.08, N - 0.08, [[32.2, 1.5]], paper)
   const [B, b] = clad('east', E, S + 0.08, N - 0.08, [], paper)
   // A landscape closes the view at the far end.
   portrait(B, b(32.2), 2.2, 0.92, 1.28)
   for (const s of sides) grandSconce(B, b(32.2) + s * 0.72, FACE, 1.92, 1)
-  // Linen drapes, tied to the crown on brass rods, beside the doors at both ends.
-  const drape = (Q, p, q, v) => {
-    curtain(Q, p, q, v, sheet, 3.24)
-    Q.cord([[p - 0.06, v, 3.27], [q + 0.06, v, 3.27]], 0.013, agedBrass, 10)
-    for (const k of [p - 0.06, q + 0.06]) Q.ball(k, v, 3.27, 0.026, 0.026, 0.026, agedBrass, 12)
-  }
-  // A wide cased opening with drapes makes two sitting rooms out of one long one.
+  // A wide cased opening makes two sitting rooms out of one long one.
   const [lo, hi] = [S + 0.92, S + 3.06]
   for (const [p, q] of [[S + 0.08, lo], [hi, N - 0.08]]) {
     const X = at(M, (p + q) / 2)
@@ -1347,21 +1341,14 @@ function nailSalon() {
     X.box(k((lo + hi) / 2), 0.115, 2.98, hi - lo + 0.28, 0.04, 0.16, white)
     X.box(k((lo + hi) / 2), 0.125, 3.08, hi - lo + 0.36, 0.07, 0.05, white)
     crown(X, k(S + 0.08), k(N - 0.08), 0.1, col, { own: true })
-    const [p, q] = [k(lo + 0.02), k(lo - 0.42)].sort((m, n) => m - n)
-    drape(X, p, q, 0.22)
   }
   at(M, (lo + hi) / 2).box(0, 0, 2.89, 0.24, hi - lo, 0.03, white)
   for (const y of [lo + 0.01, hi - 0.01]) at(M, y).box(0, 0, 1.45, 0.24, 0.03, 2.9, white)
-  for (const [Q, q] of [[A, a], [B, b]])
-    for (const y of [31.02, 33.36]) {
-      const w = y < 32 ? 0.24 : 0.2
-      drape(Q, q(y) - w, q(y) + w, FACE + 0.1)
-    }
   // Six matching stations, evenly spaced. Each has a deep armchair, a white basin and a wall
   // panel of its own, with a narrow landscape between a pair of grand brass sconces.
   times(6, (i) => {
     const x = 19.3 + i * 1.9
-    loungeChair(x, S + 0.68, 0, i % 2 ? 1 : -1)
+    loungeChair(x, S + 0.68, 0, i % 2 ? 1 : -1, camelLeather)
     basin(F, x, 1.64)
     F.light(x, 1.5, 1.15, 0.5, 1.6)
     portrait(F, x)
@@ -1706,7 +1693,7 @@ function wineFridge(F, u, w, f) {
     times(5, (i) => {
       const a = u + (i - 2) * 0.088
       F.ball(a, f + 0.006, z + 0.012, 0.033, 0.006, 0.033, material(['4d5a34', '5a3a2c', '4d5a34', '6b7355'][(i + r) % 4]), 14)
-      F.ball(a, f + 0.012, z + 0.012, 0.014, 0.006, 0.014, material(['8e4a47', 'cbb584', 'e2d3b6'][(i * 2 + r) % 3]), 10)
+      F.ball(a, f + 0.012, z + 0.012, 0.014, 0.006, 0.014, material(['8a6f4a', 'cbb584', 'e2d3b6'][(i * 2 + r) % 3]), 10)
     })
   })
   F.box(u, f + 0.012, 0.832, w - 0.12, 0.004, 0.012, glow)
@@ -1978,7 +1965,8 @@ function library(daylight) {
   sofaTable(mid, C, 2.3)
   for (const s of sides) {
     const out = s > 0 ? 0 : pi
-    F.box(48.2, C + s * 2 - S, 0.008, 4.9, 3.4, 0.016, material('f3e6cf', 12))
+    // Each rug reaches under every chair, the lamp table and the feet of its sofa.
+    F.box(48.125, C + s * 2.06 - S, 0.008, 4.85, 3.82, 0.016, material('f3e6cf', 12))
     roomy(mid, C + s * 0.7, out, { pillows: [[-0.86, 0.48, damask, 0.24], [-0.56, 0.38, camel, 0.1], [0.86, 0.48, damask, -0.24], [0.56, 0.38, sprigPrint, -0.1]] })
     for (const t of sides) swivelChair(mid + t * 0.78, C + s * 3.2, (s > 0 ? pi : 0) + t * s * 0.16)
     lampTable(at(mid, C + s * 3.42), 0, 0)
@@ -1996,7 +1984,7 @@ function library(daylight) {
   // The games side: mahjong, a round puzzle table and the bar.
   carpet(at(42.35, 14.35), 0, 0, 2.7, 2.7)
   mahjong(42.35, 14.35, 0)
-  F.box(42.5, 18.1 - S, 0.008, 3.4, 3.1, 0.016, material('f3e6cf', 12))
+  F.box(42.5, 18.1 - S, 0.008, 3.4, 3.5, 0.016, material('f3e6cf', 12))
   const O = at(42.5, 18.1)
   O.solid(0, 0, 1.15, 1.15)
   O.lathe(0, 0, 0, [[0.33, 0], [0.34, 0.03], [0.3, 0.05], ...smooth([[0.24, 0.06], [0.1, 0.12], [0.13, 0.26], [0.13, 0.42], [0.08, 0.54], [0.14, 0.64]], 4), [0.36, 0.69]], tableWood, 40)
@@ -2330,12 +2318,12 @@ function estateWindow(wall, y, daylight, half, cloth) {
   }
 }
 // One panelled leaf, drawn part way across a staff door to screen the Scullery.
-export function staffDoor(x, y, width, turn = -pi / 2) {
+export function staffDoor(x, y, width, turn = -pi / 2, tall = 2.9) {
   const F = at(x, y, turn),
     w = width * 0.42,
     u = -width / 2 + w / 2
   F.solid(u, 0, w, 0.06)
-  F.box(u, 0, 1.45, w, 0.052, 2.9, mill)
+  F.box(u, 0, tall / 2, w, 0.052, tall, mill)
   for (const t of sides) {
     const v = t * 0.028
     for (const [z0, z1] of [[0.24, 0.92], [1.2, 2.2]]) {

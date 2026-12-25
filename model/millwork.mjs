@@ -43,10 +43,10 @@ const inSuite = (x, y) => x < 15.4 && ((y > 22.32 && y < 27.3) || (y > 28.98 && 
 export { softDamask, suiteGreen }
 // The Salon's wallpaper: a small sage floral on ivory.
 export const salonPaper = material('f5eddf', 44)
-// The Nail Salon's wallpaper: climbing blush roses and green leaves on ivory, above sage millwork.
+// The Nail Salon's wallpaper: cream blossoms climbing on soft sage, above sage millwork.
 export const rosePaper = material('fbf4e8', 51)
-// The restrooms: a small green sprig.
-export const powderPaper = material('e6ead6', 37)
+// The restrooms: walls painted the green of the glass dots in their floor tile.
+export const powderPaper = material('6f7c55', 6)
 export const joinery = whiteTrim
 export const taupe = material('ddd1c0', 6)
 const warm = new Set([taupe, material('c9c5bb', 6), material('f3ebdc', 6), material('f8f4ec', 6), material('dccfbb', 6), material('e0d1b6', 6), material('e8ddc9', 6), material('e8dbc6', 16), salonPaper, powderPaper, suiteGreen])
@@ -293,6 +293,22 @@ function hallCove(F, a, b, face) {
     power = F.spot((a + b) / 2, face)[1] > 32 ? 1.1 : 0.4
   times(n, (i) => F.light(a + ((i + 0.5) * (b - a)) / n, face + 0.1, top + 0.05, power, 1.5))
 }
+// A concealed door for the staff. The base, chair rail and paneling run straight across it, so only
+// two fine joints show. `pull` adds a small flush brass catch.
+export function hiddenDoor(F, u, face, { w = 1.06, field = roomField, pull = false, head = 3.27 } = {}) {
+  feature(F, 'gap', u, face, w, 0, head)
+  const [a, b] = [u - w / 2 + 0.0025, u + w / 2 - 0.0025],
+    joint = material('8f8b7e', 6)
+  F.box(u, face, 1.66, w + 0.004, 0.002, 3.3, joint)
+  F.box(u, face + 0.001, 1.66, b - a, 0.003, 3.3, whiteTrim)
+  hallBase(F, a, b, face)
+  hallRail(F, a, b, face)
+  wainscot(F, a, b, face, 0.925, whiteTrim, [[a + 0.09, b - 0.09]])
+  const [m, n] = [a + 0.09, b - 0.09]
+  F.sheet(3, 6, (i, j) => [m + 0.03 + (n - m - 0.06) * i, face + 0.0055, 1.13 + (head - 1.16) * j], field, () => [0, 1, 0])
+  ring(F, m, n, 1.1, head, face + 0.004, FRAMEWIDE, whiteTrim)
+  if (pull) F.box(b - 0.045, face + 0.0055, 1.2, 0.022, 0.005, 0.09, material('cbb584', 3))
+}
 // The paint above the chair rail in every hallway.
 export const hallPaint = material('e8ddc9', 6)
 // The color inside the wide panels: a warm straw in the hallways, taupe in the rooms.
@@ -419,7 +435,8 @@ export function trimWalls() {
       // Under the Boutique's transoms the panels stop at a slim rail.
       const low_ = list.some((f) => f.kind === 'cap'),
         head = low_ ? 2.72 : hall ? 3.22 : 3.27,
-        inside = inSuite(cx, cy) ? suiteField : hall ? hallField : paint === col ? null : roomField
+        // The Rear Gallery is papered inside its panels, so its white millwork frames the pattern.
+        inside = inSuite(cx, cy) ? suiteField : hall && cy < 8.9 && cy > 7.2 ? greenDamask : hall ? hallField : paint === col ? null : roomField
       if (low_) sweep(F, a, b, 2.765, face, [[0, 0], [0, 0.014], [0.012, 0.022], [0.026, 0.022], [0.036, 0.01], [0.04, 0]], paint)
       for (const [m, n, wide] of panels) {
         const paper = r.paper && softDamask
@@ -442,10 +459,10 @@ export function trimWalls() {
 }
 
 // ---- Hall runners ----
-const weave = material('eee6d4', 28),
-  border = material('959d80', 6),
+const weave = material('5d6a4c', 28),
+  border = material('b7c19f', 6),
   piping = material('cbb584', 6)
-// A flat-woven runner: small sage herringbone, a green border and one fine gold line.
+// A flat-woven runner: dark green herringbone, a light green border and one fine gold line.
 export function runner(F, u, v, w, d) {
   F.box(u, v, 0.006, w, d, 0.012, border)
   F.box(u, v, 0.0066, w - 0.2, d - 0.2, 0.0125, piping)

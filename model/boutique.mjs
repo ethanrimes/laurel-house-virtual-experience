@@ -549,7 +549,7 @@ function rose(F, p, facing, size, tone, open = 1, rings = 5) {
 }
 // A loose garden arrangement: roses of different sizes and ages, small buds on their own stems,
 // sprays of white filler and soft eucalyptus that falls over the rim. r is its half width.
-function gardenRoses(F, u, v, z, r, { tones = ['fff3d2', 'fcd4b0', 'ffe8c4', 'f8bfa2', 'ffeecb', 'f6ccb2'], blooms = 9, buds = 7, tall = 0.72 } = {}) {
+function gardenRoses(F, u, v, z, r, { tones = ['fff6dc', 'f6df9f', 'fff0cc', 'eecb74', 'fffaec', 'f8e6b8'], blooms = 9, buds = 7, tall = 0.72 } = {}) {
   blooms = Math.round(blooms * 1.3)
   const sagey = material('9fae8c'),
     leafy = material('6f8455'),

@@ -141,8 +141,8 @@ export async function start(unavailable) {
       [19.98, 31.04, 164],
       [24.42, 31.04, 192],
     ],
-    // The heated loungers, then the double chaises.
-    15: [...[25.02, 29.48, 33.94].map((x) => [x, 14.35, 160]), ...[21.5, 26.1, 30.7, 35.3].map((x) => [x, 25.5, -20])],
+    // The heated loungers, the double chaises, then the armchairs at the end of the pool.
+    15: [...[25.02, 29.48, 33.94].map((x) => [x, 14.35, 160]), ...[21.5, 26.1, 30.7, 35.3].map((x) => [x, 25.5, -20]), [37.6, 17.13, -90], [37.6, 22.67, -90]],
     16: [
       [25.52, 10.99, 105],
       [30.79, 10.99, 255],

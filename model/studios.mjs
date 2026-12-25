@@ -36,8 +36,9 @@ const cream = material('f3ebdc', 6),
   mirror = material('f5f5f0', 21),
   clear = material('ffffff', 22),
   rope = material('cbbd9f'),
-  mist = material('e2dfee'),
+  mist = material('e4e9e4'),
   honed = material('ead9bf', 1),
+  roomGreen = material('a3ab8c', 6),
   crimson = material('c23a3c', 4),
   red = material('d2524a', 4),
   lamp = material('ffe0da', 4),
@@ -617,16 +618,21 @@ function longevity() {
 
   // The red-light room.
   const R = at(9.26, N, pi)
-  for (const [G, u, w, v] of [[at(9.26, N, pi), 0, 3.1, 0], [at(7.66, 14.44, -pi / 2), 0, 3, 0], [at(10.86, 14.44, pi / 2), 0, 3, 0]]) G.box(u, 0.125, 1.82, w, 0.09, 3.64, material('d9d0c2', 15))
+  // Paneled in one soft green from floor to ceiling.
+  clad('north', N, 7.74, 10.78, [], roomGreen)
+  clad('south', M, 7.74, 10.78, [[9.24, 1.5, 'square']], roomGreen)
+  clad('west', 7.66, 12.96, 15.92, [], roomGreen)
+  clad('east', 10.86, 12.96, 15.92, [], roomGreen)
   slabs(7.76, 10.76, 12.97, 15.9, 3, 3)
-  // An oil landscape under its own light, hung beside the open canopy.
-  R.box(-0.74, 0.2, 2.3, 1.2, 0.05, 0.86, material('ffffff', 10))
+  // An oil landscape under its own light, centered above the canopy between two sconces.
+  feature(R, 'art', 0, FACE, 1.72, 1.9, 3.1)
+  R.box(0, FACE + 0.05, 2.46, 1.5, 0.05, 0.96, material('ffffff', 10))
   for (const s of sides) {
-    R.box(-0.74 + s * 0.63, 0.215, 2.3, 0.07, 0.09, 1.0, brass)
-    R.box(-0.74, 0.215, 2.3 + s * 0.465, 1.33, 0.09, 0.07, brass)
+    R.box(s * 0.78, FACE + 0.065, 2.46, 0.07, 0.09, 1.1, brass)
+    R.box(0, FACE + 0.065, 2.46 + s * 0.515, 1.63, 0.09, 0.07, brass)
+    drumSconce(R, s * 1.2, FACE, 2.1, 0.45)
   }
-  pictureLight(R, -0.74, 0.25, 2.86, 0.6)
-  drumSconce(R, 0.95, 0.17, 1.95, 0.4)
+  pictureLight(R, 0, FACE + 0.1, 3.07, 0.7)
   redLightBed(at(9.26, N - 0.2, pi))
   const V = at(10.86, 14.44, pi / 2)
   for (const s of [1]) {
@@ -651,15 +657,16 @@ function longevity() {
   O.box(0, 0.4, 0.45, 3.2, 0.44, 0.82, laurel)
   times(6, (i) => front(O, -1.6 + ((i + 0.5) * 3.2) / 6, 0.47, 3.2 / 6, 0.74, 0.625, laurel, { pull: '', reed: true }))
   times(6, (i) => grandPull(O, -1.6 + ((i + 0.5) * 3.2) / 6 + (i % 2 ? -1 : 1) * 0.234, 0.649, 0.52, 0.34, 0.0125))
-  O.box(0, 0.41, 0.885, 3.26, 0.5, 0.045, stone)
-  for (const s of sides) O.box(s * 1.05, 0.205, 1.25, 1.1, 0.09, 0.7, stone)
+  O.box(0, 0.41, 0.885, 3.26, 0.5, 0.045, marble)
+  // A slab of the same marble as the counter runs up the wall, with a brass-framed mirror hung six
+  // inches above the counter and a sconce on each side.
+  O.box(0, 0.19, 1.135, 3.26, 0.1, 0.455, marble)
+  O.box(0, 0.195, 1.37, 3.28, 0.11, 0.018, marble)
+  haloArch(O, 0, 0.24, { half: 0.62, base: 1.06, spring: 2.02, rise: 0.62, fill: mirror, trim: brass, ring: 0.035, proud: 0.05, sill: false, power: 0.7 })
   for (const s of sides) {
-    O.box(s * 1.05, 0.33, 2.3, 1.1, 0.32, 1.3, laurel)
-    for (const t of sides) front(O, s * 1.05 + t * 0.275, 2.3, 0.55, 1.24, 0.49, laurel, { pull: '' })
-    for (const t of sides) grandPull(O, s * 1.05 + t * 0.032, 0.514, 1.95, 0.3, 0.0125)
-    underglow(O, s * 1.05, 0.3, 1.64, 1, { power: 0.34 })
+    drumSconce(O, s * 1.14, FACE, 1.9, 0.6)
+    O.light(s * 1.05, 0.75, 1.5, 0.6, 1.5)
   }
-  haloArch(O, 0, 0.19, { half: 0.44, base: 0.908, spring: 2.1, fill: stone, trim: cream, ring: 0.05, proud: 0.05, sill: false, power: 0.7 })
   glassVase(O, 0.05, 0.38, 0.908, 0.85, 8)
   O.lathe(-0.95, 0.4, 0.908, smooth([[0.06, 0], [0.12, 0.03], [0.19, 0.09], [0.18, 0.09], [0.1, 0.04], [0, 0.035]], 3), stone, 30)
   votive(O, 0.8, 0.36, 0.908, 1.3)

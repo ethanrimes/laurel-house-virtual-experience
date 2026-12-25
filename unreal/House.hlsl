@@ -257,17 +257,17 @@ if(style==51){
  float u=(frac(q.x/.34)-.5)*.34;
  float t=frac(q.y/.68+.5*frac(lane*.5)*2.);
  float swing=.055*sin(6.28319*t);
- float3 print=float3(1.05,1.03,.985);
+ float3 print=float3(.895,.878,.765);
  // A paler branch winds behind it, so the paper reads as one garden and not as stripes.
  float w=(frac(q.x/.34+.5)-.5)*.34;
  float s=frac(q.y/.68+.5*frac(floor(q.x/.34+.5)*.5)*2.+.46);
- print=lerp(print,float3(.90,.905,.80),1.-smoothstep(.0016,.0032,abs(w-.045*sin(6.28319*s))*.9));
+ print=lerp(print,float3(.80,.795,.655),1.-smoothstep(.0016,.0032,abs(w-.045*sin(6.28319*s))*.9));
  for(int g=0;g<12;g++){
   float tg=(float(g)+.5)/12.;
   float hand=frac(float(g)*.5)>.25?1.:-1.;
   float2 pale=float2((w-.045*sin(6.28319*tg))*hand-.030,(frac(s-tg+.5)-.5)*.68-.022);
   float2 tilted=float2(pale.x*.76+pale.y*.65,pale.y*.76-pale.x*.65);
-  print=lerp(print,float3(.875,.89,.77),1.-smoothstep(.90,1.06,length(float2(tilted.x/.036,tilted.y/(.013-.004*tilted.x/.036)))));
+  print=lerp(print,float3(.80,.80,.655),1.-smoothstep(.90,1.06,length(float2(tilted.x/.036,tilted.y/(.013-.004*tilted.x/.036)))));
  }
  print=lerp(print,float3(.55,.58,.38),1.-smoothstep(.0018,.0034,abs(u-swing)*.9));
  for(int k=0;k<10;k++){
@@ -293,11 +293,11 @@ if(style==51){
    float across2=dot(bloom,float2(-dir.y,dir.x));
    float mid=outer>.5?.027:.0135;
    float body=length(float2((reach-mid)/(outer>.5?.0215:.0130),across2/(outer>.5?.0205:.0125)));
-   float3 petal=lerp(float3(.84,.58,.50),float3(1.02,.87,.80),smoothstep(.004,outer>.5?.046:.026,reach));
-   petal=lerp(petal,float3(.80,.55,.47),.50*smoothstep(.84,.96,body));
+   float3 petal=lerp(float3(.93,.83,.60),float3(1.08,1.05,.96),smoothstep(.004,outer>.5?.046:.026,reach));
+   petal=lerp(petal,float3(.80,.74,.55),.50*smoothstep(.84,.96,body));
    print=lerp(print,petal,1.-smoothstep(.96,1.05,body));
   }
-  print=lerp(print,float3(.93,.76,.45),1.-smoothstep(.0045,.0060,length(bloom)));
+  print=lerp(print,float3(.86,.66,.30),1.-smoothstep(.0045,.0060,length(bloom)));
  }
  c*=print*(1.+.03*grit);
 }
@@ -502,6 +502,10 @@ if(style==10){
   float start=(mark<16.||(mark>25.&&mark<27.))?.0:.455;
   art=float2(.506+.485*(start+.545*side),.99-.48*clamp((p.z-1.43)/1.1,0.,1.));
  }
+ if(p.y>15.6&&p.y<16.&&p.x>8.4&&p.x<10.1){
+  // One view over the red-light bed.
+  art=float2(.506+.485*clamp((9.26-p.x)/1.5+.5,0.,1.),.99-.48*(.07+.86*clamp((p.z-1.98)/.96,0.,1.)));
+ }
  if(p.y>8.&&p.y<8.95){
   // The same upright pictures along the Rear Gallery.
   float mark=p.x<15.?5.2:p.x<30.?25.9:p.x<39.?34.2:44.2;
@@ -560,7 +564,7 @@ if(style==12){
  // The rugs share the pattern: deep green by the Library fire, sage in the Salon, soft taupe for the games table.
  bool games=p.x<46.5,taupeRug=games;
  bool salon=p.y>21.5;
- float2 carpet=clamp(salon?float2((p.x-42.52)/9.82,(4.85-abs(p.y-27.75))/5.7):games?(p.xy-float2(42.6,16.55))/float2(3.4,3.1):(p.xy-float2(47.55,p.y<16.3?12.6:16.6))/float2(4.9,3.4),.0,1.);
+ float2 carpet=clamp(salon?float2((p.x-42.52)/9.82,(4.85-abs(p.y-27.75))/5.7):games?(p.xy-float2(42.6,16.35))/float2(3.4,3.5):(p.xy-float2(47.5,p.y<16.3?12.33:16.45))/float2(4.85,3.82),.0,1.);
  float3 weave=SampleDecor(float2(.504,.005)+carpet*.49);
  float pile=dot(weave,float3(.35,.45,.20));
  // The border and vines in forest and sage on a parchment field.

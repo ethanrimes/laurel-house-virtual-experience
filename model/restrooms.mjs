@@ -168,11 +168,11 @@ export function cabins(F, a, widths) {
     total = widths.reduce((p, q) => p + q, 0),
     b = a + total
   const wall = (u) => {
-    F.box(u, (back + deep) / 2, tall / 2, 0.06, deep - back, tall, white)
+    F.box(u, (back + deep) / 2, tall / 2, 0.06, deep - back, tall, powderPaper)
     F.solid(u, (back + deep) / 2, 0.08, deep - back)
   }
   F.box((a + b) / 2, (back + deep) / 2, 0.004, total, deep - back, 0.012, floor)
-  F.box((a + b) / 2, back + 0.006, tall / 2, total, 0.012, tall, white)
+  F.box((a + b) / 2, back + 0.006, tall / 2, total, 0.012, tall, powderPaper)
   F.box((a + b) / 2, (back + deep) / 2, tall + 0.02, total + 0.06, deep - back, 0.04, white)
   for (const [z, d, h] of [[2.57, 0.02, 0.06], [2.62, 0.045, 0.04], [2.66, 0.075, 0.04]]) F.box((a + b) / 2, (back + deep + d) / 2, z, total + 0.06 + 2 * d, deep + d - back, h, shade(green, 1.03))
   let u = a

@@ -480,9 +480,10 @@ function shell() {
   north(41.3, 0, 54)
   east(0, 0, 41.3)
   east(54, 0, 41.3)
-  north(7.2, 0, 54, [[7, 1.9], [15.4], [27], [37.2], [REST.door, 0.95, 'square']])
+  // Doors into the Back of House are plain and square. Arches are kept for the rooms guests use.
+  north(7.2, 0, 54, [[7, 1.9], [15.4], [27], [37.2, 1.5, 'square'], [REST.door, 0.95, 'square']])
   for (const x of [14, 25.7, 35.7]) east(x, 0, 7.2)
-  north(8.9, 0, 54, [[12], [16.35, 1.65], [22], [41.2, 1.35], [50.23, 1.26]])
+  north(8.9, 0, 54, [[12], [16.35, 1.65], [22], [41.2, 1.35, 'square'], [50.23, 1.26]])
   east(15.4, 8.9, 33.9, [[12], [17.9], [21], [28.1]])
   east(17.3, 8.9, 13.2, [[11]], whitePaint)
   east(17.3, 13.2, 26.6, [[16.2, 1.9], [24, 1.9]], bathStone, 4.2, false)
@@ -524,7 +525,6 @@ function shell() {
     [16.35, 1.6],
     [28.8, 1.65],
     ...POWDER.map((x) => [x, 0.95, 'square']),
-    [41.2, 1.3],
     [48.05, 2.2],
   ])
   north(35.6, 0, 54, [
@@ -532,7 +532,6 @@ function shell() {
     [24.87, 1, 'members'],
     [29.13, 1, 'members'],
     [37],
-    [41.2, 1.3],
     [53.1, 1.25],
   ])
   for (const room of layout) {
@@ -832,8 +831,8 @@ function movement() {
   apart(dressing)
   for (const x of [5.1, 10.4]) east(x, 19.6, 22.3, [[21.2, 1.4]], whitePaint)
   apart(support)
-  east(42.14, 0, 7.2, [[4.08, 1.47]], cream)
-  east(47.1, 0, 7.2, [[4.85, 1.47]], cream)
+  east(42.14, 0, 7.2, [[4.08, 1.47, 'square']], cream)
+  east(47.1, 0, 7.2, [[4.85, 1.47, 'square']], cream)
   // The powder rooms, beside the Nail Salon, and the restroom by the studios.
   for (const x of [36.95, 38.6]) east(x, 30.5, 33.9, [], whitePaint)
   north(REST.y0, REST.x0, REST.x1, [], cream)

@@ -693,6 +693,44 @@ function salonBuffet(cx, cy, facing = 0, low = false) {
   }
   brassUrn(F, 0, 0, z, 1, 15)
 }
+// A wide-bowled champagne coupe.
+function coupe(F, u, v, z) {
+  F.lathe(u, v, z, [[0.032, 0], [0.03, 0.003], [0.005, 0.008], [0.0035, 0.03], [0.0035, 0.092], [0.01, 0.1], [0.036, 0.112], [0.046, 0.132], [0.047, 0.146]], clear, 28)
+  F.lathe(u, v, z + 0.13, [[0.043, 0], [0, 0]], material('f1dfae'), 24)
+}
+// A round marble table on a slim brass column. High for a chair, or low for a sofa.
+function marbleRound(F, u, v, R, z) {
+  F.solid(u, v, R * 1.7, R * 1.7)
+  F.lathe(u, v, 0, [[R * 0.62, 0], [R * 0.63, 0.006], [R * 0.62, 0.014], [R * 0.3, 0.022], ...smooth([[0.05, 0.05], [0.028, 0.1], [0.026, z * 0.5], [0.028, z - 0.11], [0.06, z - 0.05], [R * 0.5, z - 0.034]], 4)], brass, 40)
+  F.lathe(u, v, z - 0.034, [[0, 0], [R - 0.022, 0], [R - 0.018, 0.006]], brass, 56)
+  F.lathe(u, v, z - 0.026, [[R - 0.02, 0], [R - 0.003, 0.003], [R, 0.012], [R - 0.003, 0.023], [R - 0.01, 0.026], [0, 0.026]], marble, 64)
+}
+// Where guests gather before dinner: a sofa beneath the mural with two armchairs opposite, and a
+// small table for two at each end of the wall.
+function champagneCorner(cx, cy) {
+  roomy(cx, cy, -pi / 2, { w: 2.3, seats: 3, col: linen, pillows: [[-0.78, 0.46, velvet, 0.2], [-0.5, 0.36, sprigPrint, 0.08], [0.78, 0.46, velvet, -0.2], [0.5, 0.36, sprigPrint, -0.08]] })
+  for (const s of sides) swivelChair(cx + 2.12, cy + s * 0.64, pi / 2 + s * 0.2, sprigPrint, velvet)
+  const F = at(cx + 1.08, cy)
+  marbleRound(F, 0, 0, 0.45, 0.45)
+  // Champagne on ice, four coupes and flowers.
+  F.lathe(0.12, 0.2, 0.45, [[0.062, 0], [0.066, 0.004], ...smooth([[0.074, 0.05], [0.09, 0.13], [0.1, 0.19]], 3), [0.106, 0.194], [0.106, 0.2], [0.094, 0.2], [0.088, 0.16], [0, 0.16]], brass, 40)
+  bottle(F, 0.13, 0.21, 0.5, 1, '4d5a34')
+  for (const [u, v] of [[-0.24, 0.12], [-0.29, 0.0], [0.27, 0.02], [0.24, -0.1]]) coupe(F, u, v, 0.45)
+  glassVase(F, -0.04, -0.17, 0.45, 0.62, 6)
+  votive(F, -0.24, -0.22, 0.45)
+  for (const s of sides) {
+    const y = cy + s * 3.5,
+      T = at(cx + 0.6, y)
+    marbleRound(T, 0, 0, 0.33, 0.72)
+    glassVase(T, -0.12, 0, 0.72, 0.42, 4)
+    votive(T, -0.02, -0.17, 0.72)
+    for (const t of sides) {
+      coupe(T, 0.1, t * 0.15, 0.72)
+      gameChair(cx + 0.64, y + t * 0.7, t > 0 ? pi - 0.22 : 0.22)
+    }
+    at(0, 0).light(cx + 0.9, y, 2.3, 0.7, 2.4)
+  }
+}
 // A backgammon table with a game set out, and two chairs drawn up to it.
 function backgammon(cx, cy, turn = 0) {
   const F = at(cx, cy, turn),
@@ -2026,8 +2064,10 @@ function library() {
   picture(G, g(50.1), FACE + 0.03, 1.95, 0.6, 0.8)
   for (const s of sides) drumSconce(G, g(50.1 + s * 0.72), FACE, 1.85)
   // The games side: mahjong, a round puzzle table and the bar.
-  carpet(at(42.35, 14.35), 0, 0, 2.7, 2.7)
-  mahjong(42.35, 14.35, 0)
+  const mj = 13.95
+  carpet(at(42.35, mj), 0, 0, 2.7, 2.7)
+  mahjong(42.35, mj, 0)
+  backgammon(41.62, 16.3, pi / 2)
   F.box(42.5, 18.1 - S, 0.008, 3.4, 3.5, 0.016, material('f3e6cf', 12))
   const O = at(42.5, 18.1)
   O.solid(0, 0, 1.15, 1.15)
@@ -2323,7 +2363,7 @@ function salon() {
     salonBuffet(45.95, 27.7, 0, true)
     for (const x of [45.1, 46.8]) at(0, 0).light(x, 27.7, 2.1, 0.5, 1.6)
     // Below the mural, a backgammon table for two between a pair of lamps.
-    backgammon(41.8, 27.7)
+    champagneCorner(40.98, 27.7)
     for (const s of sides) lampTable(at(41.12, 27.7), 0, s * 1.62, 0.75)
     for (const s of sides) at(0, 0).light(41.95, 27.7 + s * 0.5, 2.3, 0.85, 2.4)
     // Two camel leather club chairs by the hearth, with a brass table between them.

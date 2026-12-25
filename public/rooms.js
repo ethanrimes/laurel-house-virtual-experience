@@ -199,7 +199,7 @@ export const layout = [
     44,
     23.15,
     140,
-    'Two long tables of ten sit under crystal chandeliers, with leather chairs by a great limestone fireplace, a tall arched mirror beside it, and a painted landscape mural across the opposite wall. Panelled pocket doors connect directly to the Library.',
+    'Two long tables of ten sit under crystal chandeliers, with leather chairs by a great limestone fireplace and a tall arched mirror beside it. Across the room, a sofa, armchairs and small marble tables for two make a champagne corner beneath a painted landscape mural. Panelled pocket doors connect directly to the Library.',
   ],
   [
     'The Library',

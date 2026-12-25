@@ -1,7 +1,7 @@
 import { material, shade, letterQuads, pi } from './mesh.mjs'
 import { at, times, sides, vary, smooth, scaled, plate, bowl, hydrangeas, branches, weave, sprig, topiary, candle } from './boutique.mjs'
 import { softDamask } from './millwork.mjs'
-import { feature, gingerJar } from './millwork.mjs'
+import { feature } from './millwork.mjs'
 import { clad } from './parlors.mjs'
 
 // The Bistro, dressed from its design images: a marble pastry counter with
@@ -289,18 +289,39 @@ export function bistroChair(x, y, turn, { inside = softDamask, seat = greenCloth
     return [...plan(i * TAU, (0.985 + 0.02 * Math.sin(side * pi)) * m), 0.412 + 0.044 * side + 0.034 * (1 - m ** 2.6)]
   }, seat, (i, j) => (j < 0.36 ? around(i) : [0, 0, 1]))
   F.cord(Array.from({ length: 33 }, (_, i) => [...plan((i / 32) * TAU, 0.99), 0.415]), 0.0045, agedBrass, 5)
-  // The back: a padded panel in front, plain cloth behind, held in the oak frame.
+  // The back: open woven cane in the same wood tone, held in a slim moulded frame.
   const [low, high] = [0.565, 0.875],
-    half = X - 0.016
+    half = X - 0.016,
+    strand = shade(wood, 1.1)
   F.box(0, on(0.55), 0.545, 2 * half, 0.026, 0.045, wood)
-  F.sheet(10, 8, (i, j) => {
-    const [p, q] = [i * 2 - 1, j * 2 - 1],
-      z = low + (high - low) * j
-    return [p * half, on(z) + 0.012 + 0.026 * Math.sqrt(Math.max(0, (1 - p ** 6) * (1 - q ** 6))), z]
-  }, inside, () => [0, 1, 0.1])
-  F.sheet(4, 4, (i, j) => [(i * 2 - 1) * half, on(low + (high - low) * j) - 0.012, low + (high - low) * j], outside, () => [0, -1, -0.1])
-  for (const s of sides) F.cord(Array.from({ length: 9 }, (_, i) => { const z = low + ((high - low) * i) / 8; return [s * (half - 0.004), on(z) + 0.014, z] }), 0.0045, agedBrass, 5)
-  for (const z of [low + 0.003, high - 0.002]) F.cord([[-half, on(z) + 0.014, z], [half, on(z) + 0.014, z]], 0.0045, agedBrass, 5)
+  const weft = (n, across, tilt) =>
+    times(n, (i) => {
+      const c = (i + 0.5) / n
+      F.sheet(1, across ? 2 : 3, (a, t) => {
+        const k = unit(t),
+          p = across ? (k * 2 - 1) * half : (c * 2 - 1) * half + (a - 0.5) * 0.0105,
+          z = across ? low + (high - low) * c + (a - 0.5) * 0.0105 : low + (high - low) * k
+        return [p, on(z) + tilt, z]
+      }, strand, () => [0, 1, 0.1])
+    })
+  weft(Math.round((2 * half) / 0.0205), false, 0.003)
+  weft(15, true, 0.0005)
+  // Fine diagonal strands turn the open squares into the traditional cane pattern.
+  const [w2, h2] = [2 * half, high - low]
+  for (const s of sides)
+    for (let d = -h2 + 0.02; d < w2; d += 0.041) {
+      const [t0, t1] = [Math.max(0, -d / h2), Math.min(1, (w2 - d) / h2)]
+      if (t1 - t0 < 0.05) continue
+      F.sheet(1, 2, (a, t) => {
+        const k = t0 + (t1 - t0) * unit(t),
+          z = low + h2 * k
+        return [s * (d + h2 * k - half + (a - 0.5) * 0.0062), on(z) + 0.0045, z]
+      }, strand, () => [0, 1, 0.1])
+    }
+  for (const v of [0.012, -0.01]) {
+    for (const s of sides) F.cord(Array.from({ length: 5 }, (_, i) => { const z = low + ((high - low) * i) / 4; return [s * (half - 0.004), on(z) + v, z] }), 0.0065, wood, 6)
+    for (const z of [low + 0.003, high - 0.002]) F.cord([[-half, on(z) + v, z], [half, on(z) + v, z]], 0.0065, wood, 6)
+  }
   // The top rail is reeded across its face and rolls over behind.
   const wide = X + 0.019
   F.sheet(104, 2, (i, j) => {
@@ -651,10 +672,12 @@ function banquette(F, from, to, pillows) {
   const flutes = Math.round(w / 0.142)
   times(flutes, (i) => F.padded(from + ((i + 0.5) * w) / flutes, 0.115, 0.715, w / flutes + 0.004, 0.15, 0.53, shade(velvet, 1.02), 0, 0.42))
   F.padded(mid, 0.082, 0.985, w + 0.012, 0.17, 0.056, velvet, 0, 0.16)
-  F.box(mid, 0.6, 0.138, w - 0.03, 0.03, 0.018, brass)
+  // A moulded wood rail on turned bun feet, in the same tone as the chairs.
+  F.box(mid, 0.59, 0.147, w - 0.02, 0.075, 0.034, honey)
+  F.box(mid, 0.6, 0.171, w - 0.012, 0.08, 0.014, honey)
   const legs = Math.round(w / 1.3) + 1
   times(legs, (i) => {
-    for (const v of [0.09, 0.56]) F.lathe(from + 0.12 + ((w - 0.24) * i) / (legs - 1), v, 0, [[0.013, 0], [0.024, 0.135]], walnut, 12)
+    for (const v of [0.09, 0.56]) F.lathe(from + 0.12 + ((w - 0.24) * i) / (legs - 1), v, 0, smooth([[0.02, 0], [0.034, 0.008], [0.045, 0.034], [0.042, 0.058], [0.025, 0.078], [0.022, 0.088], [0.036, 0.096], [0.038, 0.108], [0.03, 0.116], [0.032, 0.132]], 2), honey, 18)
   })
   pillows.forEach(([u, k]) => {
     cushion(F, u, 0.27, 0.465, 0.42, k % 2 ? forest : softDamask, 0.12, 0.32)

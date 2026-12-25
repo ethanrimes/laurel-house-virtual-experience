@@ -493,3 +493,19 @@ export function repaint(from, to, test, level = false) {
   }
 }
 export const tally = () => indices / 3
+// Faces that carry more than one material by mistake, for checking a repaint.
+export function mixed() {
+  const found = new Map(),
+    code = (k) => data.readUInt32LE(8 + 13 * k + 9)
+  for (let i = 0; i < indices; i += 3) {
+    const [a, b, c] = [elements[i], elements[i + 1], elements[i + 2]]
+    if (code(a) === code(b) && code(b) === code(c)) continue
+    // The narrow ends of a wall sit behind casings, so only broad faces count.
+    const at = (k, o) => data.readInt16LE(8 + 13 * k + o) / 1000,
+      wide = (o) => Math.max(at(a, o), at(b, o), at(c, o)) - Math.min(at(a, o), at(b, o), at(c, o))
+    if (Math.max(wide(0), wide(2)) < 0.2) continue
+    const p = [0, 2, 4].map((o) => ((data.readInt16LE(8 + 13 * a + o) + [27000, 20000, 0][o / 2]) / 1000).toFixed(1)).join()
+    found.set(p, (found.get(p) ?? 0) + 1)
+  }
+  return [...found]
+}

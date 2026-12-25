@@ -79,7 +79,7 @@ function clad(side, fixed, from, to, doors, col, scene = false) {
   const run = (a, b) => panelled(F, q(a), q(b), FACE, col, { own: true, lining: TOP, scene })
   cover(F, q(from), q(to))
   let last = from
-  for (const [c, width] of [...doors, [to, 0]]) {
+  for (const [c, width, square] of [...doors, [to, 0]]) {
     const edge = width ? c - width / 2 - 0.215 : to
     if (edge - last > 0.05) run(last, edge)
     if (!width) break
@@ -87,7 +87,8 @@ function clad(side, fixed, from, to, doors, col, scene = false) {
     const R = width / 2 + 0.215,
       rise = Math.min(0.77, width / 2) + 0.215,
       u = q(c)
-    F.sheet(40, 3, (i, j) => {
+    if (square) F.sheet(6, 4, (i, j) => [u + (i * 2 - 1) * R, FACE, 2.62 + (TOP - 2.62) * j], col, () => [0, 1, 0])
+    else F.sheet(40, 3, (i, j) => {
       const a = pi * Math.min(1, Math.max(0, i)),
         z = 2.24 + rise * Math.sin(a)
       return [u + R * Math.cos(a), FACE + (scene ? 0.004 : 0), z + (TOP - z) * j]

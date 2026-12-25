@@ -243,7 +243,7 @@ export const layout = [
     26,
     8.05,
     -90,
-    'The three studios share this passage behind the Dressing Suite. Arched mirrors, lit niches and botanical prints line the walls, with a garden window at each end.',
+    'The three studios share this passage behind the Dressing Suite. Arched mirrors and framed prints hang within panelled walls, with a garden window at each end.',
   ],
   [
     'Reformer Studio',
@@ -265,7 +265,7 @@ export const layout = [
     15.25,
     6.5,
     45,
-    'An operable mirrored wall joins the two movement studios. Studio A has mirrors, a maple barre and lit oak shelves of mats and weights.',
+    'An operable mirrored wall divides the two movement studios. Studio A has mirrors, a maple barre and lit oak shelves of mats and weights.',
   ],
   [
     'Movement B',

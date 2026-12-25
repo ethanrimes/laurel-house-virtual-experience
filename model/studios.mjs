@@ -207,6 +207,7 @@ function basketTree(x, y, k = 1.25) {
 function mirrorRun(F, a, b, bays, bar = true) {
   const w = b - a,
     mid = (a + b) / 2
+  feature(F, 'gap', mid, FACE, w + 0.04, 1, 3.24)
   F.box(mid, FACE + 0.02, 1.78, w, 0.03, 2.9, mirror)
   times(bays + 1, (i) => F.box(a + (i * w) / bays, FACE + 0.045, 1.78, 0.032, 0.03, 2.94, brass))
   for (const z of [0.33, 3.23]) F.box(mid, FACE + 0.045, z, w, 0.03, 0.035, brass)
@@ -268,11 +269,10 @@ function reformerStudio() {
   // Real windows on the outside wall, with linen curtains.
   const W = at(0, 0, -pi / 2)
   for (const y of [2.05, 5.15]) gardenWindow(W, daylight, -y, 0.92, 0.13, { base: 0.42, top: 3, gather: 0.36 })
-  // Arched, gridded mirror and towel shelves on the end wall.
-  const E = at(14, 0, pi / 2),
-    A = at(14 - 0.13, 2.05, pi / 2)
-  gardenArch(A, mirror, { half: 1.02, base: 0.36, spring: 2.14, rise: 1.02, rows: 5, frame: brass })
-  A.light(0, 0.6, 2.6, 0.8, 2.6)
+  // A tall framed mirror and towel shelves on the end wall.
+  const E = at(14, 0, pi / 2)
+  mirrorRun(E, 0.85, 3.2, 3, false)
+  E.light(2.05, 0.73, 2.6, 0.8, 2.6)
   builtIn(E, 3.95, 7.12, [[5.535, ['towels', 'balls', 'towels', 'ivy']]], { open: -1 })
   drumSconce(E, 3.56, 0.13, 1.85)
   // Coffered ceiling with brass lanterns.
@@ -287,12 +287,12 @@ function reformerStudio() {
 
 // ---- The Movement Studios ----
 function movementStudios() {
-  for (const [a, b, wide] of [[14, 25.7, 2.047], [25.7, 35.7, 2.826]]) {
+  for (const [a, b] of [[14, 25.7], [25.7, 35.7]]) {
     const G = at(0, 7.2, pi)
     mirrorRun(G, -(b - 0.3), -(a + 2.62), 5)
     const E = at(b, 0, pi / 2)
-    // Operable mirrored wall between the two rooms, standing open.
-    if (b === 25.7) for (const y of [1.33, 5.87]) mirrorRun(E, y - wide / 2, y + wide / 2, 2)
+    // Operable mirrored wall between the two rooms, shown closed.
+    if (b === 25.7) mirrorRun(E, 0.45, 6.92, 5)
     else {
       builtIn(E, 0.6, 7.12, [[2.28, ['weights', 'weights', 'blocks', 'mats', 'ivy']], [5.44, ['blocks', 'mats', 'weights', 'towels', 'urn']]], { open: -1 })
     }
@@ -301,7 +301,7 @@ function movementStudios() {
       builtIn(W, -7.12, -0.6, [[-5.44, ['balls', 'weights', 'mats', 'blocks', 'urn']], [-2.28, ['weights', 'weights', 'blocks', 'mats', 'ivy']]], { open: 1 })
     } else {
       const W = at(a, 0, -pi / 2)
-      for (const y of [1.4, 5.8]) {
+      for (const y of [1.35, 3.6, 5.85]) {
         picture(W, -y, 0.13, 1.98, 0.62, 0.86)
         for (const s of sides) drumSconce(W, -y + s * 0.75, 0.13, 1.85)
       }
@@ -426,28 +426,30 @@ function archCabinet(F, u, w, set) {
   })
   F.light(u, face + 0.5, 2.7, 0.35, 1.8)
 }
-// A private treatment room: a pair of arched doors standing open, with a brass name plate outside.
+// A private treatment room: a pair of white panelled doors standing open, with a brass name plate outside.
 function privateDoors(x, y, name, plate, folded = false) {
-  const [W, spring, rise] = [0.72, 2.24, 0.75]
+  const [W, H] = [0.72, 2.44]
   // A stone saddle where the oak meets the tile.
   at(x, y).box(0, 0, 0.006, 1.5, 0.2, 0.014, material('ece6da', 17))
   for (const s of sides) {
     // One leaf of the float room's pair lies back against the wall, clear of the bed.
     const flat = folded && s < 0,
-      G = at(x + s * (flat ? 0.76 : 0.725), y + (flat ? 0.14 : 0.1), flat ? pi - 0.03 : Math.atan2(0.985, s * 0.17)),
-      head = (d) => spring + rise * Math.sqrt(Math.max(0, 1 - ((W - d) / 0.75) ** 2)) - 0.02
+      G = at(x + s * (flat ? 0.76 : 0.725), y + (flat ? 0.14 : 0.1), flat ? pi - 0.03 : Math.atan2(0.985, s * 0.17))
     G.solid(W / 2, 0, W, 0.05)
+    G.box(W / 2, 0, 0.012 + (H - 0.012) / 2, W, 0.044, H - 0.012, softWhite)
     for (const t of sides) {
-      G.sheet(14, 16, (i, j) => [W * i, t * 0.022, 0.012 + (head(W * i) - 0.012) * j], softWhite, () => [0, t, 0])
-      const bead = (pts) => G.cord(pts.map(([d, h]) => [d, t * 0.022, h]), 0.0095, softWhite, 6)
-      for (const [a, b] of [[0.18, 0.92], [1.1, 2.1]]) for (const [p, q] of [[[0.11, a], [0.61, a]], [[0.61, a], [0.61, b]], [[0.61, b], [0.11, b]], [[0.11, b], [0.11, a]]]) bead([p, q])
-      // The lower panel is reeded, like the cabinets.
-      G.sheet(76, 4, (i, j) => [0.13 + 0.46 * i, t * (0.0225 + 0.009 * Math.sqrt(Math.abs(Math.sin(pi * 19 * i)))), 0.2 + 0.7 * j], softWhite, () => [0, t, 0])
-      G.box(W - 0.06, t * 0.027, 1.05, 0.055, 0.01, 0.34, brass)
-      G.cord([[W - 0.06, t * 0.03, 1.09], [W - 0.06, t * 0.08, 1.09], [W - 0.085, t * 0.088, 1.09], [W - 0.2, t * 0.088, 1.092]], 0.0115, brass, 12)
+      // Three raised panels on each face: a small one at the top, a tall one, and one below the lock rail.
+      for (const [a, b] of [[0.2, 0.9], [1.08, 1.92], [2.04, 2.32]]) {
+        const [p, q] = [0.12, 0.6]
+        for (const [k, w, d] of [[0, 0.022, 0.012], [0.022, 0.012, 0.006]]) {
+          for (const u of [p + k + w / 2, q - k - w / 2]) G.box(u, t * (0.022 + d / 2), (a + b) / 2, w, d, b - a - 2 * k, softWhite)
+          for (const z of [a + k + w / 2, b - k - w / 2]) G.box((p + q) / 2, t * (0.022 + d / 2), z, q - p - 2 * k, d, w, softWhite)
+        }
+        G.box((p + q) / 2, t * 0.0255, (a + b) / 2, q - p - 0.13, 0.007, b - a - 0.13, softWhite)
+      }
+      G.box(W - 0.06, t * 0.027, 0.99, 0.055, 0.01, 0.28, brass)
+      G.cord([[W - 0.06, t * 0.03, 1.03], [W - 0.06, t * 0.08, 1.03], [W - 0.085, t * 0.088, 1.03], [W - 0.2, t * 0.088, 1.032]], 0.0115, brass, 12)
     }
-    G.sheet(14, 1, (i, j) => [W * i, (j - 0.5) * 0.044, head(W * i)], softWhite, () => [0, 0, 1])
-    for (const d of [0, W]) G.sheet(1, 10, (i, j) => [d, (i - 0.5) * 0.044, 0.012 + (head(d) - 0.012) * j], softWhite, () => [d ? 1 : -1, 0, 0])
     for (const h of [0.35, 1.25, 2.1]) G.lathe(0, 0, h, [[0.014, 0], [0.014, 0.13]], brass, 12)
   }
   const [D, u] = plate
@@ -560,7 +562,7 @@ function longevity() {
   const [A] = clad('south', S, W + 0.08, E - 0.08, [[12, 1.5]], softWhite)
   const [B, b] = clad('west', W, S + 0.08, N - 0.08, [], cream)
   const [C, c] = clad('north', N, W + 0.08, 7.58, [], softWhite)
-  const [D, d] = clad('north', M, 7.74, E - 0.08, [[9.24, 1.5], [12.76, 1.5]], softWhite)
+  const [D, d] = clad('north', M, 7.74, E - 0.08, [[9.24, 1.5, 'square'], [12.76, 1.5, 'square']], softWhite)
   const [H, h] = clad('east', E, S + 0.08, M - 0.08, [[12, 1.5]], softWhite)
   const [K, k] = clad('east', 7.66, M + 0.08, N - 0.08, [], softWhite)
   const F = at(0, 0)
@@ -639,7 +641,7 @@ function longevity() {
 
   // The dry float room.
   clad('north', N, 10.94, 15.32, [], softWhite)
-  clad('south', M, 10.94, 15.32, [[12.76, 1.5]], softWhite)
+  clad('south', M, 10.94, 15.32, [[12.76, 1.5, 'square']], softWhite)
   clad('west', 10.86, 12.96, 15.92, [], softWhite)
   clad('east', E, 12.96, 15.92, [], softWhite)
   slabs(10.96, 15.3, 12.97, 15.9, 4, 3)

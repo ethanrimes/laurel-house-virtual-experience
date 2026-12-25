@@ -13,7 +13,7 @@ import { springs } from './springs.mjs'
 import { studios } from './studios.mjs'
 import { dressing } from './dressing.mjs'
 import { gatheringCeilings } from './coffers.mjs'
-import { run as runWall, crown, feature, hung, finalPositions, trimWalls, problems, taupe, paintHalls, paintSalon, paperWalls } from './millwork.mjs'
+import { run as runWall, crown, feature, hung, finalPositions, trimWalls, problems, taupe, paintHalls, paintSalon, paperWalls, whitenWalls } from './millwork.mjs'
 import {
   box,
   ball,
@@ -35,6 +35,7 @@ import {
   cornice,
   fanlight,
   tally,
+  mixed,
 } from './mesh.mjs'
 
 // White wall finishes are separate from warm stone furnishings and fabrics.
@@ -271,6 +272,7 @@ function transom(x, y, w) {
   const [z0, z1] = TRANSOM,
     mid = (z0 + z1) / 2,
     F = at(x, y)
+  feature(at(x, y, pi), 'cap', 0, 0.08, w, z0, z1)
   // White casing on both faces, a slim black sash and upright divided panes.
   for (const s of sides) {
     F.box(s * (w / 2 + 0.012), 0, mid, 0.056, 0.2, z1 - z0 + 0.08, whitePaint)
@@ -400,6 +402,20 @@ function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height
       prev = at + width / 2
       continue
     }
+    if (glazed === 'square') {
+      // A square-headed doorway in a flat white casing with a small cornice. Its doors are in studios.mjs.
+      part(at, (height + 2.5) / 2, width, 0.15, height - 2.5, field)
+      part(at, 2.485, width, 0.38, 0.05)
+      for (const s of sides) {
+        part(at + s * (width / 2 + 0.105), 1.24, 0.214, 0.39, 2.48)
+        part(at + s * (width / 2 + 0.105), 0.115, 0.226, 0.42, 0.23)
+        for (const k of [0.028, 0.178]) part(at + s * (width / 2 + k), 1.35, 0.026, 0.408, 2.24)
+      }
+      part(at, 2.565, width + 0.42, 0.39, 0.21)
+      for (const [z, h, d, w] of [[2.49, 0.026, 0.408, 0.03], [2.685, 0.03, 0.43, 0.46], [2.712, 0.028, 0.47, 0.5], [2.738, 0.026, 0.52, 0.55]]) part(at, z, width + w, d, h)
+      prev = at + width / 2
+      continue
+    }
     if (glazed === 'members') {
       // Ceiling-height doors on either side of the desk, drawn in concierge.mjs.
       part(at, 3.89, width, 0.15, 0.02)
@@ -461,7 +477,7 @@ function shell() {
   east(0, 0, 41.3)
   east(54, 0, 41.3)
   north(7.2, 0, 54, [[7, 1.9], [15.4], [27], [37.2]])
-  for (const x of [14, 25.7, 35.7]) east(x, 0, 7.2, x === 25.7 ? [[3.6, 1.8]] : [])
+  for (const x of [14, 25.7, 35.7]) east(x, 0, 7.2)
   north(8.9, 0, 54, [[12], [16.35, 1.65], [22], [41.2, 1.35], [50.23, 1.26]])
   east(15.4, 8.9, 33.9, [[12], [17.9], [21], [28.1]])
   east(17.3, 8.9, 13.2, [[11]], whitePaint)
@@ -800,7 +816,7 @@ function wellness() {
   apart(() => suites({ art, daylight }))
 }
 function movement() {
-  north(12.88, 7.66, 15.4, [[9.24], [12.76]], lightwood, 3.85, false)
+  north(12.88, 7.66, 15.4, [[9.24, 1.5, 'square'], [12.76, 1.5, 'square']], lightwood, 3.85, false)
   for (const x of [7.66, 10.86]) east(x, 12.88, 16, [], whitePaint)
   apart(studios)
   apart(dressing)
@@ -860,6 +876,7 @@ trimWalls()
 paintHalls()
 paintSalon()
 paperWalls()
-if (process.env.COUNT) console.log('after trim', tally())
+whitenWalls()
+if (process.env.COUNT) console.log('after trim', tally(), 'mixed faces', mixed().filter(([p]) => { const [x, y] = p.split(',').map(Number); return x > 0.05 && x < 53.95 && y > 0.05 && y < 41.25 }).slice(0, 40).join(' | '))
 for (const p of problems) console.log(p)
 write()

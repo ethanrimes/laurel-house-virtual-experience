@@ -5,7 +5,7 @@ import { counter, front, archMirror, drumSconce, gardenWindow, curtain, votive, 
 import { clad, drum, oliveTree, cageLantern, jar, barrel, FACE } from './parlors.mjs'
 import { haloArch, cove, underglow, glow, ember } from './layers.mjs'
 import { stack, hallSconce, largeArt } from './hall.mjs'
-import { runner, taupe, wallNiche as niche } from './millwork.mjs'
+import { runner, taupe } from './millwork.mjs'
 
 // The Dressing Suite, the two connecting galleries and the Workroom: warm panelling,
 // arches and pictures under their own lights, and no window that is not on an outside wall.
@@ -150,7 +150,6 @@ function dressingSuite() {
 }
 
 // ---- Connecting galleries ----
-const wallNiche = (F, u, kind, paper) => niche(F, u, kind, haloArch, { trim: material('f0eee4', 16), paper })
 function pair(F, u) {
   // Two framed prints, one above the other, with a sconce at each side.
   stack(F, u, FACE + 0.002)
@@ -164,15 +163,10 @@ function spaGallery() {
   const [A, a] = clad('west', W, S + 0.08, N - 0.08, [[12, 1.5], [17.9, 1.5], [21, 1.5], [28.1, 1.5]], taupe)
   const [B, b] = clad('east', E, S + 0.08, N - 0.08, [[11, 1.5], [16.2, 1.9], [24, 1.9], [32.2, 1.5]], taupe)
   largeArt(A, a(14.95), FACE + 0.002)
-  wallNiche(A, a(19.45), 0)
   tallMirror(A, a(23.35), true)
   largeArt(A, a(25.8), FACE + 0.002)
-  wallNiche(A, a(30.6), 2)
   hallSconce(A, a(32.4), FACE + 0.002, 1.86, 0.7, true)
-  wallNiche(B, b(13.55), 1)
   largeArt(B, b(19.2), FACE + 0.002)
-  wallNiche(B, b(21.4), 1)
-  wallNiche(B, b(27), 0)
   largeArt(B, b(29.3), FACE + 0.002)
   for (let y = 10.2; y < 33; y += 2.4) downlight(at(0, 0), 16.35, y, 1.5)
   runner(at(0, 0), 16.35, 21.4, 1.1, 24.2)
@@ -187,9 +181,7 @@ function rearGallery() {
   gardenWindow(C, daylight, c(8.05), 0.5, FACE + 0.055, { base: 0.5, top: 3, gather: 0.14 })
   gardenWindow(D, daylight, d(8.05), 0.5, FACE + 0.055, { base: 0.5, top: 3, gather: 0.14 })
   for (const x of [3.1, 11.2, 21.2, 32.1, 42, 49.5]) pair(A, x)
-  ;[18.6, 24.1, 34.8, 45.8].forEach((x, i) => wallNiche(A, x, i))
   for (const x of [5.2, 25.9, 34.2, 44.2]) tallMirror(B, b(x))
-  ;[8.6, 19.2, 30, 38.4, 47.4].forEach((x, i) => wallNiche(B, b(x), i + 1))
   for (const x of [52.5]) pair(B, b(x))
   for (let x = 1.8; x < 53; x += 2.52) downlight(at(0, 0), x, 8.05, 1.5)
   runner(at(0, 0), 27, 8.05, 53, 0.98)

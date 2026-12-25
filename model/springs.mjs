@@ -505,7 +505,8 @@ function sauna(x) {
       times(5, (i) => F.light(m + (i - 2) * 0.42, FACE + 0.09, z + (z > 1.5 ? 0.06 : -0.05), 0.42, 0.85))
     }
   }
-  folded(F, 1.7, 0.56, 0.94, 3, { w: 0.44, d: 0.34, cols: [sheet, linen] })
+  // Two generous stacks of fresh towels on the upper bench.
+  for (const [u, n] of [[1.24, 7], [1.74, 5]]) folded(F, u, 0.56, 0.94, n, { w: 0.44, d: 0.34, cols: [sheet, linen] })
   // Stone heater: rough rocks in a bronze basket, inside a slatted timber guard.
   const [h, k] = [-1.5, 2.4]
   F.solid(h, k, 1.02, 1.02)
@@ -578,7 +579,6 @@ function steam(x) {
   F.lathe(0, 0.46, 0.57, smooth([[0.06, 0], [0.12, 0.03], [0.2, 0.1], [0.205, 0.115], [0.19, 0.112], [0.1, 0.05], [0, 0.045]], 4), travertine, 36)
   times(7, (i) => F.blade(vary(-0.08, 0.08), 0.46 + vary(-0.06, 0.06), 0.655, 0.1, 0.09, i * 0.9, vary(0, 0.4), material('8fa58e')))
   towelStack(F, -1.8, 1.25, 0.57)
-  for (const s of sides) votive(F, 1.72 + s * 0.09, 0.62 - s * 0.05, 0.57, 1.5 + s * 0.3)
   F.box(0, 2.3, 0.013, 0.2, 0.2, 0.006, agedBrass)
   times(5, (i) => times(5, (j) => F.box(-0.07 + i * 0.035, 2.23 + j * 0.035, 0.0165, 0.018, 0.018, 0.002, iron)))
   // A tall stone jar of eucalyptus by the door.

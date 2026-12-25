@@ -1,5 +1,6 @@
 import { material, pi } from './mesh.mjs'
 import { times, sides } from './boutique.mjs'
+import { feature } from './millwork.mjs'
 
 // Hallway dressing: brass sconces with white shades, and hunt country prints in wide
 // white mats, hung in stacked pairs above the chair rail.
@@ -12,6 +13,7 @@ const brass = material('b89a5e', 3),
 // Shades in the dark green of the runner's border, lined in white so the lamp still glows.
 const greenShade = material('6c7552', 6)
 export function hallSconce(F, u, v, z = 1.86, power = 0.7, green = false) {
+  feature(F, 'stile', u, v, 0.1, z - 0.1, z + 0.4)
   F.box(u, v + 0.006, z, 0.115, 0.012, 0.115, brass)
   F.box(u, v + 0.016, z, 0.085, 0.012, 0.085, brass)
   F.ball(u, v + 0.034, z, 0.02, 0.022, 0.02, brass, 14)
@@ -70,7 +72,8 @@ export function print(F, u, v, z, w = 0.72, h = 0.47, kind = 0) {
 const oils = material('ffffff', 10)
 // A brighter mount than the small prints have, because the frame shades it.
 const mount = material('fffdf6')
-export function largeArt(F, u, v, { z = 1.98, w = 1.02, h = 1.38, reach = 0.8 } = {}) {
+export function largeArt(F, u, v, { z = 1.98, w = 1.02, h = 1.38, reach = 1 } = {}) {
+  feature(F, 'art', u, v, w + 0.05, z - h / 2, z + h / 2)
   F.box(u, v + 0.012, z, w, 0.024, h, mount)
   for (const s of sides) {
     F.box(u + (s * w) / 2, v + 0.022, z, 0.046, 0.044, h + 0.046, wood)
@@ -85,7 +88,8 @@ export function largeArt(F, u, v, { z = 1.98, w = 1.02, h = 1.38, reach = 0.8 } 
 }
 // Two prints, one above the other, between a pair of sconces.
 let hung = 0
-export function stack(F, u, v, { z = 1.3, reach = 0.68, lamps = true, w = 0.72, h = 0.47 } = {}) {
+export function stack(F, u, v, { z = 1.3, reach = 0.82, lamps = true, w = 0.72, h = 0.47 } = {}) {
+  feature(F, 'art', u, v, w + 0.02, z, z + 2 * h + 0.06)
   const k = hung++
   print(F, u, v, z + h / 2, w, h, k)
   print(F, u, v, z + h * 1.5 + 0.06, w, h, k + 1)

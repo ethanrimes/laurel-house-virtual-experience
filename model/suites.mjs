@@ -5,7 +5,7 @@ import { glassVase, cushion } from './bistro.mjs'
 import { clad, jar, FACE } from './parlors.mjs'
 import { haloArch, cove, pictureLight, underglow, lantern } from './layers.mjs'
 import { stack, print } from './hall.mjs'
-import { run as panelled, cover, crown, feature, runner, wallNiche, softDamask, suiteGreen } from './millwork.mjs'
+import { run as panelled, cover, crown, feature, runner, softDamask, suiteGreen } from './millwork.mjs'
 
 // The treatment suites and the two ritual rooms, dressed from their design images:
 // oak or taupe joinery, white marble, linen bedding, garden light and hydrangeas.
@@ -948,7 +948,6 @@ export function suites({ art, daylight }) {
   const wall = at(0, 27.24)
   for (const x of [3.85, 7.7, 11.55]) stack(wall, x, 0.077)
   const facing = at(0, 29.04, pi)
-  ;[5.13, 10.27].forEach((x, i) => wallNiche(facing, -x, i + 1, haloArch, { back: 0.079, face: 0.075, trim: white }))
   runner(at(0, 0), 7.9, 28.14, 14.4, 1.05)
   const end = at(0, 28.14, -pi / 2)
   end.solid(0, 0.3, 0.9, 0.32)

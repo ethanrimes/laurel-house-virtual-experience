@@ -4,8 +4,8 @@ import { at, times, sides, smooth, hydrangeas, branches } from './boutique.mjs'
 // Traditional estate millwork for every room guests see: a layered
 // wainscot, slim framed wall panels above it and a deep coved crown.
 // Walls are recorded while the rooms are drawn and trimmed at the very end, once every
-// picture, sconce, niche and window is known. Each picture then hangs inside its own
-// panel, sconces sit on the stiles, and mouldings stop cleanly beside niches.
+// picture, sconce and window is known. Each picture then hangs inside its own wide panel
+// and each sconce on a slim one.
 const runs = [],
   crowns = [],
   covers = [],
@@ -18,7 +18,8 @@ export function finalPositions(draw) {
   draw()
   placed = false
 }
-// kind: art (keeps a panel to itself), stile (a sconce between panels), gap (no upper panel).
+// kind: art (keeps a wide panel to itself), stile (a sconce on a slim panel), gap (no upper
+// panel), cap (glass above, so the panels stop below it).
 export function feature(F, kind, u, v, w, z0, z1, extra = {}) {
   const [x, y] = F.spot(u, v)
   feats.push({ kind, x, y: placed ? firstPlan(y) : y, turn: F.turn, w, z0, z1, ...extra })
@@ -44,6 +45,7 @@ export { softDamask, suiteGreen }
 export const salonPaper = material('f5eddf', 44)
 // The Nail Salon's wallpaper: climbing blush roses and green leaves on ivory, above sage millwork.
 export const rosePaper = material('fbf4e8', 51)
+export const joinery = whiteTrim
 export const taupe = material('ddd1c0', 6)
 const warm = new Set([taupe, material('c9c5bb', 6), material('f3ebdc', 6), material('f8f4ec', 6), material('dccfbb', 6), material('e0d1b6', 6), material('e8ddc9', 6), material('e8dbc6', 16), salonPaper, suiteGreen])
 const sage = material('a3aa97', 6)
@@ -71,6 +73,8 @@ function byHall(r, a, b) {
   out.push([from, b, now])
   return out
 }
+// Walls with white panelling above the chair rail, painted once everything is drawn.
+const whitened = []
 function exposed(r) {
   if (r.own) return [[r.a, r.b]]
   let left = [[r.a, r.b]]
@@ -122,43 +126,68 @@ function ring(F, u0, u1, z0, z1, face, profile, col) {
 const BASE = [[0, 0.036], [0.024, 0.036], [0.036, 0.022], [0.2, 0.022], [0.206, 0.031], [0.224, 0.031], [0.24, 0.018], [0.256, 0.014], [0.268, 0]]
 const FRAME = [[0, 0], [0, 0.012], [0.009, 0.017], [0.015, 0.012], [0.02, 0.009], [0.03, 0.007], [0.036, 0]]
 const CROWN = [[-0.31, -0.02], [-0.31, 0.013], [-0.298, 0.021], [-0.28, 0.021], [-0.272, 0.033], [-0.254, 0.035], [-0.245, 0.047], [-0.205, 0.055], [-0.155, 0.078], [-0.105, 0.12], [-0.07, 0.168], [-0.058, 0.186], [-0.022, 0.19], [-0.022, 0]]
-const STILE = 0.19
+// The bolder moulding around the wide panels.
+const FRAMEWIDE = [[0, 0], [0, 0.015], [0.008, 0.022], [0.018, 0.022], [0.024, 0.014], [0.036, 0.012], [0.044, 0.017], [0.05, 0.012], [0.055, 0.004]]
+// Panelling above the chair rail, after the hallway reference: wide panels lined in color,
+// each picture centred in its own, with a slim white panel behind every sconce.
+const BETWEEN = 0.1,
+  SLIM = 0.4
 function layout(a, b, list, name) {
   const panels = [],
-    gaps = list.filter((f) => f.kind === 'gap'),
-    cuts = [...gaps.map((f) => [f.u - f.w / 2 - 0.05, f.u + f.w / 2 + 0.05, f]), ...list.filter((f) => f.kind === 'stile').map((f) => [f.u - STILE / 2, f.u + STILE / 2, null])].sort((p, q) => p[0] - q[0])
+    gaps = list.filter((f) => f.kind === 'gap')
   let free = [[a + 0.1, b - 0.1]]
-  for (const [lo, hi] of cuts) free = free.flatMap(([m, n]) => (hi <= m || lo >= n ? [[m, n]] : [[m, lo], [hi, n]]))
-  for (const [m, n] of free) {
-    if (n - m < 0.3) continue
-    const arts = list.filter((f) => f.kind === 'art' && f.u > m && f.u < n).sort((p, q) => p.u - q.u)
-    const groups = []
-    for (const f of arts) {
-      const g = [f.u - f.w / 2, f.u + f.w / 2],
-        last = groups.at(-1)
-      if (last && g[0] - last[1] < 0.4) last[1] = Math.max(last[1], g[1])
-      else groups.push(g)
-    }
-    const fill = (lo, hi) => {
-      if (hi - lo < 0.32) return
-      const k = Math.max(1, Math.round((hi - lo + STILE) / 1.36)),
-        w = (hi - lo - (k - 1) * STILE) / k
-      times(k, (i) => panels.push([lo + i * (w + STILE), lo + i * (w + STILE) + w]))
-    }
-    let from = m
-    groups.forEach(([lo, hi], i) => {
-      const limit = i + 1 < groups.length ? (hi + groups[i + 1][0]) / 2 - STILE / 2 : n,
-        room = Math.min(lo - from, limit - hi)
-      if (room < 0.05) problems.push(`${name}: a picture ${(hi - lo).toFixed(2)} wide at ${((lo + hi) / 2).toFixed(2)} has ${room.toFixed(2)} clear`)
-      // Keep the picture centred. Take in the whole bay unless another panel would fit beside it.
-      const margin = Math.max(lo - from, limit - hi) - 0.16 - STILE > 0.42 ? Math.min(room, 0.2) : room
-      const [p, q] = [lo - margin, hi + margin]
-      fill(from, p - STILE)
-      panels.push([p, q])
-      from = q + STILE
-      if (i + 1 === groups.length) fill(from, n)
+  for (const f of gaps) {
+    const [lo, hi] = [f.u - f.w / 2 - 0.05, f.u + f.w / 2 + 0.05]
+    free = free.flatMap(([m, n]) => (hi <= m || lo >= n ? [[m, n]] : [[m, lo], [hi, n]]))
+  }
+  const fill = (lo, hi) => {
+    const len = hi - lo
+    if (len < 0.24) return
+    if (len < 0.72) return void panels.push([lo, hi, false])
+    const pair = SLIM + 2 * BETWEEN,
+      k = Math.max(1, Math.round((len + pair) / (1.4 + pair))),
+      w = (len - (k - 1) * pair) / k
+    times(k, (i) => {
+      const p = lo + i * (w + pair)
+      panels.push([p, p + w, true])
+      if (i + 1 < k) panels.push([p + w + BETWEEN, p + w + BETWEEN + SLIM, false])
     })
-    if (!groups.length) fill(m, n)
+  }
+  for (const [m, n] of free) {
+    if (n - m < 0.2) continue
+    const items = []
+    for (const f of list.filter((f) => f.kind === 'art' || f.kind === 'stile').sort((p, q) => p.u - q.u)) {
+      if (f.u < m || f.u > n) continue
+      const art = f.kind === 'art',
+        half = art ? f.w / 2 : 0.09,
+        last = items.at(-1)
+      if (art && last?.art && f.u - half - last.hi < 0.3) last.hi = Math.max(last.hi, f.u + half)
+      else items.push({ art, lo: f.u - half, hi: f.u + half })
+    }
+    // Clear space on each side of an item, shared with its neighbour.
+    const want = 0.13
+    items.forEach((t, i) => {
+      const side = (o, d) => {
+        if (!o) return d
+        const s = d - BETWEEN
+        return t.art === o.art ? s / 2 : t.art ? s - Math.min(want, s / 2) : Math.min(want, s / 2)
+      }
+      t.l = side(items[i - 1], t.lo - (items[i - 1]?.hi ?? m))
+      t.r = side(items[i + 1], (items[i + 1]?.lo ?? n) - t.hi)
+    })
+    let from = m
+    items.forEach((t, i) => {
+      const room = Math.min(t.l, t.r)
+      if (t.art && room < 0.02) problems.push(`${name}: a picture ${(t.hi - t.lo).toFixed(2)} wide at ${((t.lo + t.hi) / 2).toFixed(2)} has ${room.toFixed(2)} clear`)
+      // Take in the whole bay unless another panel would fit beside the picture.
+      const ext = t.art ? (Math.max(t.l, t.r) - Math.min(room, 0.3) - BETWEEN > 0.24 ? Math.min(room, 0.3) : room) : Math.min(room, want),
+        [p, q] = [t.lo - ext, t.hi + ext]
+      fill(from, p - BETWEEN)
+      if (ext > 0.01) panels.push([p, q, t.art])
+      from = q + BETWEEN
+      if (i + 1 === items.length) fill(from, n)
+    })
+    if (!items.length) fill(m, n)
   }
   return { panels, gaps }
 }
@@ -211,12 +240,25 @@ export function wainscot(F, a, b, face, top = 0.925, col = whiteTrim, spans) {
 }
 export const hallBase = (F, a, b, face, col = whiteTrim) => sweep(F, a, b, 0, face, LAYERBASE, col)
 export const hallRail = (F, a, b, face, col = whiteTrim) => sweep(F, a, b, 0, face, LAYERRAIL, col)
+// A row of small dentil blocks beneath the cove of the crown.
+function dentils(F, a, b, top, face, col) {
+  const n = Math.floor((b - a - 0.03) / 0.07),
+    from = (a + b) / 2 - ((n - 1) * 0.07) / 2,
+    [z0, z1, d0, d1] = [top - 0.243, top - 0.2, face + 0.046, face + 0.082]
+  times(Math.max(0, n), (i) => {
+    const [p, q] = [from + i * 0.07 - 0.02, from + i * 0.07 + 0.02]
+    F.sheet(1, 1, (i, j) => [p + (q - p) * i, d1, z0 + (z1 - z0) * j], col, () => [0, 1, 0])
+    F.sheet(1, 1, (i, j) => [p + (q - p) * i, d0 + (d1 - d0) * j, z0], col, () => [0, 0, -1])
+    for (const [u, s] of [[p, -1], [q, 1]]) F.sheet(1, 1, (i, j) => [u, d0 + (d1 - d0) * i, z0 + (z1 - z0) * j], col, () => [s, 0, 0])
+  })
+}
 // In the hallways the crown stands clear of the ceiling and hides a line of warm light.
 const LIP = [[-0.022, 0.19], [0.022, 0.19], [0.022, 0.176], [-0.02, 0.176]],
   strip = material('fff0d4', 4)
 function hallCove(F, a, b, face) {
   const top = 3.66
   sweep(F, a, b, top, face, CROWN, whiteTrim)
+  dentils(F, a, b, top, face, whiteTrim)
   sweep(F, a, b, top, face, LIP, whiteTrim)
   F.box((a + b) / 2, face + 0.09, top - 0.012, b - a, 0.05, 0.012, strip)
   const n = Math.max(1, Math.round((b - a) / 0.6)),
@@ -226,6 +268,40 @@ function hallCove(F, a, b, face) {
 }
 // The paint above the chair rail in every hallway.
 export const hallPaint = material('e8ddc9', 6)
+// The color inside the wide panels: a warm straw in the hallways, taupe in the rooms.
+const hallField = material('e5dac6', 6),
+  roomField = material('dfd3c1', 6),
+  suiteField = material('b3bd9b', 6)
+export function whitenWalls() {
+  // Runs on one wall face join across its doorways, so the wall over each arch is white too.
+  const faces = new Map()
+  for (const { F, a, b, face, white } of whitened) {
+    const [c, s] = [Math.cos(F.turn), Math.sin(F.turn)],
+      [x, y] = F.origin,
+      along = x * c + y * s,
+      depth = y * c - x * s + face,
+      key = [c, s, depth].map((k) => (Math.round(k * 50) / 50 + 0).toFixed(2)).join()
+    if (!faces.has(key)) faces.set(key, { c, s, depth, spans: [] })
+    faces.get(key).spans.push([along + a, along + b, white])
+  }
+  const areas = []
+  for (const f of faces.values()) {
+    const spans = f.spans.sort((p, q) => p[0] - q[0])
+    spans.forEach(([lo, hi, white], i) => {
+      if (!white) return
+      const [before, after] = [spans[i - 1], spans[i + 1]],
+        reach = (o, gap) => (!o ? 0.3 : gap < 2.8 && o[2] ? gap / 2 + 0.01 : Math.max(0.01, Math.min(0.3, gap / 2 - 0.01)))
+      areas.push({ ...f, lo: lo - reach(before, before && lo - before[1]), hi: hi + reach(after, after && after[0] - hi) })
+    })
+  }
+  for (const col of [taupe, hallPaint, suiteGreen, ...new Set(whitened.filter((w) => w.white).map((w) => w.col))])
+    repaint(col, whiteTrim, (x, y) =>
+      areas.some(({ c, s, depth, lo, hi }) => {
+        const [u, d] = [x * c + y * s, y * c - x * s]
+        return Math.abs(d - depth - 0.2) < 0.03 && u > lo && u < hi
+      }),
+    )
+}
 export const paintHalls = () => {
   repaint(taupe, suiteGreen, inSuite)
   repaint(taupe, hallPaint, inHall)
@@ -255,9 +331,19 @@ export function paperWalls() {
 export const salonMill = material({ green: 'c6ccb9', beige: 'e3d6c0' }[process.env.MILL] ?? 'f0eee4', 16)
 export const paintSalon = () =>
   repaint(whiteTrim, salonMill, (x, y, z, up) => x > 42.1 && x < 54 && y > 21.5 && y < 33.9 && Math.min(x - 42.1, 54 - x, y - 21.5, 33.9 - y) < 0.62 && !(z > 3.7 && up < -0.5) && z < 3.88, true)
+// Some window piers run past a cross wall into the next room, so each side carries its own face.
+const shared = (x, y) => y < 0.8 && x > 35 && x < 36.6
+const skin = (F, a, b, face, col) => F.sheet(Math.ceil((b - a) / 0.3), 9, (i, j) => [a - 0.2 + (b - a + 0.4) * i, face + 0.0025, 0.9 + 2.75 * j], col, () => [0, 1, 0])
+// The street wall is finished separately on each side of the glass between the Concierge and the Bistro.
+function byGlass(r, [a, b]) {
+  const [[p, y], [q]] = [r.F.spot(a, 0), r.F.spot(b, 0)]
+  if (y < 41 || (p - 30) * (q - 30) >= 0) return [[a, b]]
+  const u = a + ((b - a) * (30 - p)) / (q - p)
+  return [[a, u], [u, b]]
+}
 export function trimWalls() {
   for (const r of runs)
-    for (const [a, b, hall] of exposed(r).flatMap(([p, q]) => byHall(r, p, q))) {
+    for (const [a, b, hall] of exposed(r).flatMap((e) => byGlass(r, e)).flatMap(([p, q]) => byHall(r, p, q))) {
       const { F, face, col } = r,
         name = `wall at ${F.origin.map((k) => k.toFixed(1))}`
       const list = feats
@@ -267,6 +353,8 @@ export function trimWalls() {
         .map((f) => ({ ...f, u: f.spot[0] }))
       if (r.lining) lined(F, a, b, face, col, list.filter((f) => f.recess && f.u > a && f.u < b), r.lining)
       if (r.plain) {
+        if (shared(...F.spot((a + b) / 2, 0.6))) skin(F, a, b, face, col)
+        whitened.push({ F, a, b, face, col, white: false })
         sweep(F, a, b, 0, face, BASE.slice(0, 4).concat([[0.21, 0]]), trimOf(col))
         continue
       }
@@ -280,9 +368,14 @@ export function trimWalls() {
       let low = [[a, b]]
       for (const f of tall) low = low.flatMap(([m, n], _, __, half = (f.low ?? f.w) / 2) => (f.u + half <= m || f.u - half >= n ? [[m, n]] : [[m, f.u - half], [f.u + half, n]].filter(([p, q]) => q - p > 0.03)))
       const bare = r.bare || b - a < 0.5,
-        { panels, gaps } = hall || bare || col === suiteGreen ? { panels: [], gaps: [] } : layout(a, b, list, name)
+        [cx, cy] = F.spot((a + b) / 2, 0.6),
+        papered = col === salonPaper || col === rosePaper || (!r.own && !r.paper && !hall && col === taupe && inFront(cx, cy) && !(cx > 30 && cy > 38)) || ((col === taupe || col === cream) && onFeature(...F.spot((a + b) / 2, face + 0.15))),
+        white = !papered && !r.paper && !r.scene && paint !== col
+      whitened.push({ F, a, b, face, col, white })
+      if (white && !hall && (inFront(cx, cy) || shared(cx, cy))) skin(F, a, b, face, whiteTrim)
+      const { panels, gaps } = bare || papered ? { panels: [], gaps: [] } : layout(a, b, list, name)
       // In the rooms the lower panels line up with the frames above them.
-      const below = hall || bare || col === suiteGreen ? undefined : panels.concat(gaps.filter((f) => f.z0 >= 0.95 && f.u - f.w / 2 > a && f.u + f.w / 2 < b).map((f) => [f.u - f.w / 2 + 0.04, f.u + f.w / 2 - 0.04]))
+      const below = bare || papered ? undefined : panels.concat(gaps.filter((f) => f.z0 >= 0.95 && f.u - f.w / 2 > a && f.u + f.w / 2 < b).map((f) => [f.u - f.w / 2 + 0.04, f.u + f.w / 2 - 0.04]))
       for (const [m, n] of low) {
         hallBase(F, m, n, face, paint)
         if (r.bare || r.scene) continue
@@ -295,16 +388,18 @@ export function trimWalls() {
         continue
       }
       // Papered from the chair rail to the crown.
-      if (hall || bare || col === salonPaper || col === rosePaper || col === suiteGreen) continue
-      for (const [m, n] of panels) {
-        const [x, y] = F.spot((m + n) / 2, 0.6),
-          paper = r.paper && softDamask
-        // The Concierge, Boutique and Bistro are papered from chair rail to crown instead.
-        if (!r.own && !r.paper && col === taupe && (inFront(x, y) || inSuite(x, y))) continue
-        if ((col === taupe || col === cream) && onFeature(...F.spot((m + n) / 2, face + 0.15))) continue
+      if (bare || papered) continue
+      // Under the Boutique's transoms the panels stop at a slim rail.
+      const low_ = list.some((f) => f.kind === 'cap'),
+        head = low_ ? 2.72 : hall ? 3.22 : 3.27,
+        inside = inSuite(cx, cy) ? suiteField : hall ? hallField : paint === col ? null : roomField
+      if (low_) sweep(F, a, b, 2.765, face, [[0, 0], [0, 0.014], [0.012, 0.022], [0.026, 0.022], [0.036, 0.01], [0.04, 0]], paint)
+      for (const [m, n, wide] of panels) {
+        const paper = r.paper && softDamask
         if (typeof r.paper === 'function') r.paper(F, m + 0.03, n - 0.03, 1.15, 3.24, face)
         else if (paper) F.sheet(Math.ceil((n - m) / 0.34), 6, (i, j) => [m + 0.03 + (n - m - 0.06) * i, face + 0.004, 1.15 + 2.09 * j], paper, () => [0, 1, 0])
-        ring(F, m, n, 1.12, 3.27, face, FRAME, typeof r.paper === 'function' ? whiteTrim : shade(col, 1.03))
+        else if (wide && inside) F.sheet(Math.ceil((n - m) / 0.34), 6, (i, j) => [m + 0.03 + (n - m - 0.06) * i, face + 0.005, 1.13 + (head - 1.16) * j], inside, () => [0, 1, 0])
+        ring(F, m, n, 1.1, head, face, wide ? FRAMEWIDE : FRAME, paint)
       }
     }
   for (const r of crowns)
@@ -314,6 +409,7 @@ export function trimWalls() {
         continue
       }
       sweep(r.F, a, b, r.top ?? 3.9, r.face, r.plain ? CROWN.slice(6) : CROWN, trimOf(r.col))
+      if (!r.plain) dentils(r.F, a, b, r.top ?? 3.9, r.face, trimOf(r.col))
     }
 }
 
@@ -340,36 +436,4 @@ export function gingerJar(F, u, v, z, k = 1, lid = true, tall = 1) {
   F.lathe(u, v, z + 0.322 * k, smooth([[0.066, 0], [0.071, 0.012], [0.069, 0.03], [0.05, 0.058], [0.018, 0.072], [0.01, 0.078]], 2).map(([r, h]) => [r * k, h * k]), porcelain, 24)
   F.ball(u, v, z + 0.412 * k, 0.017 * k, 0.017 * k, 0.017 * k, porcelain, 12)
   return z + 0.43 * k
-}
-// An arched niche let into the panelling, lit from within, on a moulded sill.
-export function wallNiche(F, u, kind, haloArch, { half = 0.43, back = 0.084, face = 0.16, trim, paper, base = 1.06, spring = 2.04 }) {
-  const
-    rise = half,
-    ringed = 0.085,
-    deep = back < face ? face - back + 0.07 : 0.19
-  feature(F, 'gap', u, face, 2 * (half + ringed) + 0.02, 1, spring + rise + 0.1, back < face ? { recess: true, half: half + 0.02, base: base - 0.01, spring, rise: rise + 0.02 } : {})
-  haloArch(F, u, back, { half, base, spring, rise, fill: paper ?? softDamask, trim, ring: ringed, proud: deep, sill: false, power: 0.8, quiet: true })
-  const out = back + deep
-  // Keystone, imposts and a stepped sill on scrolled brackets.
-  F.box(u, out + 0.004, spring + rise + 0.045, 0.085, 0.05, 0.15, trim)
-  for (const s of sides) F.box(u + s * (half + ringed / 2), out + 0.004, spring, ringed + 0.03, 0.04, 0.035, trim)
-  const reach = out + 0.075
-  F.box(u, (back + reach) / 2, base - 0.014, 2 * half + 0.26, reach - back, 0.028, trim)
-  F.box(u, (back + reach) / 2 - 0.012, base - 0.04, 2 * half + 0.22, reach - back - 0.024, 0.026, trim)
-  if (base < 1.2) for (const s of sides) F.cord([[u + s * (half - 0.04), out - 0.035, base - 0.2], [u + s * (half - 0.04), out - 0.02, base - 0.15], [u + s * (half - 0.04), out + 0.025, base - 0.06]], 0.028, trim, 10)
-  // Every jar is narrower than the niche is deep, so it stands fully inside.
-  const v = back + 0.012 + Math.min(0.094, (deep - 0.012) / 2)
-  if (kind % 3 === 0) {
-    // One tall jar between two small ones.
-    gingerJar(F, u, v, base, 0.7, true, 1.75)
-    for (const s of sides) gingerJar(F, u + s * 0.225, v, base, 0.56, true, 1.1)
-  } else if (kind % 3 === 1) {
-    gingerJar(F, u, v, base, 0.7, false, 1.35)
-    hydrangeas(F, u, v, base + 0.16, 0.6, 7, { vase: false })
-  } else {
-    gingerJar(F, u - 0.1, v, base, 0.7, false, 1.5)
-    branches(F, u - 0.1, v, base + 0.3, 0.42, false)
-    gingerJar(F, u + 0.17, v, base, 0.62, true, 1.05)
-  }
-  F.box(u, back + 0.02, base + 0.006, 2 * half - 0.05, 0.012, 0.01, gilt)
 }

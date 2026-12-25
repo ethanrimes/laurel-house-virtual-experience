@@ -2,9 +2,8 @@ import { material, shade, pi } from './mesh.mjs'
 import { at, times, sides, hydrangeas, candle, books, topiary, bowl } from './boutique.mjs'
 import { twinSconce } from './bistro.mjs'
 import { archWindow } from './windows.mjs'
-import { haloArch } from './layers.mjs'
 import { stack, porcelainLamp, hallSconce } from './hall.mjs'
-import { runner, wallNiche, hallPaint, wainscot, hallBase, hallRail } from './millwork.mjs'
+import { runner, feature, joinery, wainscot, hallBase, hallRail } from './millwork.mjs'
 
 // The Welcome Gallery: a broad, daylit promenade. Rugs, ceiling bays and
 // seating break its length into rooms, and arched glass looks into the Boutique
@@ -90,7 +89,7 @@ function drum(x, z = 3.12, r = 0.3) {
 }
 function endWall(x, turn, daylight, styled) {
   const F = at(x, CENTER, turn)
-  F.box(0, 0.09, 1.72, SOUTH - NORTH, 0.2, 3.44, hallPaint)
+  F.box(0, 0.09, 1.72, SOUTH - NORTH, 0.2, 3.44, joinery)
   const half = (SOUTH - NORTH) / 2
   hallBase(F, -half, half, 0.19)
   wainscot(F, -0.95, 0.95, 0.19, 0.555)
@@ -134,13 +133,10 @@ export function gallery({ daylight }) {
   const north = at(27, NORTH)
   for (const x of [13.4, 19.2, 31.2]) twinSconce(north, x - 27)
   const south = at(27, SOUTH, pi)
-  // Niches with ginger jars and flowers, on both sides of the walk.
-  const joinery = material('f0eee4', 16)
-  ;[7.3, 24.9, 37.6].forEach((x, i) => wallNiche(north, x - 27, i, haloArch, { back: 0.004, face: 0, trim: joinery }))
-  ;[15.2, 22.6, 45.1].forEach((x, i) => wallNiche(south, 27 - x, i + 1, haloArch, { back: 0.004, face: 0, trim: joinery }))
   for (const x of [4.6, 9.4, 38.7, 51]) twinSconce(south, 27 - x)
-  for (const x of [2.2, 7.03, 18.95, 27]) stack(south, 27 - x, 0.002, { z: 1.4, reach: 0.72 })
+  for (const x of [2.2, 7.03, 18.95, 27]) stack(south, 27 - x, 0.002, { z: 1.4 })
   // Across from the Salon doorway: a broad landscape above a bench, between sconces.
+  feature(south, 'art', 27 - 48, 0.02, 2.14, 1.5, 3.1)
   south.box(27 - 48, 0.022, 2.295, 1.98, 0.03, 1.47, material('ffffff', 10))
   for (const [k, t, d, col] of [[0, 0.03, 0.05, brass], [0.028, 0.036, 0.07, shade(brass, 0.82)], [0.056, 0.024, 0.055, brass]])
     for (const s of sides) {

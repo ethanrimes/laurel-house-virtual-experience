@@ -452,14 +452,14 @@ function ovalChair(x, y, turn) {
 }
 // A deep, fully upholstered dining chair: olive velvet wraps round a thick seat and back cushion.
 // A tall dining chair after the picture: cream velvet all over, a high back that leans and rolls
-// over at the top, sides that sweep down to the seat, ivory tweed, green welting and tapered wood legs.
+// over at the top, sides that sweep down to the seat, sage tweed, ivory welting and tapered wood legs.
 const steps = (n, fn) => Array.from({ length: n }, (_, i) => fn(i))
-// Ivory tweed with a soft green herringbone.
-const ivoryTweed = material('fdfbf6', 42),
-  welting = material('68704d', 6),
+// Sage green herringbone tweed, with ivory welting.
+const sageTweed = material('a3a68c', 42),
+  welting = material('f1e7d0', 6),
   chairOak = material('d6b78c', 18),
   camelLeather = material('b39a78', 47)
-function tallChair(x, y, turn, cover = ivoryTweed, host = false) {
+function tallChair(x, y, turn, cover = sageTweed, host = false) {
   const F = at(x, y, turn),
     P = lift(x, y, turn),
     clamp = (t) => Math.min(1, Math.max(0, t)),
@@ -475,7 +475,7 @@ function tallChair(x, y, turn, cover = ivoryTweed, host = false) {
   P(0, 0.02, 0.4, 0.55, 0.53, 0.17, cover, 0, 0.13)
   P(0, 0.035, 0.475, 0.5, 0.47, 0.11, cover, 0, 0.32)
   // The host chairs at the table ends carry a patterned lumbar pillow.
-  if (host) P(0, -0.128, 0.66, 0.42, 0.13, 0.25, damask, 0, 0.42)
+  if (host) P(0, -0.128, 0.66, 0.42, 0.13, 0.25, sprigPrint, 0, 0.42)
   // Brass nailheads, set a little apart along any line on the upholstery.
   // Heads 3/8 inch across sit 1/4 inch apart, in two rows with the same 1/4 inch between them.
   const studs = (path, face, gap = 0.0159) => {
@@ -550,7 +550,7 @@ function tallChair(x, y, turn, cover = ivoryTweed, host = false) {
       const p = back((t > 0 ? 1 : 0.5) - t * 0.085, 0.03 + 0.6 * k, 1.01)
       return [p[0] - t * row, p[1], p[2]]
     }, (k) => { const [v, z] = facing(0.03 + 0.6 * k); return [0, -v, -z] })
-    // Green welting follows the curve of each side, turns down the front edge and climbs the back.
+    // Ivory welting follows the curve of each side, turns down the front edge and climbs the back.
     F.cord([...steps(13, (k) => [t * 0.279, -0.215 + (0.405 * k) / 12, top(-0.215 + (0.405 * k) / 12) + 0.001]), [t * 0.279, 0.2, 0.46], [t * 0.279, 0.202, 0.4], [t * 0.279, 0.2, 0.33]], 0.0062, welting, 7)
     F.cord(steps(19, (k) => back(t > 0 ? 0 : 0.5, 0.3 + (0.7 * k) / 18, 1.006)), 0.0062, welting, 7)
   }
@@ -630,7 +630,7 @@ function longTable(cx, cy) {
     const P = at(cx + u, cy + v, t)
     setting(P, -0.225, 0, 1)
     const [x, y] = P.spot(0.33, 0)
-    tallChair(x - here(0), y, t + pi / 2, ivoryTweed, host)
+    tallChair(x - here(0), y, t + pi / 2, sageTweed, host)
   }
   for (const s of sides) {
     for (const u of [-1.14, -0.38, 0.38, 1.14]) seat(u, s * deep, (s * pi) / 2)

@@ -461,8 +461,13 @@ if(style==12){
  float pile=dot(weave,vec3(.35,.45,.20));
  // The border and vines in forest and sage on a parchment field.
  if(salon){
-  // In the Salon: the Library's deep green vines on a lighter, warm ivory field.
-  c*=mix(mix(vec3(.44,.475,.32),vec3(1.38,1.42,1.45),smoothstep(.20,.66,pile)),weave*1.3,.05);
+  // In the Salon the mural carries the pattern, so the rug is a plain ribbed wool with a green border.
+  float edge=min(3.57-abs(p.x-48.77),4.4-abs(p.y-27.75));
+  vec2 rib=abs(fract(vec2(p.x/.018,p.y/.036+.5*floor(p.x/.018)))-.5);
+  float nearby=clamp(1.9-.75/max(abs(v.z),.05),0.,1.);
+  float yarn=1.-nearby*nearby*.15*max(smoothstep(.26,.5,rib.x),smoothstep(.34,.5,rib.y));
+  float band=max(1.-smoothstep(.17,.178,edge),smoothstep(.252,.258,edge)*(1.-smoothstep(.284,.29,edge)));
+  c*=mix(vec3(1.10,1.11,1.09),vec3(.42,.45,.32),band)*yarn;
  }else c*=mix(mix(taupeRug?vec3(.52,.46,.38):vec3(.315,.37,.235),vec3(.93,.91,.86),smoothstep(.20,.66,pile)),weave*1.1,.16);
 }
 if(style==13){

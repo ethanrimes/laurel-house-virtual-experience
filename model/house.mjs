@@ -196,11 +196,14 @@ function tree(x, y, k = 1) {
     })
   })
 }
+// Where the Bistro's wood floor gives way to tile.
+const TILE = 42.72
 const rearBays = [2, 5.3, 8.6, 11.9, 16, 19.7, 23.4, 27.6, 30.75, 33.9, 38.5, 44.52]
 const streetBays = [2, 5.4, 8.8, 12.2, 15.6, 19, 22.1, 27, 32, 35.5, 39, 42.5, 45.87]
-function windowBay(x, y, width, dir, thermal = false) {
+function windowBay(x, y, width, dir, thermal = false, bar = false) {
   const r = width / 2
-  const sill = thermal ? 0.279 : 0.395
+  // In the Bistro the windows start above a marble bar.
+  const sill = thermal ? 0.279 : bar ? 1.13 : 0.395
   const spring = thermal ? 3.52 : 2.272
   const rise = thermal ? 1.322 : 1.023
   const h = spring - sill
@@ -526,7 +529,6 @@ function shell() {
     [12],
     [24.87, 1, 'members'],
     [29.13, 1, 'members'],
-    [33.35, 2.26, true],
     [37],
     [41.2, 1.3],
     [53.1, 1.25],
@@ -541,8 +543,8 @@ function shell() {
       })
       continue
     }
-    // The Bistro has a tile floor. Herringbone where guests arrive and gather, wide plank in the other wood rooms.
-    const herringbone = [0, 1, 17, 18].includes(id),
+    // Herringbone where guests arrive and gather, wide plank in the other wood rooms.
+    const herringbone = [0, 1, 2, 17, 18].includes(id),
       plank = [4, 5, 7, 8, 9, 19, 21, 22, 23, 24].includes(id)
     const cols = Math.ceil(w / 3.5),
       rows = Math.ceil(h / 3.6)
@@ -553,11 +555,17 @@ function shell() {
       w,
       h,
       0.16,
-      id === 2 ? material('f8f5ef', 53) : herringbone ? material('f2dcb9', 8) : plank ? material('f2dcb9', 32) : material('f8f5ef', 9),
+      herringbone ? material('f2dcb9', 8) : plank ? material('f2dcb9', 32) : material('f8f5ef', 9),
       0,
       0,
       0.19,
     )
+    // Green and white tile around the Bistro's counter and through its kitchen.
+    if (id === 2) {
+      box((TILE + x + w) / 2, y + h / 2, 0.003, x + w - TILE, h, 0.006, material('f8f5ef', 53))
+      box(TILE + 0.06, y + h / 2, 0.0045, 0.12, h, 0.007, material('435030'))
+      box(TILE, y + h / 2, 0.005, 0.012, h, 0.008, material('cbb584', 3))
+    }
     if (id === 15) continue
     // The gathering rooms have coffers, drawn in coffers.mjs, under a higher ceiling.
     if (id === 2) box(50.67, y + h / 2, 3.98, 6.66, h, 0.2, whitePaint)
@@ -596,7 +604,7 @@ function shell() {
     }
   }
   for (const x of rearBays) windowBay(x, 0.125, 2.18, 1)
-  for (const x of streetBays) if (x !== 27) windowBay(x, 41.17, 2.32, -1)
+  for (const x of streetBays) if (x !== 27) windowBay(x, 41.17, 2.32, -1, false, x > 30)
 }
 
 function cushion(x, y, z, w, d, h, c) {

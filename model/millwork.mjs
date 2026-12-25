@@ -124,10 +124,34 @@ function ring(F, u0, u1, z0, z1, face, profile, col) {
   }
 }
 const BASE = [[0, 0.036], [0.024, 0.036], [0.036, 0.022], [0.2, 0.022], [0.206, 0.031], [0.224, 0.031], [0.24, 0.018], [0.256, 0.014], [0.268, 0]]
-const FRAME = [[0, 0], [0, 0.012], [0.009, 0.017], [0.015, 0.012], [0.02, 0.009], [0.03, 0.007], [0.036, 0]]
+// Every frame has two raised ribs with a groove between them.
+const FRAME = [[0, 0], [0, 0.013], [0.007, 0.02], [0.016, 0.02], [0.021, 0.009], [0.029, 0.009], [0.034, 0.02], [0.043, 0.02], [0.048, 0.008], [0.056, 0]]
 const CROWN = [[-0.31, -0.02], [-0.31, 0.013], [-0.298, 0.021], [-0.28, 0.021], [-0.272, 0.033], [-0.254, 0.035], [-0.245, 0.047], [-0.205, 0.055], [-0.155, 0.078], [-0.105, 0.12], [-0.07, 0.168], [-0.058, 0.186], [-0.022, 0.19], [-0.022, 0]]
 // The bolder moulding around the wide panels.
-const FRAMEWIDE = [[0, 0], [0, 0.015], [0.008, 0.022], [0.018, 0.022], [0.024, 0.014], [0.036, 0.012], [0.044, 0.017], [0.05, 0.012], [0.055, 0.004]]
+const FRAMEWIDE = [[0, 0], [0, 0.014], [0.009, 0.023], [0.022, 0.023], [0.028, 0.01], [0.038, 0.01], [0.044, 0.026], [0.057, 0.026], [0.063, 0.014], [0.074, 0.012], [0.082, 0.004]]
+// Inside a slim panel, a fine raised line whose corners step inward.
+function notched(F, u0, u1, z0, z1, face, col, cut = 0.032) {
+  if (u1 - u0 < 3 * cut || z1 - z0 < 3 * cut) return
+  const n = cut,
+    path = [[u0 + n, z0], [u1 - n, z0], [u1 - n, z0 + n], [u1, z0 + n], [u1, z1 - n], [u1 - n, z1 - n], [u1 - n, z1], [u0 + n, z1], [u0 + n, z1 - n], [u0, z1 - n], [u0, z0 + n], [u0 + n, z0 + n]],
+    out = path.map(([u, z], i) => {
+      const [p, q] = path[(i + 1) % 12]
+      return [Math.sign(q - z), -Math.sign(p - u)]
+    }),
+    edge = (i, t) => {
+      const [a, b] = [out[(i + 11) % 12], out[i % 12]]
+      return [path[i % 12][0] + t * (a[0] + b[0]), path[i % 12][1] + t * (a[1] + b[1])]
+    }
+  times(12, (i) => {
+    const long = Math.max(1, Math.ceil(Math.hypot(path[(i + 1) % 12][0] - path[i][0], path[(i + 1) % 12][1] - path[i][1]) / 0.5))
+    for (const s of sides)
+      F.sheet(long, 1, (k, j) => {
+        const t = s * 0.0055 * (1 - j),
+          [a, b] = [edge(i, t), edge(i + 1, t)]
+        return [a[0] + (b[0] - a[0]) * k, face + 0.0085 * j, a[1] + (b[1] - a[1]) * k]
+      }, col, () => [s * out[i][0] * 0.0085, 0.0055, s * out[i][1] * 0.0085])
+  })
+}
 // Panelling above the chair rail, after the hallway reference: wide panels lined in color,
 // each picture centred in its own, with a slim white panel behind every sconce.
 const BETWEEN = 0.1,
@@ -208,7 +232,7 @@ function lined(F, a, b, face, col, recesses, top) {
 // The layered wainscot of the whole house, after the staircase reference: a tall
 // plain base with a stepped cap, flat panels set back in a stepped moulding, and a
 // chair rail built up in three layers. White on taupe walls, one colour in green rooms.
-const PANEL = [[0, 0.02], [0, 0.029], [0.009, 0.033], [0.015, 0.028], [0.019, 0.018], [0.029, 0.016], [0.033, 0.008], [0.038, 0.004]]
+const PANEL = [[0, 0.02], [0, 0.031], [0.007, 0.037], [0.015, 0.037], [0.02, 0.022], [0.027, 0.022], [0.032, 0.031], [0.04, 0.031], [0.045, 0.014], [0.055, 0.004]]
 const LAYERBASE = [[0, 0.036], [0.15, 0.036], [0.156, 0.047], [0.173, 0.047], [0.181, 0.036], [0.198, 0.032], [0.206, 0.025], [0.224, 0.02]]
 const LAYERRAIL = [[0.903, 0.02], [0.903, 0.029], [0.911, 0.035], [0.921, 0.035], [0.929, 0.026], [0.946, 0.026], [0.954, 0.04], [0.966, 0.046], [0.974, 0.064], [0.994, 0.067], [1.001, 0.06], [1.003, 0.044], [1.003, 0]]
 export function wainscot(F, a, b, face, top = 0.925, col = whiteTrim, spans) {
@@ -221,7 +245,7 @@ export function wainscot(F, a, b, face, top = 0.925, col = whiteTrim, spans) {
     list = hi - lo > 0.16 ? [[lo, hi]] : []
   }
   list = list.flatMap(([m, n]) => {
-    const k = Math.max(1, Math.round((n - m + gap) / 0.92)),
+    const k = Math.max(1, Math.round((n - m + gap) / (spans ? 1.95 : 0.92))),
       w = (n - m - (k - 1) * gap) / k
     return Array.from({ length: k }, (_, i) => [m + i * (w + gap), m + i * (w + gap) + w])
   })
@@ -233,7 +257,8 @@ export function wainscot(F, a, b, face, top = 0.925, col = whiteTrim, spans) {
   for (const [m, n] of list) {
     plate(from, m, low, high, 0.02)
     ring(F, m, n, low, high, face, PANEL, col)
-    plate(m + 0.036, n - 0.036, low + 0.036, high - 0.036, 0.004)
+    plate(m + 0.053, n - 0.053, low + 0.053, high - 0.053, 0.004)
+    notched(F, m + 0.098, n - 0.098, low + 0.098, high - 0.098, face + 0.004, col)
     from = n
   }
   plate(from, b, low, high, 0.02)
@@ -322,8 +347,8 @@ const cream = material('f3ebdc', 6)
 const onFeature = (x, y) => FEATURES.some(([a, b, c, d]) => x > a && x < c && y > b && y < d)
 export function paperWalls() {
   repaint(taupe, greenDamask, inConcierge)
-  // In the Bistro the paper is on the wall across from the windows, and the window wall is painted.
-  repaint(taupe, hallPaint, (x, y) => inFront(x, y) && x > 30 && y > 38)
+  // The Bistro is panelled, not papered.
+  repaint(taupe, hallPaint, (x, y) => inFront(x, y) && x > 30)
   repaint(taupe, softDamask, inFront)
   for (const col of [taupe, cream]) repaint(col, softDamask, onFeature)
 }
@@ -369,7 +394,7 @@ export function trimWalls() {
       for (const f of tall) low = low.flatMap(([m, n], _, __, half = (f.low ?? f.w) / 2) => (f.u + half <= m || f.u - half >= n ? [[m, n]] : [[m, f.u - half], [f.u + half, n]].filter(([p, q]) => q - p > 0.03)))
       const bare = r.bare || b - a < 0.5,
         [cx, cy] = F.spot((a + b) / 2, 0.6),
-        papered = col === salonPaper || col === rosePaper || (!r.own && !r.paper && !hall && col === taupe && inFront(cx, cy) && !(cx > 30 && cy > 38)) || ((col === taupe || col === cream) && onFeature(...F.spot((a + b) / 2, face + 0.15))),
+        papered = col === salonPaper || col === rosePaper || (!r.own && !r.paper && !hall && col === taupe && inFront(cx, cy) && !(cx > 30)) || ((col === taupe || col === cream) && onFeature(...F.spot((a + b) / 2, face + 0.15))),
         white = !papered && !r.paper && !r.scene && paint !== col
       whitened.push({ F, a, b, face, col, white })
       if (white && !hall && (inFront(cx, cy) || shared(cx, cy))) skin(F, a, b, face, whiteTrim)
@@ -400,6 +425,7 @@ export function trimWalls() {
         else if (paper) F.sheet(Math.ceil((n - m) / 0.34), 6, (i, j) => [m + 0.03 + (n - m - 0.06) * i, face + 0.004, 1.15 + 2.09 * j], paper, () => [0, 1, 0])
         else if (wide && inside) F.sheet(Math.ceil((n - m) / 0.34), 6, (i, j) => [m + 0.03 + (n - m - 0.06) * i, face + 0.005, 1.13 + (head - 1.16) * j], inside, () => [0, 1, 0])
         ring(F, m, n, 1.1, head, face, wide ? FRAMEWIDE : FRAME, paint)
+        if (!wide) notched(F, m + 0.094, n - 0.094, 1.194, head - 0.094, face + 0.0025, paint)
       }
     }
   for (const r of crowns)

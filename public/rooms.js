@@ -34,7 +34,7 @@ export const layout = [
     33.3,
     38.45,
     90,
-    'A neighborhood bistro for coffee, lunch and afternoon tea. Look for the paneled pastry counter, the arched shelves behind it, velvet banquettes and tiered tea service.',
+    'A neighborhood bistro for coffee, lunch and afternoon tea. Look for the menu in its brass-edged arch, the pastry counter, a velvet banquette under a tiled arch, and a marble bar along the garden windows.',
   ],
   [
     'Welcome Gallery',

@@ -1666,15 +1666,16 @@ function tumbler(F, u, v, z) {
   F.lathe(u, v, z + 0.084, [[0.0385, 0], [0.037, 0.0015]], gloss, 16)
 }
 // Game chair after the bar image: a wrapped back in linen, a dark wood rail and brass nails.
-function gameChair(x, y, turn) {
+// A barrel armchair with a dark wood rail and one row of nailheads.
+function gameChair(x, y, turn, { inside = beige, outside = sprigPrint, seat = inside, wood = mahogany } = {}) {
   const F = at(x, y, turn)
   F.solid(0, 0, 0.58, 0.58)
   for (const s of sides) {
-    turnedLeg(F, s * 0.21, 0.2, 0.37)
-    F.cord([[s * 0.2, -0.2, 0.37], [s * 0.23, -0.27, 0]], 0.02, mahogany, 8, 0.7)
+    turnedLeg(F, s * 0.21, 0.2, 0.37, wood)
+    F.cord([[s * 0.2, -0.2, 0.37], [s * 0.23, -0.27, 0]], 0.02, wood, 8, 0.7)
   }
-  cloth(F, 0, 0.0, 0.52, 0.5, 0.36, 0.43, mahogany, { r: 0.12, edge: 0.012 })
-  F.padded(0, 0.03, 0.475, 0.5, 0.5, 0.13, beige, 0, 0.3)
+  cloth(F, 0, 0.0, 0.52, 0.5, 0.36, 0.43, wood, { r: 0.12, edge: 0.012 })
+  F.padded(0, 0.03, 0.475, 0.5, 0.5, 0.13, seat, 0, 0.3)
   const reach = 1.72,
     high = (q) => 0.9 - 0.2 * Math.abs(q) ** 2.2,
     wall = (q, z, d) => {
@@ -1682,13 +1683,13 @@ function gameChair(x, y, turn) {
         r = 0.285 + 0.05 * ((z - 0.4) / 0.5) + d
       return [Math.sin(a) * r, -Math.cos(a) * r + 0.02, z]
     }
-  for (const [d, col] of [[0.026, sprigPrint], [-0.026, beige]])
+  for (const [d, col] of [[0.026, outside], [-0.026, inside]])
     F.sheet(34, 8, (i, j) => {
       const q = Math.max(-1, Math.min(1, i * 2 - 1))
       return wall(q, 0.38 + (high(q) - 0.38) * j, d)
     }, col, (i) => [Math.sin((i * 2 - 1) * reach) * d, -Math.cos((i * 2 - 1) * reach) * d, 0])
   const rail = Array.from({ length: 35 }, (_, i) => wall(i / 17 - 1, high(i / 17 - 1), 0))
-  F.cord([wall(-1, 0.38, 0), wall(-1, 0.55, 0), ...rail, wall(1, 0.55, 0), wall(1, 0.38, 0)], 0.029, mahogany, 10)
+  F.cord([wall(-1, 0.38, 0), wall(-1, 0.55, 0), ...rail, wall(1, 0.55, 0), wall(1, 0.38, 0)], 0.029, wood, 10)
   times(27, (i) => {
     const q = (i - 13) / 13.6
     F.ball(...wall(q, high(q) - 0.045, 0.028), 0.0065, 0.0065, 0.0065, brass, 6)
@@ -2362,7 +2363,7 @@ function pocketDoors() {
   }
 }
 
-export { shelving, clad, drum, carpet, oliveTree, barrel, clubChair, cageLantern, jar, ivy, olive, joinery, ivoryWall, FACE }
+export { gameChair, chandelier, shelving, clad, drum, carpet, oliveTree, barrel, clubChair, cageLantern, jar, ivy, olive, joinery, ivoryWall, FACE }
 
 export function parlors({ art, daylight }) {
   nailSalon(art)

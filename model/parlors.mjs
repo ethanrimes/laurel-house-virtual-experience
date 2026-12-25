@@ -1,6 +1,6 @@
 import { material, shade, padded, pi } from './mesh.mjs'
 import { layout } from '../public/rooms.js'
-import { run as panelled, crown, cover, feature, runner, salonMill, salonPaper } from './millwork.mjs'
+import { run as panelled, crown, cover, feature, runner, rosePaper, salonMill, salonPaper } from './millwork.mjs'
 import { archWindow } from './windows.mjs'
 import { at, moved, here, times, sides, vary, smooth, plate, hydrangeas, gardenRoses, branches, books, candle, folded, flacon, dinnerware, tray } from './boutique.mjs'
 import { glassVase, cushion, cafeChair, teacup, teapot, scone } from './bistro.mjs'
@@ -178,7 +178,7 @@ function throwOver(F, u, v0, v1, top, col, half = 0.09, drop = 0.4) {
   across(F, u, v0, v1, { half, top, edge: 0.045, crown: 0.004, lift: 0.012, drop, col, ripple: 0.006, fringe: true })
 }
 // Deep armchair for pedicures: high back, soft track arms, one pillow and a throw.
-function loungeChair(x, y, turn, blanket) {
+function loungeChair(x, y, turn, blanket, boucle = blush) {
   const F = at(x, y, turn),
     P = lift(x, y, turn)
   F.solid(0, 0, 0.9, 0.9)
@@ -192,7 +192,7 @@ function loungeChair(x, y, turn, blanket) {
   if (blanket) throwOver(F, blanket * 0.36, -0.02, 0.3, 0.61, sheet)
 }
 // Curved dining armchair on slim walnut legs, for the manicure tables.
-function barrel(x, y, turn) {
+function barrel(x, y, turn, boucle = blush) {
   const F = at(x, y, turn)
   F.solid(0, 0, 0.54, 0.54)
   for (const s of sides)
@@ -1232,11 +1232,24 @@ function polish(F, u, v, z, col) {
 }
 
 // ---- The Nail Salon ----
+const blush = material('dfc4b6', 6),
+  octagons = material('f6f1e6', 52),
+  pennies = material('6b8a62', 46)
+// A tile rug let into the wood floor: ivory marble octagons with green glass dots, inside a
+// border of green penny rounds edged in brass. It stands a hair above the boards.
+function tileInset(x, y, w, d) {
+  const F = at(x, y),
+    band = 0.15
+  F.box(0, 0, 0, w, d, 0.01, brass)
+  F.box(0, 0, 0.0008, w - 0.024, d - 0.024, 0.0104, pennies)
+  F.box(0, 0, 0.0016, w - 2 * band, d - 2 * band, 0.0108, brass)
+  F.box(0, 0, 0.0024, w - 2 * band - 0.024, d - 2 * band - 0.024, 0.0112, octagons)
+}
 function basin(F, u, v) {
-  // A low scalloped white footbath on a slim oak plinth, with a brass spout. The rim is a foot off the floor.
+  // A low scalloped white footbath on a slim marble plinth, with a brass spout. The rim is a foot off the floor.
   F.solid(u, v, 0.96, 0.96)
   const step = 0.03
-  F.lathe(u, v, 0, [[0.42, 0], [0.426, 0.006], [0.426, step - 0.005], [0.42, step], [0, step]], oak, 60)
+  F.lathe(u, v, 0, [[0.42, 0], [0.426, 0.006], [0.426, step - 0.005], [0.42, step], [0, step]], marble, 60)
   const outer = smooth([[0.23, 0], [0.31, 0.03], [0.352, 0.1], [0.366, 0.18], [0.362, 0.25]], 4)
   F.sheet(140, outer.length - 1, (i, j) => {
     const k = Math.min(outer.length - 1, Math.max(0, j * (outer.length - 1))),
@@ -1303,11 +1316,12 @@ function portrait(F, u, z = 2.06, w = 0.62, h = 0.98, lamp = false) {
 function nailSalon() {
   const [W, E, S, N] = [17.3, 40.3, 30.5, 33.9],
     M = 30.3
-  const col = sagePaint
-  const [F] = clad('south', S, W + 0.08, E - 0.08, [], col)
-  const [G, g] = clad('north', N, W + 0.08, E - 0.08, [[28.8, 1.65]], col)
-  const [A, a] = clad('west', W, S + 0.08, N - 0.08, [[32.2, 1.5]], col)
-  const [B, b] = clad('east', E, S + 0.08, N - 0.08, [], col)
+  const col = sagePaint,
+    paper = rosePaper
+  const [F] = clad('south', S, W + 0.08, E - 0.08, [], paper)
+  const [G, g] = clad('north', N, W + 0.08, E - 0.08, [[28.8, 1.65]], paper)
+  const [A, a] = clad('west', W, S + 0.08, N - 0.08, [[32.2, 1.5]], paper)
+  const [B, b] = clad('east', E, S + 0.08, N - 0.08, [], paper)
   // A landscape closes the view at the far end.
   portrait(B, b(32.2), 2.2, 0.92, 1.28)
   for (const s of sides) grandSconce(B, b(32.2) + s * 0.72, FACE, 1.92, 1)
@@ -1358,7 +1372,8 @@ function nailSalon() {
   shelving(G, g(22), 2.6, 2, salonShelf, { col, depth: 0.28, lit: true, rows: 4 })
   for (const x of [19.35, 25.2]) picture(G, g(x), FACE + 0.03, 2.2, 0.8, 1.16)
   for (const x of [18.45, 20.25, 24.1, 26.3]) grandSconce(G, g(x), FACE, 1.92, 1)
-  carpet(at(0, 0), 23.95, S + 2.46, 11.6, 1.24, wool)
+  // Tile runs under the footbaths and along the walk, so splashes never reach the wood.
+  tileInset(23.95, S + 2.05, 11.6, 1.74)
   for (const x of [20.25, 24.05, 27.85]) drum(at(0, 0), x, S + 1.85, 2.62, 0.5, 0.32, 6.4)
   // Six manicure tables in the second room, end on to the walk.
   const [L0, R0] = [M + 0.12, E - 0.08],
@@ -1376,7 +1391,7 @@ function nailSalon() {
     votive(F, mid + s * 0.42, FACE + 0.13, 1.08, 1.2)
     grandSconce(F, mid + s * 1.3, FACE, 1.92, 1.1)
   }
-  carpet(at(0, 0), mid, S + 2.5, 8.9, 1.2, wool)
+  tileInset(mid, S + 2.5, 8.9, 1.14)
   // The same narrow picture across from every manicure table.
   times(6, (i) => portrait(G, g(31.32 + i * 1.6)))
   times(5, (i) => grandSconce(G, g(32.12 + i * 1.6), FACE, 1.92, 1))

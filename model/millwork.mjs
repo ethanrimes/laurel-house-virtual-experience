@@ -42,9 +42,12 @@ const inSuite = (x, y) => x < 15.4 && ((y > 22.32 && y < 27.3) || (y > 28.98 && 
 export { softDamask, suiteGreen }
 // The Salon's wallpaper: a small sage floral on ivory.
 export const salonPaper = material('f5eddf', 44)
+// The Nail Salon's wallpaper: climbing blush roses and green leaves on ivory, above sage millwork.
+export const rosePaper = material('fbf4e8', 51)
 export const taupe = material('ddd1c0', 6)
 const warm = new Set([taupe, material('c9c5bb', 6), material('f3ebdc', 6), material('f8f4ec', 6), material('dccfbb', 6), material('e0d1b6', 6), material('e8ddc9', 6), material('e8dbc6', 16), salonPaper, suiteGreen])
-export const trimOf = (col) => (warm.has(col) ? whiteTrim : col)
+const sage = material('a3aa97', 6)
+export const trimOf = (col) => (warm.has(col) ? whiteTrim : col === rosePaper ? sage : col)
 const same = (r, s) => Math.cos(r - s) > 0.9
 // Plan position measured in another wall's own frame.
 function local(F, x, y) {
@@ -292,7 +295,7 @@ export function trimWalls() {
         continue
       }
       // Papered from the chair rail to the crown.
-      if (hall || bare || col === salonPaper || col === suiteGreen) continue
+      if (hall || bare || col === salonPaper || col === rosePaper || col === suiteGreen) continue
       for (const [m, n] of panels) {
         const [x, y] = F.spot((m + n) / 2, 0.6),
           paper = r.paper && softDamask

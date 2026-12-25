@@ -247,6 +247,72 @@ if(style==44){
  vec3 print=mix(vec3(.80,.835,.70),vec3(1.05,1.035,1.),smoothstep(.20,.44,figure));
  c*=mix(vec3(.975,.975,.915),print,nearby);
 }
+// Climbing roses for the Nail Salon: blush blossoms and green leaves on a winding stem, on ivory.
+if(style==51){
+ float lane=floor(q.x/.34);
+ float u=(fract(q.x/.34)-.5)*.34;
+ float t=fract(q.y/.68+.5*fract(lane*.5)*2.);
+ float swing=.055*sin(6.28319*t);
+ vec3 print=vec3(1.05,1.03,.985);
+ // A paler branch winds behind it, so the paper reads as one garden and not as stripes.
+ float w=(fract(q.x/.34+.5)-.5)*.34;
+ float s=fract(q.y/.68+.5*fract(floor(q.x/.34+.5)*.5)*2.+.46);
+ print=mix(print,vec3(.90,.905,.80),1.-smoothstep(.0016,.0032,abs(w-.045*sin(6.28319*s))*.9));
+ for(int g=0;g<12;g++){
+  float tg=(float(g)+.5)/12.;
+  float hand=fract(float(g)*.5)>.25?1.:-1.;
+  vec2 pale=vec2((w-.045*sin(6.28319*tg))*hand-.030,(fract(s-tg+.5)-.5)*.68-.022);
+  vec2 tilted=vec2(pale.x*.76+pale.y*.65,pale.y*.76-pale.x*.65);
+  print=mix(print,vec3(.875,.89,.77),1.-smoothstep(.90,1.06,length(vec2(tilted.x/.036,tilted.y/(.013-.004*tilted.x/.036)))));
+ }
+ print=mix(print,vec3(.55,.58,.38),1.-smoothstep(.0018,.0034,abs(u-swing)*.9));
+ for(int k=0;k<10;k++){
+  float tk=(float(k)+.5)*.1;
+  float side=fract(float(k)*.5)>.25?1.:-1.;
+  vec2 leaf=vec2((u-.055*sin(6.28319*tk))*side-.040,(fract(t-tk+.5)-.5)*.68-.024);
+  vec2 turned=vec2(leaf.x*.84+leaf.y*.54,leaf.y*.84-leaf.x*.54);
+  float wide=.0155*(1.-.35*turned.x/.040);
+  float body=length(vec2(turned.x/.040,turned.y/wide));
+  vec3 green=mix(vec3(.50,.575,.375),vec3(.66,.71,.49),smoothstep(-.004,.006,turned.y));
+  green=mix(vec3(.78,.81,.62),green,smoothstep(.0004,.0016,abs(turned.y)));
+  print=mix(print,green,1.-smoothstep(.90,1.04,body));
+ }
+ for(int b=0;b<3;b++){
+  float tb=b==0?.25:(b==1?.75:.505);
+  float big=b==0?1.34:(b==1?1.06:.60);
+  vec2 bloom=vec2(u-(b==0?.050:(b==1?-.052:.006)),(fract(t-tb+.5)-.5)*.68)/big;
+  for(int j=0;j<10;j++){
+   float outer=j<5?1.:0.;
+   float a=float(j)*1.256637+(outer>.5?.3:.93)+tb*4.;
+   vec2 dir=vec2(cos(a),sin(a));
+   float reach=dot(bloom,dir);
+   float across2=dot(bloom,vec2(-dir.y,dir.x));
+   float mid=outer>.5?.027:.0135;
+   float body=length(vec2((reach-mid)/(outer>.5?.0215:.0130),across2/(outer>.5?.0205:.0125)));
+   vec3 petal=mix(vec3(.84,.58,.50),vec3(1.02,.87,.80),smoothstep(.004,outer>.5?.046:.026,reach));
+   petal=mix(petal,vec3(.80,.55,.47),.50*smoothstep(.84,.96,body));
+   print=mix(print,petal,1.-smoothstep(.96,1.05,body));
+  }
+  print=mix(print,vec3(.93,.76,.45),1.-smoothstep(.0045,.0060,length(bloom)));
+ }
+ c*=print*(1.+.03*grit);
+}
+// Ivory marble octagons with green glass dots, for the tile rugs in the Nail Salon.
+if(style==52){
+ vec2 m=q/.104;
+ vec2 a=.5-abs(fract(m)-.5);
+ float each=fract(sin(dot(floor(m),vec2(12.9,78.2)))*4375.85);
+ float slant=(a.x+a.y-.27)*.7071;
+ float veins=sin(q.x*9.+each*6.+2.2*sin(q.y*13.+each*9.))*.5+.5;
+ vec3 marbled=vec3(1.05,1.045,1.03)*(.93+.09*each)*(1.-.10*smoothstep(.90,1.,veins));
+ float spark=fract(sin(dot(floor(m+.5),vec2(39.3,11.1)))*2718.28);
+ vec3 dots=vec3(.45,.51,.335)*(.85+.35*spark);
+ vec3 tiles=mix(dots,marbled,smoothstep(-.004,.004,slant));
+ float joint=min(abs(slant),slant>0.?min(a.x,a.y):.5);
+ tiles=mix(vec3(.80,.77,.70),tiles,smoothstep(.010,.020,joint));
+ float nearby=clamp(1.75-.26/max(abs(v.z),.05),0.,1.);
+ c*=mix(vec3(.90,.90,.855),tiles,nearby)*(1.+.25*rim);
+}
 // Moss green and cream check, with a fine honey line, for the Bistro.
 if(style==45){
  float nearby=clamp(1.7-length(Eye)*.0017,0.,1.);

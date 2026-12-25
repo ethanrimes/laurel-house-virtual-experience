@@ -111,7 +111,7 @@ export const layout = [
     27.1,
     33.05,
     -72,
-    'Six deep armchairs sit in pairs against sage green panelling, each with its own fluted white basin on an oak step. Through the drapes, a second sitting room holds six oak manicure tables.',
+    'Six deep blush armchairs sit beneath climbing rose wallpaper and sage green panelling. Each has its own fluted white footbath, set on a marble and green glass tile inlay in the wood floor. Through the drapes, a second sitting room holds six oak manicure tables.',
   ],
   [
     'Hinoki Sauna',

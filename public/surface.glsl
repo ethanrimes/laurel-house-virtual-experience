@@ -319,6 +319,18 @@ if(style==52){
  float nearby=clamp(1.75-.26/max(abs(v.z),.05),0.,1.);
  c*=mix(vec3(.90,.90,.855),tiles,nearby)*(1.+.25*rim);
 }
+// Oatmeal rug, handwoven in thick and thin loops with a low rib. The weave softens with distance.
+if(style==56){
+ float nearby=clamp(1.75-.40/max(abs(v.z),.05),0.,1.);
+ float row=floor(q.y/.0085);
+ float along=q.x/.031+fract(sin(row*12.9898)*4375.85);
+ float loop=fract(sin(row*17.3+floor(along)*41.7)*2357.11);
+ vec2 f=abs(vec2(fract(along),fract(q.y/.0085))-.5);
+ float yarn=fract(sin(floor(q.y/.034)*39.3)*2718.28);
+ float slub=fract(sin(row*7.7+floor(q.x/.19+yarn*3.)*23.1)*1931.7);
+ c*=1.+nearby*(.15*(loop-.5)-.20*f.y*f.y*4.-.05*smoothstep(.34,.5,f.x)+.06);
+ c*=1.+(.4+.6*nearby)*(.07*(yarn-.5)+.09*(slub-.5));
+}
 // White, sage and dark green lozenges laid as tumbling blocks, for the Bistro floor.
 if(style==53){
  float side=.072;

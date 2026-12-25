@@ -5,7 +5,7 @@ import { archWindow } from './windows.mjs'
 import { at, here, times, sides, vary, smooth, plate, hydrangeas, gardenRoses, branches, books, candle, folded, flacon, dinnerware, tray } from './boutique.mjs'
 import { glassVase, cushion, cafeChair, teacup, teapot, scone, gardenArch } from './bistro.mjs'
 import { haloArch, cove, pictureLight } from './layers.mjs'
-import { curtain, cloth, across, lining, front, tap, archMirror, drumSconce, grandSconce, grandPull, sideTable, votive, picture, woodTray, downlight } from './suites.mjs'
+import { curtain, cloth, across, lining, front, tap, archMirror, drumSconce, grandSconce, grandPull, votive, picture, woodTray, downlight } from './suites.mjs'
 
 // The Nail Salon, the Library and the Salon, dressed from their design images:
 // olive panelling, linen and olive velvet, stone fireplaces, brass and hydrangeas.
@@ -179,25 +179,26 @@ function throwOver(F, u, v0, v1, top, col, half = 0.09, drop = 0.4) {
   across(F, u, v0, v1, { half, top, edge: 0.045, crown: 0.004, lift: 0.012, drop, col, ripple: 0.006, fringe: true })
 }
 // Deep armchair for pedicures: high back, soft track arms, one pillow and a throw.
-function loungeChair(x, y, turn, blanket, boucle = seatCloth) {
+function loungeChair(x, y, turn, blanket, boucle = seatCloth, base = 0) {
   const F = at(x, y, turn),
-    P = lift(x, y, turn)
+    soft = lift(x, y, turn),
+    P = (u, v, z, ...rest) => soft(u, v, z + base, ...rest)
   F.solid(0, 0, 0.9, 0.9)
-  for (const s of sides) for (const t of sides) F.box(s * 0.36, t * 0.36, 0.03, 0.05, 0.05, 0.06, walnut)
-  cloth(F, 0, 0, 0.84, 0.86, 0.05, 0.3, boucle, { r: 0.06, edge: 0.03 })
+  for (const s of sides) for (const t of sides) F.box(s * 0.36, t * 0.36, base + 0.03, 0.05, 0.05, 0.06, walnut)
+  cloth(F, 0, 0, 0.84, 0.86, base + 0.05, base + 0.3, boucle, { r: 0.06, edge: 0.03 })
   P(0, 0.07, 0.4, 0.56, 0.76, 0.2, boucle, 0, 0.22)
   P(0, -0.3, 0.7, 0.62, 0.25, 0.86, boucle, 0.17, 0.26)
   P(0, -0.24, 0.66, 0.54, 0.2, 0.5, shade(boucle, 1.02), 0.17, 0.36)
-  for (const s of sides) cloth(F, s * 0.36, 0.03, 0.17, 0.86, 0.06, 0.61, boucle, { r: 0.06, edge: 0.055 })
-  cushion(F, 0.03, -0.06, 0.49, 0.36, pillow, 0.1, 0.34)
-  if (blanket) throwOver(F, blanket * 0.36, -0.02, 0.3, 0.61, sheet)
+  for (const s of sides) cloth(F, s * 0.36, 0.03, 0.17, 0.86, base + 0.06, base + 0.61, boucle, { r: 0.06, edge: 0.055 })
+  cushion(F, 0.03, -0.06, base + 0.49, 0.36, pillow, 0.1, 0.34)
+  if (blanket) throwOver(F, blanket * 0.36, -0.02, 0.3, base + 0.61, sheet)
 }
-// Curved dining armchair on slim walnut legs, for the manicure tables.
-function barrel(x, y, turn, boucle = seatCloth) {
+// Curved dining armchair on slim wood legs, for the manicure tables.
+function barrel(x, y, turn, boucle = seatCloth, legs = walnut) {
   const F = at(x, y, turn)
   F.solid(0, 0, 0.54, 0.54)
   for (const s of sides)
-    for (const t of sides) F.cord([[s * 0.17, t * 0.15, 0.4], [s * 0.22, t * 0.21, 0]], 0.019, walnut, 8, 0.6)
+    for (const t of sides) F.cord([[s * 0.17, t * 0.15, 0.4], [s * 0.22, t * 0.21, 0]], 0.019, legs, 8, 0.6)
   F.lathe(0, 0.01, 0.35, smooth([[0.2, 0], [0.245, 0.03], [0.255, 0.09], [0.235, 0.13], [0.15, 0.142], [0, 0.145]], 3), boucle, 28)
   const reach = 1.85,
     curve = (q, k) => Math.sign(q) * Math.abs(q) ** k
@@ -1234,23 +1235,59 @@ function polish(F, u, v, z, col) {
 
 // ---- The Nail Salon ----
 const seatCloth = sageTweed,
-  octagons = material('f6f1e6', 52),
-  pennies = material('6b8a62', 46)
-// A tile rug let into the wood floor: ivory marble octagons with green glass dots, inside a
-// border of green penny rounds edged in brass. It stands a hair above the boards.
-function tileInset(x, y, w, d) {
-  const F = at(x, y),
-    band = 0.15
-  F.box(0, 0, 0, w, d, 0.01, brass)
-  F.box(0, 0, 0.0008, w - 0.024, d - 0.024, 0.0104, pennies)
-  F.box(0, 0, 0.0016, w - 2 * band, d - 2 * band, 0.0108, brass)
-  F.box(0, 0, 0.0024, w - 2 * band - 0.024, d - 2 * band - 0.024, 0.0112, octagons)
+  creamLinen = material('f3e9d9', 35),
+  bowlWhite = material('fffcf4', 16),
+  oatmeal = material('d8c8b0', 56),
+  binding = material('bfae94', 6),
+  stepOak = material('e9d9c0', 2)
+// A handwoven oatmeal rug. Its near edge can curve around the footbath steps.
+function wovenRug(F, a, b, near, far) {
+  const n = Math.max(2, Math.round((b - a) / 0.05)),
+    lay = (grow, z, col) => F.sheet(n, 6, (i, j) => {
+      const u = a - grow + (b - a + 2 * grow) * i,
+        v = near(u) - grow
+      return [u, v + (far + grow - v) * j, z]
+    }, col, () => [0, 0, 1])
+  lay(0.012, 0.007, binding)
+  lay(0, 0.011, oatmeal)
+}
+// A low oak step with a rounded front, under each armchair and its footbath.
+const STEP = { high: 0.085, half: 0.5, front: 1.58 }
+function oakStep(F, c) {
+  const { high, half, front } = STEP,
+    outline = (r, back) => [[c - r, back], ...steps(13, (i) => [c - r, back + ((front - back) * (i + 1)) / 14]), ...steps(33, (i) => {
+      const a = pi - (i / 32) * pi
+      return [c + r * Math.cos(a), front + r * Math.sin(a)]
+    }), ...steps(13, (i) => [c + r, front - ((front - back) * (i + 1)) / 14]), [c + r, back]],
+    side = (r, lo, hi) => {
+      const L = outline(r, 0.1)
+      F.sheet(L.length - 1, 1, (i, j) => [...L[Math.round(i * (L.length - 1))], lo + (hi - lo) * j], stepOak, (i) => {
+        const [u, v] = L[Math.round(i * (L.length - 1))]
+        return v <= front ? [Math.sign(u - c), 0, 0] : [(u - c) / r, (v - front) / r, 0]
+      })
+    }
+  side(half - 0.014, 0, high - 0.02)
+  side(half, high - 0.024, high)
+  F.sheet(24, 14, (i, j) => {
+    const u = (i * 2 - 1) * half,
+      end = front + Math.sqrt(Math.max(0, half * half - u * u))
+    return [c + u, 0.1 + (end - 0.1) * j, high]
+  }, stepOak, () => [0, 0, 1])
+}
+// A slim brass table with a round oak top, between the armchairs.
+function perch(F, u, v, flowers) {
+  F.solid(u, v, 0.4, 0.4)
+  F.lathe(u, v, 0.012, [[0.15, -0.006], [0.156, 0], [0.15, 0.006], [0.144, 0], [0.15, -0.006]], brass, 36)
+  for (const a of [0.5, 2.6, 4.7]) F.cord([[u + 0.15 * Math.cos(a), v + 0.15 * Math.sin(a), 0.006], [u + 0.15 * Math.cos(a), v + 0.15 * Math.sin(a), 0.6]], 0.008, brass, 8)
+  F.lathe(u, v, 0.598, [[0, 0], [0.186, 0], [0.19, 0.004], [0.19, 0.02]], brass, 40)
+  F.lathe(u, v, 0.6, [[0.183, 0.02], [0.183, 0.016], [0, 0.016]], stepOak, 40)
+  if (flowers) glassVase(F, u - 0.03, v - 0.04, 0.616, 0.68, 6)
+  votive(F, u + 0.09, v + 0.09, 0.616)
 }
 function basin(F, u, v) {
-  // A low scalloped white footbath on a slim marble plinth, with a brass spout. The rim is a foot off the floor.
-  F.solid(u, v, 0.96, 0.96)
-  const step = 0.03
-  F.lathe(u, v, 0, [[0.42, 0], [0.426, 0.006], [0.426, step - 0.005], [0.42, step], [0, step]], marble, 60)
+  // A low scalloped white footbath on the oak step, with a brass spout at its back corner.
+  F.solid(u, v, 1, 0.96)
+  const step = STEP.high
   const outer = smooth([[0.23, 0], [0.31, 0.03], [0.352, 0.1], [0.366, 0.18], [0.362, 0.25]], 4)
   F.sheet(140, outer.length - 1, (i, j) => {
     const k = Math.min(outer.length - 1, Math.max(0, j * (outer.length - 1))),
@@ -1262,18 +1299,20 @@ function basin(F, u, v) {
       t = i * 2 * pi,
       flute = 1 - 0.085 * (1 - Math.abs(Math.sin(t * 7))) ** 1.8 * Math.min(1, (0.262 - h) * 14)
     return [u + Math.cos(t) * r * flute, v + Math.sin(t) * r * flute, step + h]
-  }, gloss, (i) => [Math.cos(i * 2 * pi), Math.sin(i * 2 * pi), 0])
-  F.lathe(u, v, step + 0.25, [[0.362, 0], [0.364, 0.012], [0.354, 0.022], [0.336, 0.022], [0.324, 0.01], [0.31, -0.1], [0.24, -0.17]], gloss, 60)
-  F.lathe(u, v, step + 0.195, [[0.315, 0], [0.2, 0], [0.1, 0], [0, 0]], water, 40)
-  const T = [[u + 0.27, v - 0.215, 0.285], [u + 0.27, v - 0.215, 0.445]]
+  }, bowlWhite, (i) => [Math.cos(i * 2 * pi), Math.sin(i * 2 * pi), 0])
+  F.lathe(u, v, step + 0.25, [[0.362, 0], [0.364, 0.012], [0.354, 0.022], [0.336, 0.022], [0.324, 0.01], [0.31, -0.1], [0.24, -0.17]], bowlWhite, 60)
+  // Clean and ready for the next guest, with a brass drain.
+  F.lathe(u, v, step + 0.08, [[0.24, 0], [0.18, -0.012], [0.12, -0.018], [0.06, -0.02], [0, -0.02]], bowlWhite, 60)
+  F.lathe(u, v, step + 0.06, [[0.034, 0], [0.032, 0.005], [0.012, 0.007], [0, 0.007]], brass, 24)
+  const T = [[u + 0.27, v - 0.215, step + 0.255], [u + 0.27, v - 0.215, step + 0.415]]
   times(9, (i) => {
     const a = pi - (i / 8) * pi
-    T.push([u + 0.27 - (0.08 + 0.08 * Math.cos(a)) * 0.78, v - 0.215 + (0.08 + 0.08 * Math.cos(a)) * 0.62, 0.465 + 0.09 * Math.sin(a)])
+    T.push([u + 0.27 - (0.08 + 0.08 * Math.cos(a)) * 0.78, v - 0.215 + (0.08 + 0.08 * Math.cos(a)) * 0.62, step + 0.435 + 0.09 * Math.sin(a)])
   })
-  T.push([T[10][0], T[10][1], 0.415])
+  T.push([T[10][0], T[10][1], step + 0.385])
   F.cord(T, 0.0145, brass, 14)
-  F.lathe(u + 0.27, v - 0.215, 0.28, [[0.026, 0], [0.026, 0.02], [0.016, 0.03]], brass, 16)
-  F.cord([[u + 0.27, v - 0.215, 0.33], [u + 0.335, v - 0.23, 0.337]], 0.008, brass, 8)
+  F.lathe(u + 0.27, v - 0.215, step + 0.25, [[0.026, 0], [0.026, 0.02], [0.016, 0.03]], brass, 16)
+  F.cord([[u + 0.27, v - 0.215, step + 0.3], [u + 0.335, v - 0.23, step + 0.307]], 0.008, brass, 8)
 }
 function manicureTable(x, y, turn, flowers) {
   // Top runs along u: the guest sits on the -v side and the technician on +v.
@@ -1336,22 +1375,24 @@ function nailSalon() {
   for (const s of sides) {
     const X = at(M, 0, (s * pi) / 2),
       k = (y) => s * y
-    for (const y of [lo - 0.07, hi + 0.07]) X.box(k(y), 0.115, 1.45, 0.14, 0.04, 2.9, white)
-    X.box(k((lo + hi) / 2), 0.115, 2.98, hi - lo + 0.28, 0.04, 0.16, white)
-    X.box(k((lo + hi) / 2), 0.125, 3.08, hi - lo + 0.36, 0.07, 0.05, white)
+    for (const y of [lo - 0.07, hi + 0.07]) X.box(k(y), 0.115, 1.45, 0.14, 0.04, 2.9, col)
+    X.box(k((lo + hi) / 2), 0.115, 2.98, hi - lo + 0.28, 0.04, 0.16, col)
+    X.box(k((lo + hi) / 2), 0.125, 3.08, hi - lo + 0.36, 0.07, 0.05, col)
     crown(X, k(S + 0.08), k(N - 0.08), 0.1, col, { own: true })
   }
-  at(M, (lo + hi) / 2).box(0, 0, 2.89, 0.24, hi - lo, 0.03, white)
-  for (const y of [lo + 0.01, hi - 0.01]) at(M, y).box(0, 0, 1.45, 0.24, 0.03, 2.9, white)
-  // Six matching stations, evenly spaced. Each has a deep armchair, a white basin and a wall
+  at(M, (lo + hi) / 2).box(0, 0, 2.89, 0.24, hi - lo, 0.03, col)
+  for (const y of [lo + 0.01, hi - 0.01]) at(M, y).box(0, 0, 1.45, 0.24, 0.03, 2.9, col)
+  // Six matching stations, evenly spaced. Each has a cream armchair and a white basin on an oak step, and a wall
   // panel of its own, with a narrow landscape between a pair of grand brass sconces.
   times(6, (i) => {
     const x = 19.3 + i * 1.9
-    loungeChair(x, S + 0.68, 0, i % 2 ? 1 : -1, camelLeather)
-    basin(F, x, 1.64)
+    oakStep(F, x)
+    loungeChair(x, S + 0.68, 0, i % 2 ? 1 : -1, creamLinen, STEP.high)
+    basin(F, x, STEP.front + 0.03)
     F.light(x, 1.5, 1.15, 0.5, 1.6)
+    F.light(x, 2.5, 0.75, 0.3, 1.3)
     portrait(F, x)
-    if (i) sideTable(F, x - 0.95, 0.62, i % 2 === 1)
+    if (i) perch(F, x - 0.95, 0.66, i % 2 === 1)
   })
   times(7, (i) => grandSconce(F, 18.35 + i * 1.9, FACE, 1.92, 1.1))
   oliveTree(F, 17.86, 0.6, 1)
@@ -1359,8 +1400,12 @@ function nailSalon() {
   shelving(G, g(22), 2.6, 2, salonShelf, { col, depth: 0.28, lit: true, rows: 4 })
   for (const x of [19.35, 25.2]) picture(G, g(x), FACE + 0.03, 2.2, 0.8, 1.16)
   for (const x of [18.45, 20.25, 24.1, 26.3]) grandSconce(G, g(x), FACE, 1.92, 1)
-  // Tile runs under the footbaths and along the walk, so splashes never reach the wood.
-  tileInset(23.95, S + 2.05, 11.6, 1.74)
+  // The rug runs the length of the walk, and its edge curves around each step.
+  wovenRug(F, 18.4, 29.7, (u) => {
+    const d = Math.abs(u - (19.3 + Math.max(0, Math.min(5, Math.round((u - 19.3) / 1.9))) * 1.9)),
+      r = STEP.half + 0.03
+    return STEP.front + (d < r ? Math.sqrt(r * r - d * d) : 0)
+  }, 2.93)
   for (const x of [20.25, 24.05, 27.85]) drum(at(0, 0), x, S + 1.85, 2.62, 0.5, 0.32, 6.4)
   // Four manicure tables in the second room, end on to the walk.
   const [L0, R0] = [M + 0.12, E - 0.08],
@@ -1369,17 +1414,17 @@ function nailSalon() {
   times(4, (i) => {
     const x = table(i)
     manicureTable(x, S + 1.2, pi / 2, i % 2 === 0)
-    barrel(x + 0.5, S + 1.16, pi / 2)
+    barrel(x + 0.5, S + 1.16, pi / 2, creamLinen, chairOak)
     stool(x - 0.44, S + 1.16)
   })
   for (const s of sides) shelving(F, mid + s * 2.3, 1.75, 2, salonShelf, { col, depth: 0.3, lit: true })
-  haloArch(F, mid, FACE + 0.04, { half: 0.6, base: 1.08, spring: 2.2, rise: 0.6, fill: mirror, trim: white, power: 1.2 })
+  haloArch(F, mid, FACE + 0.04, { half: 0.6, base: 1.08, spring: 2.2, rise: 0.6, fill: mirror, trim: col, power: 1.2 })
   glassVase(F, mid, FACE + 0.14, 1.08, 0.72, 8)
   for (const s of sides) {
     votive(F, mid + s * 0.42, FACE + 0.13, 1.08, 1.2)
     grandSconce(F, mid + s * 1.02, FACE, 1.92, 1.1)
   }
-  tileInset(mid, S + 2.5, 5.7, 1.14)
+  wovenRug(F, L0 + 0.25, R0 - 0.3, () => 0.5, 2.98)
   // The same narrow picture across from every manicure table.
   times(4, (i) => portrait(G, g(table(i))))
   times(3, (i) => grandSconce(G, g(table(i + 0.5)), FACE, 1.92, 1))

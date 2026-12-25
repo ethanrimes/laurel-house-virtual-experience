@@ -7,7 +7,7 @@ import { boutique, at, apart } from './boutique.mjs'
 import { gallery, CENTER } from './gallery.mjs'
 import { ironBlack, sashBars, fanBars } from './windows.mjs'
 import { concierge } from './concierge.mjs'
-import { suites } from './suites.mjs'
+import { suites, archMirror, picture } from './suites.mjs'
 import { parlors, olive, crystalRound } from './parlors.mjs'
 import { springs } from './springs.mjs'
 import { studios } from './studios.mjs'
@@ -263,6 +263,25 @@ function interiorWindow(x, y, width) {
   F.sheet(4, 1, (i, j) => [(i - 0.5) * width, 0, sill + j * h], clear, () => [0, 1, 0])
   F.sheet(16, 1, (i, j) => [(i - 0.5) * width, 0, spring + j * (top((Math.min(1, Math.max(0, i)) - 0.5) * width) - spring)], clear, () => [0, 1, 0])
 }
+// Transoms above the Boutique's cabinets pass its daylight on to the Welcome Gallery.
+// Pairs are the middle of each cabinet and the width of the glass.
+const transoms = [[5.1, 1.96], [9.35, 2.66], [14.35, 2.1], [16.95, 1.52], [21.45, 2.46]],
+  TRANSOM = [2.92, 3.3]
+function transom(x, y, w) {
+  const [z0, z1] = TRANSOM,
+    mid = (z0 + z1) / 2,
+    F = at(x, y)
+  // White casing on both faces, a slim black sash and upright divided panes.
+  for (const s of sides) {
+    F.box(s * (w / 2 + 0.012), 0, mid, 0.056, 0.2, z1 - z0 + 0.08, whitePaint)
+    F.box(s * (w / 2 - 0.028), 0, mid, 0.024, 0.06, z1 - z0 - 0.032, ironBlack)
+  }
+  for (const z of [z0 - 0.012, z1 + 0.012]) F.box(0, 0, z, w - 0.032, 0.2, 0.056, whitePaint)
+  for (const z of [z0 + 0.028, z1 - 0.028]) F.box(0, 0, z, w - 0.032, 0.06, 0.024, ironBlack)
+  const n = Math.round(w / 0.36)
+  repeat(n - 1, (i) => F.box(-w / 2 + ((i + 1) * w) / n, 0, mid, 0.017, 0.04, z1 - z0 - 0.07, ironBlack))
+  F.sheet(4, 1, (i, j) => [(i - 0.5) * (w - 0.06), 0, z0 + 0.03 + j * (z1 - z0 - 0.06)], material('ffffff', 22), () => [0, 1, 0])
+}
 // Continuous partitions. Gaps correspond to the walkable connections in the plan.
 function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height = 3.9, panel = true) {
   const c = finish === olive || finish === bathStone ? finish : finish === green ? greenPaint : finish === stone ? whiteStone : whitePaint
@@ -319,7 +338,28 @@ function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height
     const len = b - a,
       u = (a + b) / 2
     if (len <= 0.001) return
-    part(u, height / 2, len, 0.15, height, field)
+    let done = a
+    for (const [c, w] of !vertical && fixed === 35.6 ? transoms.filter(([c]) => c > a && c < b) : []) {
+      const [m, n] = [c - w / 2, c + w / 2]
+      part((done + m) / 2, height / 2, m - done, 0.15, height, field)
+      part(c, TRANSOM[0] / 2, w, 0.15, TRANSOM[0], field)
+      part(c, (TRANSOM[1] + height) / 2, w, 0.15, height - TRANSOM[1], field)
+      transom(c, fixed, w)
+      done = n
+    }
+    part((done + b) / 2, height / 2, b - done, 0.15, height, field)
+    if (done > a)
+      // One fine skin on each face, so light falls across the wall without a seam at the glass.
+      for (const [F, m] of frames) {
+        const skin = (p, q, z0, z1) => F.sheet(Math.ceil((q - p) / 0.3), Math.ceil((z1 - z0) / 0.3), (i, j) => [m * (p + (q - p) * i), 0.0765, z0 + (z1 - z0) * j], field, () => [0, 1, 0])
+        skin(a, b, 0.2, TRANSOM[0])
+        skin(a, b, TRANSOM[1], 3.7)
+        let from = a
+        for (const [c, w] of [...transoms.filter(([c]) => c > a && c < b), [b, 0]]) {
+          skin(from, c - w / 2, ...TRANSOM)
+          from = c + w / 2
+        }
+      }
     solid(vertical ? fixed : u, vertical ? u : fixed, vertical ? 0.15 : len, vertical ? len : 0.15)
     if (bath)
       return trim(a, b, 0, [
@@ -467,9 +507,7 @@ function shell() {
     [48.05, 2.2],
   ])
   north(35.6, 0, 54, [
-    [2.2, 2.26, true],
     [12],
-    [18.95, 2.26, true],
     [24.87, 1, 'members'],
     [29.13, 1, 'members'],
     [33.35, 2.26, true],
@@ -675,6 +713,10 @@ function tableLamp(x, y, z) {
 function arrival() {
   apart(() => concierge({ art, tree, daylight }))
   boutique()
+  // A full-length arched mirror by the wardrobes, and pressed ferns above the robe rail.
+  archMirror(at(2.25, 35.6), 0, 0.085, { half: 0.56, base: 0.235, spring: 2.02 })
+  at(2.25, 35.6).box(0, 0.094, 0.112, 1.18, 0.05, 0.224, whitePaint)
+  for (const s of [-1, 1]) picture(at(18.98, 35.6), s * 0.36, 0.078, 2.52, 0.54, 0.76)
   reseed(1527285636)
   bistro({ daylight })
   reseed(1541844536)

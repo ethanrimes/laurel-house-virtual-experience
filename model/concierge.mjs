@@ -5,7 +5,7 @@ import fs from 'node:fs'
 
 const mark = JSON.parse(fs.readFileSync(new URL('./logo.json', import.meta.url)))
 // The Laurel House logo as a thin overlay: gold initials, bow and rules, ivory laurel and letters.
-function logo(F, u, v, z, high) {
+export function logo(F, u, v, z, high) {
   const k = high / mark.h
   for (const [list, col] of [[mark.gold, material('d9b25f')], [mark.leaf, material('fbf7ea')]])
     for (const [y0, y1, a0, b0, a1, b1] of list)
@@ -148,11 +148,9 @@ function foundingWall() {
   for (const s of [-0.22, 0.22]) F.light(s, face + 0.34, 3.2, 0.1, 1.6)
 }
 // Reception desk with rounded ends, raised panels, a brass plinth and a marble top.
-function desk(cx, cy) {
-  const F = at(cx, cy),
-    L = 1.22,
-    r = 0.43,
-    arc = pi * r,
+export { paint as deskPaint }
+export function estateDesk(F, L, r) {
+  const arc = pi * r,
     S = 2 * arc + 4 * L
   // Walks around the outline from the back left corner. Returns point and outward normal.
   const edge = (s) => {
@@ -206,11 +204,18 @@ function desk(cx, cy) {
     bar(s1 - 0.053, s1 - 0.045, z0 + 0.045, z1 - 0.045)
   }
   panel(0.2, arc - 0.05)
-  panel(arc + 0.05, arc + 0.62)
-  panel(arc + 0.7, arc + 2 * L - 0.7)
-  panel(arc + 2 * L - 0.62, arc + 2 * L - 0.05)
+  if (L > 1) {
+    panel(arc + 0.05, arc + 0.62)
+    panel(arc + 0.7, arc + 2 * L - 0.7)
+    panel(arc + 2 * L - 0.62, arc + 2 * L - 0.05)
+  } else panel(arc + 0.03, arc + 2 * L - 0.03)
   panel(arc + 2 * L + 0.05, 2 * arc + 2 * L - 0.2)
   F.solid(0, 0, 2 * (L + r), 2 * r)
+}
+function desk(cx, cy) {
+  const F = at(cx, cy),
+    r = 0.43
+  estateDesk(F, 1.22, r)
   logo(F, 0, r + 0.005, 0.56, 0.44)
 
   const z = 1.03

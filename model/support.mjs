@@ -4,6 +4,7 @@ import { at, times, sides, weave, folded, flacon, branches } from './boutique.mj
 import { glassVase } from './bistro.mjs'
 import { counter, front, grandPull, drumSconce, gardenWindow, picture, trolley } from './suites.mjs'
 import { clad, drum, jar, oliveTree, shelving, FACE } from './parlors.mjs'
+import { estateDesk, logo, deskPaint as paint } from './concierge.mjs'
 import { lockers } from './dressing.mjs'
 import { haloArch, cove, underglow } from './layers.mjs'
 
@@ -63,14 +64,23 @@ function slipperShelf(F, c, w, v, z, h, b, r) {
     for (const s of sides) slipper(F, u + s * 0.05, v, z)
   })
 }
-const belt = material('6e755d', 6),
-  paint = material('6e755d', 6)
+const belt = material('6e755d', 6)
+// The Concierge desk's raised moulding: an outer bead and a fine inner line.
+function beaded(F, u, z, w, h, v) {
+  const bead = shade(paint, 1.14)
+  for (const [k, t, d] of [[0, 0.024, 0.016], [0.045, 0.009, 0.009]])
+    for (const s of sides) {
+      F.box(u + s * (w / 2 - k - t / 2), v + d / 2, z, t, d, h - 2 * k, bead)
+      F.box(u, v + d / 2, z + s * (h / 2 - k - t / 2), w - 2 * k, d, t, bead)
+    }
+}
 function staffGate(F, a, b) {
   // Low panelled swing gate with a brass latch, between the desk and the wall.
   const w = b - a - 0.03,
     u = (a + b) / 2
   F.box(u, 0, 0.53, w, 0.04, 0.8, paint)
-  for (const s of sides) front(s > 0 ? F : F.back, s * u, 0.53, w, 0.8, 0.02, paint, { pull: '' })
+  for (const s of sides) beaded(s > 0 ? F : F.back, s * u, 0.55, w - 0.07, 0.58, 0.02)
+  for (const [z, d, h] of [[0.155, 0.062, 0.05], [0.9, 0.056, 0.02], [0.916, 0.07, 0.014]]) F.box(u, 0, z, w, d, h, shade(paint, 1.05))
   // The top rail is painted the same green as the gate.
   F.box(u, 0, 0.95, w + 0.02, 0.075, 0.035, paint)
   F.box(u, 0, 0.928, w + 0.01, 0.06, 0.012, paint)
@@ -177,33 +187,39 @@ function deskRoom() {
     K = at(line, middle, pi / 2),
     half = 0.62
   F.back = K
-  F.solid(0, -0.08, 2 * half, 0.62)
-  F.box(0, 0.12, 0.54, 2 * half, 0.16, 0.96, paint)
-  F.box(0, 0.12, 0.035, 2 * half + 0.02, 0.2, 0.07, agedBrass)
+  // The Concierge desk in a smaller size: rounded ends, raised panels, brass plinth, marble top and laurel.
+  estateDesk(F, 0.34, 0.28)
+  logo(F, 0, 0.285, 0.56, 0.3)
+  // A soft wash on the front, so the panels and the laurel read from the door.
+  for (const s of sides) F.light(s * 0.55, 1.05, 1.45, 0.62, 2.1)
+  F.solid(0, -0.44, 1.02, 0.34)
   for (const s of sides) {
-    front(F, (s * half) / 2, 0.57, half - 0.03, 0.86, 0.2, paint, { pull: '' })
-    F.box(s * (half - 0.03), -0.2, 0.54, 0.06, 0.5, 0.96, paint)
+    F.box(s * 0.48, -0.44, 0.38, 0.05, 0.32, 0.76, paint)
     staffGate(F, ...(s > 0 ? [half + 0.01, 1.17] : [-1.17, -half - 0.01]))
   }
-  F.box(0, 0.09, 1.04, 2 * half + 0.08, 0.36, 0.035, marble)
-  F.box(0, 0.09, 1.017, 2 * half + 0.05, 0.33, 0.012, agedBrass)
-  F.box(0, -0.24, 0.77, 2 * half - 0.12, 0.44, 0.035, oak)
-  K.box(0, 0.2, 0.62, 2 * half - 0.14, 0.38, 0.12, oak)
+  F.box(0, -0.44, 0.77, 1.02, 0.36, 0.035, oak)
+  K.box(0, 0.43, 0.69, 0.9, 0.3, 0.12, oak)
   // Computer for the team, below the counter line so it never dominates the room.
-  F.box(0.22, -0.16, 0.795, 0.2, 0.15, 0.012, steel)
-  F.box(0.22, -0.13, 0.9, 0.03, 0.018, 0.2, steel)
-  F.box(0.22, -0.15, 1.09, 0.5, 0.018, 0.3, steel)
-  F.box(0.22, -0.16, 1.093, 0.475, 0.004, 0.272, material('f3efe6'))
-  F.box(0.22, -0.34, 0.797, 0.36, 0.12, 0.014, gloss)
+  F.box(0.12, -0.37, 0.795, 0.2, 0.13, 0.012, steel)
+  F.box(0.12, -0.34, 0.86, 0.03, 0.018, 0.12, steel)
+  F.box(0.12, -0.355, 0.97, 0.46, 0.018, 0.27, steel)
+  F.box(0.12, -0.366, 0.973, 0.436, 0.004, 0.244, material('f3efe6'))
+  F.box(0.12, -0.52, 0.797, 0.36, 0.12, 0.014, gloss)
   // On the counter: keys ready in a tray, a basket of fruit, and flowers.
   keyBoard(A, 12.72, FACE + 0.02, 1.98)
-  glassVase(F, -0.46, 0.09, 1.058, 0.5, 5, { florets: 90 })
-  F.box(0.03, 0.14, 1.066, 0.26, 0.17, 0.014, agedBrass)
+  const top = 1.03
+  // One of the Concierge's brass lamps, a size smaller.
+  F.lathe(-0.42, 0, top, [[0.07, 0], [0.07, 0.011], [0.05, 0.02], [0.02, 0.026], [0.016, 0.04], [0.016, 0.29], [0.022, 0.294], [0.022, 0.305], [0.006, 0.31], [0.006, 0.5]], brass, 28)
+  F.lathe(-0.42, 0, top + 0.31, [[0.15, 0], [0.065, 0.16], [0, 0.161]], shadeGlow, 36)
+  F.ball(-0.42, 0, top + 0.485, 0.012, 0.012, 0.016, brass, 10)
+  F.light(-0.42, 0, top + 0.32, 0.45, 1.8)
+  glassVase(F, -0.19, -0.1, top, 0.42, 5, { florets: 90 })
+  F.box(0.07, 0.1, top + 0.007, 0.26, 0.17, 0.014, agedBrass)
   times(3, (i) => {
-    F.box(-0.05 + i * 0.08, 0.14, 1.079, 0.034, 0.075, 0.01, belt)
-    F.ball(-0.05 + i * 0.08, 0.19, 1.079, 0.012, 0.012, 0.005, brass, 10)
+    F.box(-0.01 + i * 0.08, 0.1, top + 0.02, 0.034, 0.075, 0.01, belt)
+    F.ball(-0.01 + i * 0.08, 0.15, top + 0.02, 0.012, 0.012, 0.005, brass, 10)
   })
-  fruitBasket(F, 0.42, 0.09, 1.0575)
+  fruitBasket(F, 0.42, 0, top)
   // Guest side: a bench for changing shoes beneath papered arches, and a picture opposite.
   const c = 14.36
   A.solid(c, 0.36, 1.3, 0.4)

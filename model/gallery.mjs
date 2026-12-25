@@ -51,15 +51,32 @@ function console_(x, kind) {
   books(F, 0.42, 0.22, 0.215, 3, { w: 0.28 })
   books(F, -0.42, 0.22, 0.215, 2, { w: 0.28 })
 }
-// Tufted bench in the Bistro's green velvet, set under the arched glass.
+// A slender neoclassical leg: a square block with a brass rosette, a turned collar, a
+// fluted taper and a small brass foot.
+function flutedLeg(F, u, v, top, s) {
+  F.box(u, v, top - 0.03, 0.054, 0.054, 0.062, oak)
+  F.ball(u, v + s * 0.027, top - 0.03, 0.014, 0.006, 0.014, brass, 14)
+  F.lathe(u, v, top - 0.088, [[0.016, 0], [0.024, 0.005], [0.024, 0.012], [0.017, 0.016], [0.021, 0.027]], oak, 20)
+  const z1 = top - 0.086,
+    z0 = 0.034
+  F.sheet(64, 5, (i, j) => {
+    const a = i * 2 * pi,
+      r = (0.0125 + 0.0095 * j) * (1 - 0.13 * Math.abs(Math.cos(a * 5)))
+    return [u + Math.cos(a) * r, v + Math.sin(a) * r, z0 + (z1 - z0) * j]
+  }, oak, (i) => [Math.cos(i * 2 * pi), Math.sin(i * 2 * pi), 0])
+  F.lathe(u, v, 0, [[0.009, 0], [0.015, 0.006], [0.0165, 0.016], [0.0125, 0.026], [0.0145, 0.03], [0.0145, 0.036], [0, 0.036]], brass, 18)
+}
+// Tufted bench in the Bistro's green velvet, on a moulded wood frame with fluted legs.
 function bench(x, w = 1.36) {
   const F = at(x, SOUTH, pi)
   F.solid(0, 0.32, w, 0.44)
-  F.box(0, 0.32, 0.3, w - 0.04, 0.4, 0.09, shade(velvet, 0.82))
+  F.box(0, 0.32, 0.326, w - 0.03, 0.41, 0.04, shade(velvet, 0.82))
+  F.box(0, 0.32, 0.281, w - 0.05, 0.4, 0.05, oak)
+  F.box(0, 0.32, 0.257, w - 0.035, 0.415, 0.009, oak)
+  F.box(0, 0.32, 0.305, w - 0.028, 0.422, 0.008, brass)
   times(4, (i) => F.padded((i - 1.5) * (w / 4), 0.32, 0.4, w / 4 + 0.004, 0.44, 0.13, velvet, 0, 0.3))
   for (const s of sides) for (const t of sides) {
-    F.lathe(s * (w / 2 - 0.1), 0.32 + t * 0.15, 0, [[0.011, 0], [0.02, 0.26]], oak, 12)
-    F.lathe(s * (w / 2 - 0.1), 0.32 + t * 0.15, 0, [[0.013, 0], [0.0155, 0.06]], brass, 12)
+    flutedLeg(F, s * (w / 2 - 0.05), 0.32 + t * 0.178, 0.307, t)
   }
 }
 const rug = (x) => runner(at(x, CENTER), 0, 0, 4.5, 1.42)
@@ -122,7 +139,7 @@ export function gallery({ daylight }) {
   ;[7.3, 24.9, 37.6].forEach((x, i) => wallNiche(north, x - 27, i, haloArch, { back: 0.004, face: 0, trim: joinery }))
   ;[15.2, 22.6, 45.1].forEach((x, i) => wallNiche(south, 27 - x, i + 1, haloArch, { back: 0.004, face: 0, trim: joinery }))
   for (const x of [4.6, 9.4, 38.7, 51]) twinSconce(south, 27 - x)
-  for (const x of [7.03, 27]) stack(south, 27 - x, 0.002, { z: 1.4, reach: 0.72 })
+  for (const x of [2.2, 7.03, 18.95, 27]) stack(south, 27 - x, 0.002, { z: 1.4, reach: 0.72 })
   // Across from the Salon doorway: a broad landscape above a bench, between sconces.
   south.box(27 - 48, 0.022, 2.295, 1.98, 0.03, 1.47, material('ffffff', 10))
   for (const [k, t, d, col] of [[0, 0.03, 0.05, brass], [0.028, 0.036, 0.07, shade(brass, 0.82)], [0.056, 0.024, 0.055, brass]])

@@ -546,7 +546,7 @@ function suite({ x, back, dir, half, c, aesthetic, art, daylight }) {
   else {
     // Lit shelves let into a thicker wall on either side of the mirror.
     const holes = [[1.14, 1.92], [2.82, 3.68]],
-      [z0, z1] = [1.16, 2.72]
+      [z0, z1] = [1.16, 3.14]
     const piece = (a, b, lo, hi) => W.box(q((a + b) / 2), (face + 0.08) / 2, (lo + hi) / 2, b - a, face - 0.08, hi - lo, feature_)
     piece(0.1, depth, 0, z0)
     piece(0.1, depth, z1, TOP)
@@ -560,8 +560,8 @@ function suite({ x, back, dir, half, c, aesthetic, art, daylight }) {
       W.box(m, 0.2, z1 - 0.012, w - 0.06, 0.03, 0.012, glow)
       W.light(m, 0.28, z1 - 0.14, 0.42, 1.3)
       W.light(m, 0.3, z0 + 0.7, 0.3, 1.1)
-      times(3, (i) => {
-        const z = z0 + i * 0.52
+      times(4, (i) => {
+        const z = z0 + i * 0.495
         W.box(m, 0.22, z + 0.01, w, 0.24, 0.022, builtIn)
         const top = z + 0.022
         if ((i + k) % 3 === 0) {
@@ -606,11 +606,12 @@ function suite({ x, back, dir, half, c, aesthetic, art, daylight }) {
   pictureLight(W, q(basin), face + 0.03, 3.28, 0.4)
   if (!aesthetic)
     for (const [a, b] of [[run[0] + 0.02, basin - 0.48], [basin + 0.48, run[1] - 0.02]]) {
-      // Open wood shelves on the coloured wall, each lit from beneath.
+      // Open wood shelves, each lit from beneath. The top one sits one shelf space below the
+      // top of the mirror, so the display and the mirror finish level.
       const m = q((a + b) / 2),
         w = b - a
-      times(3, (i) => {
-        const h = 1.38 + i * 0.43,
+      times(4, (i) => {
+        const h = 1.38 + i * 0.44,
           top = h + 0.0175,
           k = i + (a > basin ? 1 : 0)
         W.box(m, face + 0.12, h, w, 0.24, 0.035, builtIn)

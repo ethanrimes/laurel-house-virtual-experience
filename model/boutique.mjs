@@ -954,7 +954,7 @@ export function boutique() {
     { w: 1, rows: [[0, ['throws', 'ribboned']], [1.36, ['boxes', 'topiary']], [1.76, ['ribboned', 'candles']], [2.14, ['books', 'vase']]] },
     { w: 1.05, rows: [[0, ['flacons', 'print']], [1.42, ['tallBoxes', 'creams']], [1.86, ['plate', 'topiary']], [2.2, ['boxes', 'candles']]] },
     { w: 1, rows: [[0, ['basket', 'candles']], [1.36, ['books', 'creams']], [1.76, ['topiary', 'tallBoxes']], [2.14, ['throws', 'pitcher']]] },
-  ])
+  ], { top: 2.62 })
   {
     // Robes on a brass rail with tall branches rising behind them.
     const F = at(18.98, wall)
@@ -974,12 +974,12 @@ export function boutique() {
     { w: 0.9, rows: [[0, ['crockery', 'pitcher']], [1.34, ['plate', 'plate']], [1.76, ['bowls', 'topiary']], [2.14, ['basket', 'vase']]] },
     { w: 1.25, rows: [[0, ['books', 'crockery', 'print']], [1.44, ['plate', 'plate', 'plate']], [1.9, ['bowls', 'pitcher', 'ribboned']]] },
     { w: 0.9, rows: [[0, ['pitcher', 'crockery']], [1.34, ['plate', 'plate']], [1.76, ['vase', 'bowls']], [2.14, ['topiary', 'basket']]] },
-  ], { top: 2.86 })
+  ], { top: 2.62 })
   dresser(at(9.35, wall), 2.95, [
     { w: 0.8, rows: [[0.4, ['towels']], [0.88, ['throws', 'topiary']], [1.32, ['towels', 'creams']], [1.74, ['basket', 'candles']], [2.12, ['boxes', 'vase']]] },
     { w: 1.35, robes, rows: [[0.4, []], [2.14, ['basket', 'ribboned', 'topiary']]] },
     { w: 0.8, rows: [[0.4, ['basket']], [0.88, ['towels', 'candles']], [1.32, ['print', 'topiary']], [1.74, ['throws', 'creams']], [2.12, ['ribboned', 'pitcher']]] },
-  ], { base: 0.44, top: 2.86 })
+  ], { base: 0.44, top: 2.62 })
   {
     const F = at(7, wall)
     F.lathe(0, 0.32, 0, [[0.2, 0], [0.2, 0.05], [0.12, 0.09], [0.1, 0.72], [0.17, 0.78], [0.2, 0.785], [0.2, 0.82], [0, 0.82]], walnut, 28)
@@ -989,7 +989,7 @@ export function boutique() {
   dresser(at(5.1, wall), 2.2, [
     { w: 1, rows: [[0, ['flacons', 'candles']], [1.36, ['creams', 'topiary']], [1.76, ['boxes', 'candles']], [2.14, ['tallBoxes', 'vase']]] },
     { w: 1, rows: [[0, ['basket', 'topiary']], [1.36, ['flacons', 'print']], [1.76, ['throws', 'creams']], [2.14, ['books', 'topiary']]] },
-  ])
+  ], { top: 2.62 })
   // The far wall closes the view with a full wardrobe.
   dresser(at(0.105, 38.3, -pi / 2), 4.4, [
     { w: 0.8, rows: [[0.4, ['towels']], [0.88, ['basket', 'topiary']], [1.32, ['towels', 'candles']], [1.74, ['boxes', 'creams']], [2.14, ['basket', 'vase']]] },

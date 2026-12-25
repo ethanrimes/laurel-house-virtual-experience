@@ -2,7 +2,6 @@ import { material, shade, reseed } from './mesh.mjs'
 import { at, times, sides, vary, smooth, folded, plate, bowl } from './boutique.mjs'
 import { teapot, teacup } from './bistro.mjs'
 import { front } from './suites.mjs'
-import { staffDoor } from './parlors.mjs'
 import { feature } from './millwork.mjs'
 import { sashWindow } from './tearoom.mjs'
 
@@ -351,8 +350,19 @@ function teaStock() {
 
 export function scullery(daylight) {
   reseed(77120931)
-  // One end is open to the Bistro kitchen. A panelled leaf screens the other from the Rear Gallery.
-  staffDoor(53.1, 8.9, 1.35, 0, 2.45)
+  // It opens straight into the Bistro's back kitchen. Seen from here, the two doors into the Library
+  // and the Salon are plain painted leaves. On the other side they vanish into the paneling.
+  for (const y of [20.3, 32.2]) {
+    const B = at(52.2, y, -pi / 2),
+      paint = material('f0eee4', 16)
+    B.box(0, 0.05, 1.94, 1.06, 0.05, 3.86, paint)
+    for (const [z, h] of [[0.62, 0.8], [2.1, 1.7]])
+      for (const s of sides) {
+        B.box(s * 0.39, 0.08, z, 0.022, 0.012, h, paint)
+        B.box(0, 0.08, z + s * (h / 2), 0.78, 0.012, 0.022, paint)
+      }
+    B.cord([[0.46, 0.08, 1.08], [0.46, 0.12, 1.1], [0.46, 0.12, 1.26], [0.46, 0.08, 1.28]], 0.007, brass, 8)
+  }
   // White windows with roman shades over the trolleys, on the outside wall.
   for (const y of [14.6, 21.1, 27.77]) {
     const W = at(53.925, y, pi / 2)

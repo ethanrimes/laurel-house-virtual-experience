@@ -1,4 +1,5 @@
 import { material, shade, box, padded, light, solid, letterQuads, pi } from './mesh.mjs'
+import { recessed } from './coffers.mjs'
 import { at, times, sides, vary, smooth, branches, folded, books, weave } from './boutique.mjs'
 import { glassVase, cushion, gardenArch } from './bistro.mjs'
 import { outline, cloth, across, front, grandPull, drumSconce, gardenWindow, votive, rug, picture, downlight, slabs } from './suites.mjs'
@@ -641,7 +642,8 @@ function longevity() {
     glassVase(R, -1.28, 2.1, 0.5, 0.66, 7)
   }
   drumSconce(V, -0.75, 0.17, 1.85, 0.4)
-  downlight(F, 9.26, 13.6, 0.9)
+  // Recessed lights in the four corners, kept soft around the bed.
+  recessed([7.86, 10.66, 13.08, 15.8], 2, 2, 1, 3.876)
   const Y = at(7.66, 14.44, -pi / 2)
   drumSconce(Y, 0.75, 0.17, 1.85, 0.4)
 
@@ -684,7 +686,7 @@ function longevity() {
   const L = at(10.86, 14.44, -pi / 2)
   drumSconce(L, 0.7, 0.19, 1.85)
   drumSconce(L, -0.7, 0.19, 1.85)
-  downlight(F, 12.75, 14.1, 1.3)
+  recessed([11.06, 15.2, 13.08, 15.8], 4, 2, 0.95, 3.876)
   cove(O, -2, 2, FACE, cream, { z: 3.37, power: 0.4 })
 }
 export function studios() {

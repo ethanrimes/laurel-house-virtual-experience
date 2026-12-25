@@ -1,6 +1,6 @@
 import { material, shade, padded, pi } from './mesh.mjs'
 import { layout } from '../public/rooms.js'
-import { run as panelled, crown, cover, feature, runner, nailSage, salonMill, salonPaper } from './millwork.mjs'
+import { run as panelled, crown, cover, feature, hiddenDoor, runner, nailSage, salonMill, salonPaper } from './millwork.mjs'
 import { archWindow } from './windows.mjs'
 import { at, here, times, sides, vary, smooth, plate, hydrangeas, gardenRoses, branches, books, candle, folded, flacon, dinnerware, tray } from './boutique.mjs'
 import { glassVase, cushion, cafeChair, teacup, teapot, scone, gardenArch } from './bistro.mjs'
@@ -2026,7 +2026,7 @@ function library() {
   const [F] = clad('south', S, W + 0.08, E - 0.08, [[46.25, 1.8]], libraryGreen)
   const [G, g] = clad('north', N, W + 0.08, E - 0.08, [[46.25, 3.5]], libraryGreen)
   const [L, l] = clad('west', W, S + 0.08, N - 0.08, [], libraryGreen)
-  const [R, r] = clad('east', E, S + 0.08, N - 0.08, [[20.3, 1.2]], libraryGreen)
+  const [R, r] = clad('east', E, S + 0.08, N - 0.08, [], libraryGreen)
   // A great limestone fireplace in the middle of the room's long wall, with a raised hearth to sit on.
   const C = 16.3,
     fire = r(C),
@@ -2055,8 +2055,9 @@ function library() {
     for (const v of [1.52, 2.62]) roomy(46.42, C + s * v, -pi / 2, { w: 0.98, seats: 1, col: camel, pillows: [[0.02, 0.42, sprigPrint, 0.1]] })
     coffeeTable(at(mid, C + s * 2, out), 0, 0, 1.25, 0.66)
   }
-  // Beyond the bookcases, an arched mirror on one side and the staff door on the other.
+  // Beyond the bookcases, an arched mirror on one side. On the other, a staff door hidden in the paneling.
   estateMirror(R, r(12.28), 0.6)
+  hiddenDoor(R, r(20.3), 0.163, { w: 1.06, field: libraryGreen, paint: libraryGreen, joint: shade(libraryGreen, 0.62), pull: true })
   cove(R, r(S) + 0.2, r(N) - 0.2, FACE, libraryGreen, { z: 3.37 })
   cove(L, l(N) + 0.2, l(S) - 0.2, FACE, libraryGreen, { z: 3.37 })
   cove(G, g(E) + 0.2, g(W) - 0.2, FACE, libraryGreen, { z: 3.37 })
@@ -2083,7 +2084,6 @@ function library() {
   portrait(L, l(16.3), 2.24, 0.62, 0.98, true)
   for (const s of sides) drumSconce(L, l(16.3 + s * 0.8), FACE, 1.85)
   for (const y of [13.2, 18.35]) picture(L, l(y), FACE + 0.03, 1.95, 0.6, 0.8)
-  staffDoor(E, 20.3, 1.2, pi / 2)
   const H = at(0, 0)
   for (const [x, y] of [[42.35, 14.567], [48.5, 14.567], [48.5, 18.033], [42.5, 18.033]]) {
     chandelier(H, x, y, 2.42)
@@ -2326,7 +2326,7 @@ function salon() {
   const [P] = clad('south', S, W + 0.08, E - 0.08, [[46.25, 3.5]], salonPaper)
   const [G, g] = clad('north', N, W + 0.08, E - 0.08, [[46.25, 2.2]], salonPaper)
   const [L, l] = clad('west', W, S + 0.08, N - 0.08, [], salonPaper, material('ffffff', 40))
-  const [R, r] = clad('east', E, S + 0.08, N - 0.08, [[32.2, 1.5]], salonPaper)
+  const [R, r] = clad('east', E, S + 0.08, N - 0.08, [], salonPaper)
   // Pressed botanicals between sconces, on either side of the Library doors.
   for (const c of [42.55, 50.05]) {
     picture(P, c, FACE + 0.03, 1.98, 0.72, 0.98)
@@ -2345,13 +2345,13 @@ function salon() {
     taper(R, fire + s * 1.13, M.v + 0.19, M.shelf, 0.13)
     hearthCabinet(R, fire + s * 2.56, 1.8, s > 0 ? 0 : 2)
   }
-  // The staff door at one end of the fireplace wall, and an arched mirror to match it at the other.
+  // An arched mirror at one end of the fireplace wall. At the other, a staff door hidden in the wainscot and paper.
   estateMirror(R, r(22.93), 0.7)
+  hiddenDoor(R, r(32.2), 0.163, { w: 1.06, field: salonPaper, papered: true, joint: material('b8ae96', 6), pull: true })
   // The feature wall across from the fire: one misty landscape from end to end, washed with light.
   const m = l(27.2)
   for (const x of [-2.8, -1.4, 0, 1.4, 2.8]) L.light(m + x, FACE + 1.3, 2.7, 0.6, 3)
   L.light(l(22.6), FACE + 1.2, 2.6, 0.5, 2.6)
-  staffDoor(E, 32.2, 1.5, pi / 2)
   cove(L, l(N) + 0.2, l(S) - 0.2, FACE, salonBeige, { z: 3.37 })
   cove(P, W + 0.2, E - 0.2, FACE, salonBeige, { z: 3.37 })
   cove(G, g(E) + 0.2, g(W) - 0.2, FACE, salonBeige, { z: 3.37 })

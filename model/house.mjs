@@ -477,7 +477,7 @@ function shell() {
   // Doors into the Back of House are plain and square. Arches are kept for the rooms guests use.
   north(7.2, 0, 54, [[7, 1.9], [15.4], [27], [37.2, 1.5, 'square'], [REST.door, 0.95, 'square']])
   for (const x of [14, 25.7, 35.7]) east(x, 0, 7.2)
-  north(8.9, 0, 54, [[12], [16.35, 1.65], [22], [48.43, 1.26], [53.1, 1.35, 'square']])
+  north(8.9, 0, 54, [[12], [16.35, 1.65], [22], [48.43, 1.26]])
   east(15.4, 8.9, 33.9, [[12], [17.9], [21], [28.1]])
   east(17.3, 8.9, 13.2, [[11]], whitePaint)
   east(17.3, 13.2, 26.6, [[16.2, 1.9], [24, 1.9]], bathStone, 4.2, false)
@@ -508,11 +508,11 @@ function shell() {
   north(30.5, 17.3, 40.3, [], bathStone, 3.9, false)
   for (let i = 1; i < 5; i++) east(17.3 + i * 4.6, 26.6, 30.5, [], bathStone, 3.9, false)
   // The Scullery runs along the outside wall, behind the Library and the Salon, and past the end
-  // of the Welcome Gallery straight into the back of the Bistro. Staff doors open into both rooms.
+  // of the Welcome Gallery straight into the back of the Bistro. Its doors into the Library and Salon are hidden in the paneling.
   east(40.3, 8.9, 13.2, [], cream)
   east(40.3, 13.2, 26.6, [], bathStone, 4.3, false)
   east(40.3, 26.6, 33.9, [], cream)
-  east(52.2, 8.9, 35.6, [[20.3, 1.2], [32.2]])
+  east(52.2, 8.9, 35.6, [[20.3, 1.06, 'members'], [32.2, 1.06, 'members']])
   north(11.1, 40.3, 52.2, [[46.25, 1.8]])
   north(21.5, 40.3, 52.2, [[46.25, 3.5]])
   north(33.9, 0, 52.2, [
@@ -578,6 +578,8 @@ function shell() {
           if (j) light(cx, 39.6, 3.1, 1.5, 4.6)
           else if (i) crystalRound(27, 37.4, 2.78, 1.1)
         } else if (id === 1) return // Recessed lights in every coffer. See coffers.mjs.
+        else if (id === 25 && cx > REST.x0 && cx < REST.x1 && cy > REST.y0) return // Inside the Studio Restroom.
+        else if (id === 26 || id === 27) return // Recessed lights, drawn with the rooms.
         else if (id === 2) return // Lit with the tables, the kitchen and the restrooms.
         else if ([2, 9, 16, 17, 19].includes(id)) pendant(cx, cy, 2.92, 3.88, id === 17 ? 0.54 : 0.31)
         else if ([7, 22, 23, 24].includes(id)) {

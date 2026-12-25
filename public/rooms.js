@@ -232,7 +232,7 @@ export const layout = [
     52.74,
     33.2,
     24,
-    'The working room along the outside wall. It opens straight into the back of the Bistro, with a staff door into the Salon and the Library. Cleared plates arrive at the Bistro end for scraping, rinsing and washing, then clean china, warming trays, small fridges and afternoon tea stock wait at the other end.',
+    'The working room along the outside wall, out of sight of guests and members. It opens straight into the Bistro’s back kitchen, and staff reach the Salon and the Library through doors hidden in the paneling. Cleared plates arrive at the Bistro end for scraping, rinsing and washing, then clean china, warming trays, small fridges and afternoon tea stock wait at the other end.',
   ],
   [
     'Rear Gallery',
@@ -298,7 +298,7 @@ export const layout = [
     9.26,
     13.4,
     180,
-    'A private room with its own doors. Members lie beneath an open canopy of red and near-infrared light, with no attendant.',
+    'A private room with its own doors and soft recessed lights. Members lie beneath an open canopy of red and near-infrared light, with no attendant.',
   ],
   [
     'Dry Float Room',
@@ -309,7 +309,7 @@ export const layout = [
     11.3,
     13.5,
     112,
-    'A private room with its own doors. A warm membrane holds each member weightless while they stay dry, with no attendant.',
+    'A private room with its own doors and soft recessed lights. A warm membrane holds each member weightless while they stay dry, with no attendant.',
   ],
   [
     'Powder Rooms',

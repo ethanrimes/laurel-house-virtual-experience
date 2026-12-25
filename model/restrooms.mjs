@@ -1,4 +1,5 @@
 import { material, shade, pi, letterQuads } from './mesh.mjs'
+import { recessed } from './coffers.mjs'
 import { at, times, sides, folded, hydrangeas, robe } from './boutique.mjs'
 import { glassVase } from './bistro.mjs'
 import { counter, archMirror, drumSconce, votive, front, downlight } from './suites.mjs'
@@ -160,7 +161,8 @@ function studioRestroom() {
   grabBar(D, d(5.75) - 0.45, d(5.75) + 0.45, 0.86)
   roll(D, d(6.42), FACE)
   towelRail(at(0, y1, pi), -41.2)
-  drum(at(0, 0), 40.42, 6.15, 2.95, 0.34, 0.24, 4)
+  drum(at(0, 0), 40.42, 6.15, 2.95, 0.34, 0.24, 3.2)
+  recessed([38.9, 41.94, 5.25, 7], 3, 2, 0.4, 3.876)
 }
 // ---- Private toilet rooms in the Dressing Suite, behind panelled doors like the lockers ----
 export function cabins(F, a, widths) {

@@ -127,17 +127,22 @@ export function tray([x0, x1, y0, y1], [a, b, c, d], parts, extra = []) {
     F.light(x, y, 3.3, 0.34, 2.4)
   }
 }
+// Rows of recessed lights, evenly spaced across a ceiling whose underside is at `z`.
+export function recessed([x0, x1, y0, y1], nx, ny, power = 0.55, z = FLOOR) {
+  const F = at(0, 0)
+  for (let i = 0; i < nx; i++)
+    for (let j = 0; j < ny; j++) {
+      const [x, y] = [x0 + ((i + 0.5) * (x1 - x0)) / nx, y0 + ((j + 0.5) * (y1 - y0)) / ny]
+      F.lathe(x, y, z - 0.009, [[0, 0.004], [0.05, 0.004]], glow, 20)
+      F.lathe(x, y, z - 0.012, [[0.05, 0.007], [0.052, 0], [0.074, 0.002], [0.077, 0.012]], white, 24)
+      F.light(x, y, 3.3, power, 3.6)
+    }
+}
 // A flat painted ceiling with a close grid of recessed lights.
 function plain([x0, x1, y0, y1], nx, ny, power = 0.55) {
   const F = at(0, 0)
   F.sheet(Math.ceil((x1 - x0) / 0.3), Math.ceil((y1 - y0) / 0.3), (i, j) => [x0 + (x1 - x0) * i, y0 + (y1 - y0) * j, FLOOR], white, () => [0, 0, -1])
-  for (let i = 0; i < nx; i++)
-    for (let j = 0; j < ny; j++) {
-      const [x, y] = [x0 + ((i + 0.5) * (x1 - x0)) / nx, y0 + ((j + 0.5) * (y1 - y0)) / ny]
-      F.lathe(x, y, FLOOR - 0.009, [[0, 0.004], [0.05, 0.004]], glow, 20)
-      F.lathe(x, y, FLOOR - 0.012, [[0.05, 0.007], [0.052, 0], [0.074, 0.002], [0.077, 0.012]], white, 24)
-      F.light(x, y, 3.3, power, 3.6)
-    }
+  recessed([x0, x1, y0, y1], nx, ny, power)
 }
 const even = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n)
 const front = even(35.6, 41.3, 4)

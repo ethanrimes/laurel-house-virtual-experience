@@ -293,19 +293,21 @@ function hallCove(F, a, b, face) {
   times(n, (i) => F.light(a + ((i + 0.5) * (b - a)) / n, face + 0.1, top + 0.05, power, 1.5))
 }
 // A concealed door for the staff. The base, chair rail and paneling run straight across it, so only
-// two fine joints show. `pull` adds a small flush brass catch.
-export function hiddenDoor(F, u, face, { w = 1.06, field = roomField, pull = false, head = 3.27 } = {}) {
+// two fine joints show. `pull` adds a small flush brass catch. `paint` matches a room whose millwork
+// is not white, and `papered` carries the wallpaper over the door in place of the upper frame.
+export function hiddenDoor(F, u, face, { w = 1.06, field = roomField, pull = false, head = 3.27, paint = whiteTrim, joint = material('8f8b7e', 6), papered = false } = {}) {
   feature(F, 'gap', u, face, w, 0, head)
-  const [a, b] = [u - w / 2 + 0.0025, u + w / 2 - 0.0025],
-    joint = material('8f8b7e', 6)
+  const [a, b] = [u - w / 2 + 0.0025, u + w / 2 - 0.0025]
   F.box(u, face, 1.66, w + 0.004, 0.002, 3.3, joint)
-  F.box(u, face + 0.001, 1.66, b - a, 0.003, 3.3, whiteTrim)
-  hallBase(F, a, b, face)
-  hallRail(F, a, b, face)
-  wainscot(F, a, b, face, 0.925, whiteTrim, [[a + 0.09, b - 0.09]])
+  F.box(u, face + 0.001, 1.66, b - a, 0.003, 3.3, papered ? field : paint)
+  hallBase(F, a, b, face, paint)
+  hallRail(F, a, b, face, paint)
+  wainscot(F, a, b, face, 0.925, paint, [[a + 0.09, b - 0.09]])
   const [m, n] = [a + 0.09, b - 0.09]
-  F.sheet(3, 6, (i, j) => [m + 0.03 + (n - m - 0.06) * i, face + 0.0055, 1.13 + (head - 1.16) * j], field, () => [0, 1, 0])
-  ring(F, m, n, 1.1, head, face + 0.004, FRAMEWIDE, whiteTrim)
+  if (!papered) {
+    F.sheet(3, 6, (i, j) => [m + 0.03 + (n - m - 0.06) * i, face + 0.0055, 1.13 + (head - 1.16) * j], field, () => [0, 1, 0])
+    ring(F, m, n, 1.1, head, face + 0.004, FRAMEWIDE, paint)
+  }
   if (pull) F.box(b - 0.045, face + 0.0055, 1.2, 0.022, 0.005, 0.09, material('cbb584', 3))
 }
 // The paint above the chair rail in every hallway.

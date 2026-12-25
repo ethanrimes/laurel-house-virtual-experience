@@ -173,7 +173,7 @@ function rearGallery() {
   const [S, N] = [7.2, 8.9]
   const [A] = clad('south', S, 0.08, 53.92, [[7, 1.9], [15.4, 1.5], [27, 1.5], [37.2, 1.5, 'square'], [REST.door, 0.95, 'square']], taupe)
   plate(A, REST.door + 1.02, 'Restroom')
-  const [B, b] = clad('north', N, 0.08, 53.92, [[12, 1.5], [16.35, 1.65], [22, 1.5], [48.43, 1.26], [53.1, 1.35, 'square']], taupe)
+  const [B, b] = clad('north', N, 0.08, 53.92, [[12, 1.5], [16.35, 1.65], [22, 1.5], [48.43, 1.26]], taupe)
   // The two ends stand on outside walls, so these windows are real.
   const [C, c] = clad('west', 0, S + 0.08, N - 0.08, [], taupe)
   const [D, d] = clad('east', 54, S + 0.08, N - 0.08, [], taupe)

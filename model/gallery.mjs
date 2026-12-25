@@ -3,6 +3,7 @@ import { at, times, sides, hydrangeas, candle, books, topiary, bowl } from './bo
 import { twinSconce } from './bistro.mjs'
 import { archWindow } from './windows.mjs'
 import { stack, porcelainLamp, hallSconce } from './hall.mjs'
+import { plate, POWDER } from './restrooms.mjs'
 import { runner, feature, joinery, wainscot, hallBase, hallRail } from './millwork.mjs'
 
 // The Welcome Gallery: a broad, daylit promenade. Rugs, ceiling bays and
@@ -133,6 +134,7 @@ export function gallery({ daylight }) {
   const north = at(27, NORTH)
   for (const x of [13.4, 19.2, 31.2]) twinSconce(north, x - 27)
   const south = at(27, SOUTH, pi)
+  plate(at(27, NORTH - 0.08), (POWDER[0] + POWDER[1]) / 2 - 27, 'Powder Room')
   for (const x of [4.6, 9.4, 38.7, 51]) twinSconce(south, 27 - x)
   for (const x of [2.2, 7.03, 18.95, 27]) stack(south, 27 - x, 0.002, { z: 1.4 })
   // Across from the Salon doorway: a broad landscape above a bench, between sconces.

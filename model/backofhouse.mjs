@@ -304,7 +304,7 @@ export function backOfHouse({ daylight }) {
   const N = at(0, 7.2, pi)
   lockers(1.0, 7)
   stations(39.4, 2.35)
-  cupboards(N, -41.3, -38.6, 5)
+  cupboards(at(38.7, 0, pi / 2), 5.12, 6.6, 3)
   washer(N, -42.92)
   washer(N, -44.02)
   dryer(N, -45.11)

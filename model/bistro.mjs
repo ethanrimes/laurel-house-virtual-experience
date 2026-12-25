@@ -1123,7 +1123,9 @@ function backBar() {
       F.box(c, face + 0.006, 3.255 + t * 0.14, 0.62, 0.012, 0.016, bead)
       F.box(c + t * 0.302, face + 0.006, 3.255, 0.016, 0.012, 0.28, bead)
     }
-    F.light(c, 0.2, spring + 0.17, 0.5, 1.3)
+    // Two small recessed lights in the top of each arch.
+    for (const t of sides) F.lathe(c + t * 0.11, 0.19, arch(0.36) - 0.014, [[0, 0.002], [0.017, 0.002], [0.019, 0], [0.028, 0.002], [0.03, 0.012]], glow, 16)
+    F.light(c, 0.2, spring + 0.17, 0.62, 1.4)
     rows.forEach((z, i) => {
       F.box(c, 0.165, z - 0.016, 2 * reach, 0.3, 0.028, estate)
       F.box(c, 0.317, z - 0.018, 2 * reach, 0.012, 0.034, bead)
@@ -1246,8 +1248,8 @@ export function bistro({ daylight }) {
     }
   })
   windowBar(dark, solidGreen)
-  for (const x of [32.6, 36.9, 41.2]) {
-    chandelier(at(x, 38.75), 0, 0, 2.55)
+  for (const x of [33.3, 37.4, 41.5]) {
+    chandelier(at(x, 38.45), 0, 0, 2.6, 4.34)
     at(x, 38.75).light(0, 0, 2.62, 6.5, 6.4)
   }
   for (const y of [36.62, 40.42]) cylinder(44.5, y)

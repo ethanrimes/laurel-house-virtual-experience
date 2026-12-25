@@ -357,9 +357,9 @@ function roundTable(F, u, v, r = 0.58) {
   candle(F, u - 0.3, v - 0.2, z + 0.012, 0.034, 0.085, { lit: true })
 }
 // Brass chandelier: a slender stem, six swept arms and cream shades.
-function chandelier(F, u, v, z) {
-  F.lathe(u, v, 3.845, [[0.012, 0], [0.05, 0.006], [0.07, 0.022], [0.072, 0.04]], brass, 28)
-  F.cord([[u, v, z + 0.62], [u, v, 3.2], [u, v, 3.86]], 0.007, brass, 8)
+function chandelier(F, u, v, z, top = 3.86) {
+  F.lathe(u, v, top - 0.015, [[0.012, 0], [0.05, 0.006], [0.07, 0.022], [0.072, 0.04]], brass, 28)
+  F.cord([[u, v, z + 0.62], [u, v, 3.2], [u, v, top]], 0.007, brass, 8)
   F.lathe(u, v, z, [[0, -0.05], [0.014, -0.042], [0.02, -0.026], [0.012, -0.01], ...smooth([[0.03, 0.01], [0.042, 0.045], [0.02, 0.09], [0.013, 0.2], [0.013, 0.48], [0.032, 0.55], [0.014, 0.6]], 4), [0.007, 0.63]], brass, 22)
   times(6, (i) => {
     const a = (i * pi) / 3 + 0.26,
@@ -1315,7 +1315,7 @@ function portrait(F, u, z = 2.06, w = 0.62, h = 0.98, lamp = false) {
   F.light(u, FACE + 0.6, z + 0.4, 0.4, 1.8)
 }
 function nailSalon() {
-  const [W, E, S, N] = [17.3, 40.3, 30.5, 33.9],
+  const [W, E, S, N] = [17.3, 36.95, 30.5, 33.9],
     M = 30.3
   const col = sagePaint,
     paper = rosePaper
@@ -1376,27 +1376,28 @@ function nailSalon() {
   // Tile runs under the footbaths and along the walk, so splashes never reach the wood.
   tileInset(23.95, S + 2.05, 11.6, 1.74)
   for (const x of [20.25, 24.05, 27.85]) drum(at(0, 0), x, S + 1.85, 2.62, 0.5, 0.32, 6.4)
-  // Six manicure tables in the second room, end on to the walk.
+  // Four manicure tables in the second room, end on to the walk.
   const [L0, R0] = [M + 0.12, E - 0.08],
     mid = (L0 + R0) / 2
-  times(6, (i) => {
-    const x = 31.32 + i * 1.6
+  const table = (i) => mid - 0.1 + (i - 1.5) * 1.55
+  times(4, (i) => {
+    const x = table(i)
     manicureTable(x, S + 1.2, pi / 2, i % 2 === 0)
     barrel(x + 0.5, S + 1.16, pi / 2)
     stool(x - 0.44, S + 1.16)
   })
-  for (const s of sides) shelving(F, mid + s * 3.3, 2.6, 3, salonShelf, { col, depth: 0.3, lit: true })
-  haloArch(F, mid, FACE + 0.04, { half: 0.8, base: 1.08, spring: 2.1, rise: 0.8, fill: mirror, trim: white, power: 1.2 })
+  for (const s of sides) shelving(F, mid + s * 2.3, 1.75, 2, salonShelf, { col, depth: 0.3, lit: true })
+  haloArch(F, mid, FACE + 0.04, { half: 0.6, base: 1.08, spring: 2.2, rise: 0.6, fill: mirror, trim: white, power: 1.2 })
   glassVase(F, mid, FACE + 0.14, 1.08, 0.72, 8)
   for (const s of sides) {
     votive(F, mid + s * 0.42, FACE + 0.13, 1.08, 1.2)
-    grandSconce(F, mid + s * 1.3, FACE, 1.92, 1.1)
+    grandSconce(F, mid + s * 1.02, FACE, 1.92, 1.1)
   }
-  tileInset(mid, S + 2.5, 8.9, 1.14)
+  tileInset(mid, S + 2.5, 5.7, 1.14)
   // The same narrow picture across from every manicure table.
-  times(6, (i) => portrait(G, g(31.32 + i * 1.6)))
-  times(5, (i) => grandSconce(G, g(32.12 + i * 1.6), FACE, 1.92, 1))
-  for (const x of [32.2, 35.4, 38.6]) drum(at(0, 0), x, S + 1.7, 2.62, 0.5, 0.32, 6.4)
+  times(4, (i) => portrait(G, g(table(i))))
+  times(3, (i) => grandSconce(G, g(table(i + 0.5)), FACE, 1.92, 1))
+  for (const x of [mid - 1.6, mid + 1.6]) drum(at(0, 0), x, S + 1.7, 2.62, 0.5, 0.32, 6.4)
   cove(G, g(M) + 0.3, g(W) - 0.3, FACE, col, { z: 3.37 })
   cove(F, W + 0.3, M - 0.3, FACE, col, { z: 3.37 })
   cove(G, g(E) + 0.3, g(M) - 0.3, FACE, col, { z: 3.37 })

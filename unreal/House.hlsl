@@ -502,11 +502,19 @@ if(style==10){
   float start=(mark<16.||(mark>25.&&mark<27.))?.0:.455;
   art=float2(.506+.485*(start+.545*side),.99-.48*clamp((p.z-1.43)/1.1,0.,1.));
  }
- if(p.y>30.&&p.y<34.&&p.x>17.4&&p.x<40.0){
+ if(p.y>8.&&p.y<8.95){
+  // The same upright pictures along the Rear Gallery.
+  float mark=p.x<15.?5.2:p.x<30.?25.9:p.x<39.?34.2:44.2;
+  float side=clamp((p.x-mark)/.8+.5,0.,1.);
+  if(mark>30.)side=1.-side;
+  float start=(mark<10.||(mark>30.&&mark<40.))?.455:.0;
+  art=float2(.506+.485*(start+.545*side),.99-.48*clamp((p.z-1.43)/1.1,0.,1.));
+ }
+ if(p.y>30.&&p.y<34.&&p.x>17.4&&p.x<36.7){
   // One narrow landscape at every nail station: three parts of the view, each shown both ways round.
   bool first=p.x<30.3;
-  float seat=floor(first?(p.x-18.35)/1.9:(p.x-30.52)/1.6);
-  float mark=first?19.3+1.9*seat:31.32+1.6*seat;
+  float seat=floor(first?(p.x-18.35)/1.9:(p.x-30.445)/1.55);
+  float mark=first?19.3+1.9*seat:31.22+1.55*seat;
   float side=clamp((p.x-mark)/.62+.5,0.,1.);
   if(frac(seat*.5)>.25)side=1.-side;
   float part=.2625*floor(frac(seat/3.+.01)*3.);

@@ -6,6 +6,7 @@ import { clad, drum, oliveTree, cageLantern, jar, barrel, FACE } from './parlors
 import { haloArch, cove, underglow, glow, ember } from './layers.mjs'
 import { stack, hallSconce, largeArt } from './hall.mjs'
 import { runner, taupe } from './millwork.mjs'
+import { cabins, plate, POWDER, REST } from './restrooms.mjs'
 
 // The Dressing Suite, the two connecting galleries and the Workroom: warm panelling,
 // arches and pictures under their own lights, and no window that is not on an outside wall.
@@ -129,7 +130,7 @@ function dressingSuite() {
   robeBay(A, 28.15, 1.3)
   lockers(A, 28.8, 8)
   robeBay(A, 33.85, 1.3)
-  lockers(A, 34.5, 8)
+  cabins(A, 34.56, [1.05, 1.05, 1.05, 1.7])
   for (const x of [22.05, 28.7, 35.35]) vanity(B, b(x), 3.3)
   // Full-length mirrors in lit arches between the vanities.
   for (const x of [25.37, 32.02]) {
@@ -138,7 +139,7 @@ function dressingSuite() {
     oliveTree(at(0, 0), x + 1.22, 12.6, 1.2)
   }
   for (const x of [25.3, 30.85, 36.4]) {
-    bench(x, 10.95)
+    if (x < 36) bench(x, 10.95)
     drum(at(0, 0), x, 10.95, 3, 0.5, 0.25, 2.3)
   }
   cove(B, b(37.4), b(20), FACE, cream, { z: 3.37, power: 0.42 })
@@ -146,7 +147,6 @@ function dressingSuite() {
   picture(D, d(11.05), FACE + 0.03, 2, 0.9, 1.2)
   for (const s of sides) drumSconce(D, d(11.05) + s * 0.9, FACE, 1.85)
   drumSconce(at(0, S), 22.93, FACE, 1.85)
-  oliveTree(at(0, 0), 39.75, 9.5, 1.4)
 }
 
 // ---- Connecting galleries ----
@@ -154,16 +154,12 @@ function pair(F, u) {
   // Two framed prints, one above the other, with a sconce at each side.
   stack(F, u, FACE + 0.002)
 }
-function tallMirror(F, u, green = false) {
-  haloArch(F, u, FACE + 0.03, { half: 0.6, base: 1.08, spring: 2.24, rise: 0.6, fill: mirror, trim: brass, ring: 0.03, proud: 0.05, sill: false, power: 0.6 })
-  for (const s of sides) hallSconce(F, u + s * 0.92, FACE + 0.002, 1.86, 0.7, green)
-}
 function spaGallery() {
   const [W, E, S, N] = [15.4, 17.3, 8.9, 33.9]
   const [A, a] = clad('west', W, S + 0.08, N - 0.08, [[12, 1.5], [17.9, 1.5], [21, 1.5], [28.1, 1.5]], taupe)
   const [B, b] = clad('east', E, S + 0.08, N - 0.08, [[11, 1.5], [16.2, 1.9], [24, 1.9], [32.2, 1.5]], taupe)
   largeArt(A, a(14.95), FACE + 0.002)
-  tallMirror(A, a(23.35), true)
+  largeArt(A, a(23.35), FACE + 0.002)
   largeArt(A, a(25.8), FACE + 0.002)
   hallSconce(A, a(32.4), FACE + 0.002, 1.86, 0.7, true)
   largeArt(B, b(19.2), FACE + 0.002)
@@ -173,7 +169,8 @@ function spaGallery() {
 }
 function rearGallery() {
   const [S, N] = [7.2, 8.9]
-  const [A] = clad('south', S, 0.08, 53.92, [[7, 1.9], [15.4, 1.5], [27, 1.5], [37.2, 1.5]], taupe)
+  const [A] = clad('south', S, 0.08, 53.92, [[7, 1.9], [15.4, 1.5], [27, 1.5], [37.2, 1.5], [REST.door, 0.95, 'square']], taupe)
+  plate(A, REST.door + 1.02, 'Restroom')
   const [B, b] = clad('north', N, 0.08, 53.92, [[12, 1.5], [16.35, 1.65], [22, 1.5], [41.2, 1.35], [50.23, 1.26]], taupe)
   // The two ends stand on outside walls, so these windows are real.
   const [C, c] = clad('west', 0, S + 0.08, N - 0.08, [], taupe)
@@ -181,7 +178,7 @@ function rearGallery() {
   gardenWindow(C, daylight, c(8.05), 0.5, FACE + 0.055, { base: 0.5, top: 3, gather: 0.14 })
   gardenWindow(D, daylight, d(8.05), 0.5, FACE + 0.055, { base: 0.5, top: 3, gather: 0.14 })
   for (const x of [3.1, 11.2, 21.2, 32.1, 42, 49.5]) pair(A, x)
-  for (const x of [5.2, 25.9, 34.2, 44.2]) tallMirror(B, b(x))
+  for (const x of [5.2, 25.9, 34.2, 44.2]) largeArt(B, b(x), FACE + 0.002)
   for (const x of [52.5]) pair(B, b(x))
   for (let x = 1.8; x < 53; x += 2.52) downlight(at(0, 0), x, 8.05, 1.5)
   runner(at(0, 0), 27, 8.05, 53, 0.98)

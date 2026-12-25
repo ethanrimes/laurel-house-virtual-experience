@@ -45,9 +45,11 @@ export { softDamask, suiteGreen }
 export const salonPaper = material('f5eddf', 44)
 // The Nail Salon's wallpaper: climbing blush roses and green leaves on ivory, above sage millwork.
 export const rosePaper = material('fbf4e8', 51)
+// The restrooms: a small green sprig.
+export const powderPaper = material('e6ead6', 37)
 export const joinery = whiteTrim
 export const taupe = material('ddd1c0', 6)
-const warm = new Set([taupe, material('c9c5bb', 6), material('f3ebdc', 6), material('f8f4ec', 6), material('dccfbb', 6), material('e0d1b6', 6), material('e8ddc9', 6), material('e8dbc6', 16), salonPaper, suiteGreen])
+const warm = new Set([taupe, material('c9c5bb', 6), material('f3ebdc', 6), material('f8f4ec', 6), material('dccfbb', 6), material('e0d1b6', 6), material('e8ddc9', 6), material('e8dbc6', 16), salonPaper, powderPaper, suiteGreen])
 const sage = material('a3aa97', 6)
 export const trimOf = (col) => (warm.has(col) ? whiteTrim : col === rosePaper ? sage : col)
 const same = (r, s) => Math.cos(r - s) > 0.9
@@ -394,7 +396,7 @@ export function trimWalls() {
       for (const f of tall) low = low.flatMap(([m, n], _, __, half = (f.low ?? f.w) / 2) => (f.u + half <= m || f.u - half >= n ? [[m, n]] : [[m, f.u - half], [f.u + half, n]].filter(([p, q]) => q - p > 0.03)))
       const bare = r.bare || b - a < 0.5,
         [cx, cy] = F.spot((a + b) / 2, 0.6),
-        papered = col === salonPaper || col === rosePaper || (!r.own && !r.paper && !hall && col === taupe && inFront(cx, cy) && !(cx > 30)) || ((col === taupe || col === cream) && onFeature(...F.spot((a + b) / 2, face + 0.15))),
+        papered = col === salonPaper || col === rosePaper || col === powderPaper || (!r.own && !r.paper && !hall && col === taupe && inFront(cx, cy) && !(cx > 30)) || ((col === taupe || col === cream) && onFeature(...F.spot((a + b) / 2, face + 0.15))),
         white = !papered && !r.paper && !r.scene && paint !== col
       whitened.push({ F, a, b, face, col, white })
       if (white && !hall && ((inFront(cx, cy) && [a, b].some((u) => Math.abs(F.spot(u, 0)[0] - 30) < 0.3)) || shared(cx, cy))) skin(F, a, b, face, whiteTrim)

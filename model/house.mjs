@@ -1,4 +1,5 @@
 import { layout } from '../public/rooms.js'
+import { restrooms, POWDER, REST } from './restrooms.mjs'
 import { fitOut } from './interiors.mjs'
 import { bistro } from './bistro.mjs'
 import { kitchen } from './kitchen.mjs'
@@ -479,7 +480,7 @@ function shell() {
   north(41.3, 0, 54)
   east(0, 0, 41.3)
   east(54, 0, 41.3)
-  north(7.2, 0, 54, [[7, 1.9], [15.4], [27], [37.2]])
+  north(7.2, 0, 54, [[7, 1.9], [15.4], [27], [37.2], [REST.door, 0.95, 'square']])
   for (const x of [14, 25.7, 35.7]) east(x, 0, 7.2)
   north(8.9, 0, 54, [[12], [16.35, 1.65], [22], [41.2, 1.35], [50.23, 1.26]])
   east(15.4, 8.9, 33.9, [[12], [17.9], [21], [28.1]])
@@ -504,7 +505,7 @@ function shell() {
     26.6,
     17.3,
     40.3,
-    Array.from({ length: 5 }, (_, i) => [19.6 + i * 4.6, 1.82, 'thermal']),
+    Array.from({ length: 5 }, (_, i) => [19.6 + i * 4.6, 1.82]),
     bathStone,
     5.5,
     false,
@@ -522,6 +523,7 @@ function shell() {
   north(33.9, 0, 54, [
     [16.35, 1.6],
     [28.8, 1.65],
+    ...POWDER.map((x) => [x, 0.95, 'square']),
     [41.2, 1.3],
     [48.05, 2.2],
   ])
@@ -571,7 +573,7 @@ function shell() {
     if (id === 2) box(50.67, y + h / 2, 3.98, 6.66, h, 0.2, whitePaint)
     else if (id === 7) box(11.53, 14.44, 3.98, 7.74, 3.12, 0.2, whitePaint)
     else if (![0, 1, 17, 18, 22, 23, 24].includes(id)) box(x + w / 2, y + h / 2, 3.98, w, h, 0.2, whitePaint)
-    if ([4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 21].includes(id)) continue // Lit in layers, room by room.
+    if ([4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 21, 28, 29].includes(id)) continue // Lit in layers, room by room.
     repeat(cols, (i) =>
       repeat(rows, (j) => {
         const cx = x + ((i + 0.5) * w) / cols,
@@ -830,7 +832,13 @@ function movement() {
   apart(dressing)
   for (const x of [5.1, 10.4]) east(x, 19.6, 22.3, [[21.2, 1.4]], whitePaint)
   apart(support)
-  for (const x of [42.14, 47.1]) east(x, 0, 7.2, [[4.85, 1.47]], cream)
+  east(42.14, 0, 7.2, [[4.08, 1.47]], cream)
+  east(47.1, 0, 7.2, [[4.85, 1.47]], cream)
+  // The powder rooms, beside the Nail Salon, and the restroom by the studios.
+  for (const x of [36.95, 38.6]) east(x, 30.5, 33.9, [], whitePaint)
+  north(REST.y0, REST.x0, REST.x1, [], cream)
+  east(REST.x0, REST.y0, REST.y1, [], cream)
+  apart(restrooms)
 }
 
 shell()

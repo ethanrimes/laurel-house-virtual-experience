@@ -3,7 +3,7 @@ import { at, times, sides, vary, smooth, hydrangeas, branches, folded, robe } fr
 import { glassVase, cushion } from './bistro.mjs'
 import { sideTable, votive, downlight, curtain } from './suites.mjs'
 import { oliveTree } from './parlors.mjs'
-import { glazed, pull } from './concierge.mjs'
+import { pull } from './concierge.mjs'
 import { haloArch, underglow, lantern, glow, ember } from './layers.mjs'
 import { softDamask } from './millwork.mjs'
 
@@ -28,7 +28,6 @@ const travertine = material('f4f0e9', 15),
   rock = material('77736d'),
   bronze = material('5e4b36', 3),
   upright = material('ffd8b0', 24),
-  sash = material('1e1d1c', 3),
   iron = material('8c734b', 3),
   brass = material('cbb584', 3),
   agedBrass = material('a58c60', 3),
@@ -210,28 +209,31 @@ function lounger(F, u, v, w = 0.74) {
   })
   cushion(F, u, v + 0.5, 0.55, 0.44, pillowBeige, 0, 0.95)
 }
-// Low wood daybed in a green and ivory floral with green piping, facing the pool.
-function daybed(x, y, dir) {
-  const F = at(x, y),
-    soft = (u, v, z, w, d, h, col, tilt = 0, power = 0.2) => padded(x + u, y + v, z, w, d, h, col, 0, power, tilt)
-  F.solid(0, 0, 1.96, 0.84)
-  F.box(0, 0, 0.225, 1.96, 0.82, 0.07, timber)
-  for (const s of sides) for (const t of sides) F.lathe(s * 0.88, t * 0.33, 0, [[0.02, 0], [0.036, 0.19]], timber, 16)
+// A double chaise like the cover picture's: two deep cushions side by side on a low bronze frame,
+// in the green and ivory floral with green piping and solid green pillows. Its back is at v = 0.
+function chaise(F, u, v0) {
+  const [X, Y] = F.spot(0, 0),
+    turn = F.turn,
+    soft = (a, b, z, w, d, h, col, tilt = 0, power = 0.2) => {
+      const [x, y] = F.spot(a, b)
+      padded(x, y, z, w, d, h, col, turn, power, tilt)
+    }
+  F.solid(u, v0 + 1.12, 1.6, 1.9)
+  F.box(u, v0 + 1.14, 0.235, 1.6, 1.86, 0.06, bronze)
+  for (const s of sides) for (const b of [0.28, 2.0]) F.lathe(u + s * 0.72, v0 + b, 0, [[0.018, 0], [0.032, 0.21]], bronze, 12)
   for (const s of sides) {
-    soft(s * 0.485, 0, 0.345, 0.96, 0.8, 0.18, softDamask)
-    piping(x + s * 0.485, y, 0.345, 0.96, 0.8, 0.18)
+    const c = u + s * 0.4
+    soft(c, v0 + 1.26, 0.365, 0.79, 1.6, 0.2, softDamask, 0, 0.14)
+    const [x, y] = F.spot(c, v0 + 1.26)
+    piping(x, y, 0.365, 0.79, 1.6, 0.2, turn, 0.14)
+    // The back leans against the wall side, with a pillow in front of it.
+    soft(c, v0 + 0.42, 0.66, 0.77, 0.21, 0.6, softDamask, 0.3, 0.22)
+    const [p, q] = F.spot(c, v0 + 0.42)
+    piping(p, q, 0.66, 0.77, 0.21, 0.6, turn, 0.22, 0.3, true)
+    cushion(F, c, v0 + 0.64, 0.47, 0.46, olive, 0, 0.6)
   }
-  // The raised end, built up in two soft wedges.
-  const B = at(x - dir * 0.76, y, (-dir * pi) / 2)
-  padded(x - dir * 0.8, y, 0.63, 0.78, 0.2, 0.52, softDamask, (-dir * pi) / 2, 0.24, 0.3)
-  piping(x - dir * 0.8, y, 0.63, 0.78, 0.2, 0.52, (-dir * pi) / 2, 0.24, 0.3, true)
-  cushion(B, 0, 0.21, 0.43, 0.42, olive, 0, 0.4)
-  F.sheet(20, 12, (i, j) => {
-    const v = (j * 2 - 1) * 0.56,
-      a = Math.abs(v)
-    return [dir * (0.52 + 0.3 * i), Math.sign(v) * Math.min(a, 0.412), 0.441 + 0.004 * Math.sin(i * 40) - Math.max(0, a - 0.412)]
-  }, throwBeige, (i, j) => (Math.abs(j * 2 - 1) * 0.56 > 0.412 ? [0, j < 0.5 ? -1 : 1, 0] : [0, 0, 1]))
-  towelRoll(at(x + dir * 0.28, y, pi / 2), 0, 0, 0.436, 0.42, 0.07)
+  towelRoll(F, u + 0.4, v0 + 1.3, 0.466, 0.42, 0.07)
+  F.light(u, v0 + 1.3, 2.4, 0.7, 2.6)
 }
 function brassDrum(F, u, v, h = 0.5) {
   F.solid(u, v, 0.38, 0.38)
@@ -282,13 +284,13 @@ export function caldarium() {
   vault(cx, cy, 4.18, 23.2, 2.3, 6.61, 0.3, travertine)
   for (const x of [W, E]) box(x, cy, 5.6, 0.16, 13.4, 2.9, travertine)
   const [A] = face('south', S, W + 0.08, E - 0.08, [[19], [38.4]], travertine, 4.2)
-  const [B, b] = face('north', N, W + 0.08, E - 0.08, times5.map((i) => [19.6 + i * 4.6, 1.82, true]), travertine, 4.2)
+  const [B, b] = face('north', N, W + 0.08, E - 0.08, times5.map((i) => [19.6 + i * 4.6, 1.82]), travertine, 4.2)
   const [C, c] = face('west', W, S + 0.08, N - 0.08, [[16.2, 1.9], [24, 1.9]], travertine, 4.2)
   const [D, d] = face('east', E, S + 0.08, N - 0.08, [], travertine, 4.2)
   // Stone ribs cross the vault from pier to pier, so it reads as a series of bays.
   times(6, (i) => vault(17.65 + i * 4.46, cy, 4.18, 0.46, 2.3 - 0.13, 6.61 - 0.13, 0.13, travertine))
   // Green glazed tile lines the lower wall behind the daybeds, under a stone cap.
-  for (const [p, q] of [[17.4, 18.64], ...[0, 1, 2, 3].map((i) => [20.56 + i * 4.6, 23.24 + i * 4.6]), [38.96, 40.2]]) {
+  for (const [p, q] of [[17.4, 18.44], ...[0, 1, 2, 3].map((i) => [20.76 + i * 4.6, 23.04 + i * 4.6]), [39.16, 40.2]]) {
     B.box(b((p + q) / 2), FACE + 0.012, 0.6, q - p, 0.024, 1.2, tile)
     B.box(b((p + q) / 2), FACE + 0.025, 1.225, q - p, 0.06, 0.05, travertine)
   }
@@ -371,18 +373,24 @@ export function caldarium() {
   }
   // Olive trees in wood planters stand before the piers between them.
   for (const x of [22.11, 26.57, 31.03, 35.49]) planter(at(0, 0), x, cy - 5.42, 1.12, 1.15)
-  // Daybeds between the doors to the heat rooms.
-  for (const [i, x] of [22.11, 26.57, 31.03, 35.49].entries()) {
-    const dir = i < 2 ? 1 : -1
-    daybed(x, 25.2, dir)
-    const T = at(x + dir * 1.17, 25.28)
+  // Double chaises between the doors to the heat rooms, facing the pool, each with a table
+  // of flowers and a lantern on the floor.
+  for (const [i, x] of [21.9, 26.5, 31.1, 35.7].entries()) {
+    const F = at(x, 26.42, pi),
+      s = i % 2 ? -1 : 1
+    chaise(F, 0, 0)
+    lantern(F, s * 1.04, 1.5, 0, 1.45, true)
+    const T = at(x + s * 1.0, 25.95)
     T.solid(0, 0, 0.34, 0.34)
     T.lathe(0, 0, 0, [[0.12, 0], [0.12, 0.012], [0.014, 0.02], [0.014, 0.5], [0.175, 0.505], [0.18, 0.51], [0.18, 0.522], [0, 0.522]], agedBrass, 30)
     glassVase(T, 0, 0, 0.522, 0.66, 7)
   }
   const G = at(0, 0)
-  for (const x of [21.35, 26.55, 31.05]) for (const y of [17.25, 22.55]) lantern(G, x, y, 0, 1.25, true)
-  for (const y of [17.1, 22.7]) lantern(G, 36.6, y, 0, 1.25, true)
+  // Lanterns stand on the floor between the pairs of loungers. The pool's edge stays clear.
+  for (const x of [22.11, 26.57, 31.03, 35.49]) lantern(G, x, 15.35, 0, 1.45, true)
+  // The same arched glass doors close the ways in from the Spa Gallery and the Dressing Suite.
+  for (const y of [16.2, 24]) archedDoors(17.3, y, -pi / 2, 0.95)
+  for (const x of [19, 38.4]) archedDoors(x, 13.2, 0, 0.75)
 
   // West end: a deep lit niche with a great urn of hydrangeas and olive.
   const u = c(cy)
@@ -430,33 +438,46 @@ function F_basket(F, u, v, z) {
 function shell(x, col) {
   face('west', x - 2.3, 26.68, 30.42, [], col)
   face('east', x + 2.3, 26.68, 30.42, [], col)
-  face('south', 26.6, x - 2.22, x + 2.22, [[x, 1.82, true]], col)
-  thermalDoor(x)
+  face('south', 26.6, x - 2.22, x + 2.22, [[x, 1.82]], col)
+  archedDoors(x, 26.6, 0, 0.91)
   face('north', 30.5, x - 2.22, x + 2.22, [], col)
   return at(x, 30.5, pi)
 }
-// Floor-to-ceiling black doors with divided glass. One leaf stands open into the room.
-function thermalDoor(x) {
-  const F = at(x, 26.6),
-    half = 0.91,
-    top = 3.1
-  for (const s of sides) F.box(s * (half - 0.016), 0, top / 2, 0.032, 0.36, top, sash)
-  F.box(0, 0, top - 0.016, 2 * half, 0.36, 0.032, sash)
-  F.box(0, 0, 0.004, 2 * half, 0.34, 0.008, agedBrass)
-  const leaf = { top: top - 0.036, depth: 0.05 }
-  glazed(F, -half + 0.034, -0.004, 2, leaf)
-  F.solid(-half / 2, 0, half, 0.1)
-  const hinge = half - 0.062
-  glazed(F, 0.06, 0.9, 2, { ...leaf, v: hinge, along: false })
-  F.solid(hinge, 0.48, 0.06, 0.86)
-  for (const t of sides) {
-    pull(F, -0.026, t * 0.07, 1.14, 0.8)
-    pull(F, hinge + t * 0.07, 0.88, 1.14, 0.8)
-    for (const k of sides) {
-      F.box(-0.026, t * 0.045, 1.14 + k * 0.32, 0.012, 0.05, 0.012, brass)
-      F.box(hinge + t * 0.045, 0.88, 1.14 + k * 0.32, 0.05, 0.012, 0.012, brass)
+// A pair of arched glass doors in slim aged brass, inside a stone arch. One leaf stands open,
+// towards +v. Every way out of the Caldarium has the same pair.
+function archedDoors(x, y, turn, half) {
+  const F = at(x, y, turn),
+    rise = Math.min(0.77, half) - 0.012,
+    span = half - 0.012
+  F.box(0, 0, 0.004, 2 * half, 0.3, 0.008, agedBrass)
+  const h = (q) => 2.24 + rise * Math.sqrt(Math.max(0, 1 - ((span - q) / span) ** 2))
+  // The frame in the reveal follows the arch.
+  F.cord([[-span, 0, 0], [-span, 0, 2.24]], 0.019, agedBrass, 10)
+  F.cord([[span, 0, 0], [span, 0, 2.24]], 0.019, agedBrass, 10)
+  F.cord(Array.from({ length: 41 }, (_, i) => { const a = (i / 40) * pi; return [-Math.cos(a) * span, 0, 2.24 + Math.sin(a) * rise] }), 0.019, agedBrass, 10)
+  // q runs from the hinge to the meeting stile, along the closed or the opened leaf.
+  const w = span - 0.03
+  for (const open of [false, true]) {
+    const P = open ? (q, d = 0) => [span - 0.035 + d, 0.03 + q] : (q, d = 0) => [-span + 0.025 + q, d],
+      top = (q) => h(q + 0.025) - 0.045,
+      bar = (list, r) => F.cord(list.map(([q, z]) => [...P(q), z]), r, agedBrass, 8)
+    const curve = (a, b, n = 24) => Array.from({ length: n + 1 }, (_, i) => { const q = a + ((b - a) * i) / n; return [q, top(q)] })
+    bar([[0.012, 0.03], [0.012, top(0.012)]], 0.017)
+    bar([[w - 0.012, 0.03], [w - 0.012, top(w - 0.012)]], 0.017)
+    bar(curve(0.012, w - 0.012), 0.017)
+    F.box(...P(w / 2), 0.14, open ? 0.03 : w, open ? w : 0.03, 0.22, agedBrass)
+    // Slim divided lights.
+    bar([[w / 2, 0.25], [w / 2, top(w / 2)]], 0.0085)
+    for (const z of [0.95, 1.6, 2.24]) bar([[0.012, z], [w - 0.012, z]], 0.0085)
+    F.sheet(10, 6, (i, j) => { const q = w * Math.min(1, Math.max(0, i)); return [...P(q), 0.25 + (top(q) - 0.25) * j] }, clear, () => (open ? [1, 0, 0] : [0, 1, 0]))
+    for (const t of sides) {
+      const [a, b] = P(w - 0.05, t * 0.07)
+      pull(F, a, b, 1.14, 0.7)
+      for (const k of sides) F.cord([[...P(w - 0.05, 0), 1.14 + k * 0.28], [a, b, 1.14 + k * 0.28]], 0.006, brass, 8)
     }
   }
+  F.solid(-half / 2, 0, half, 0.08)
+  F.solid(span - 0.035, 0.03 + w / 2, 0.06, w)
 }
 // Far-infrared emitter: a dark bronze honeycomb with the element glowing behind it,
 // set in a timber frame.

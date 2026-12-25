@@ -556,13 +556,13 @@ if(style==12){
  // The rugs share the pattern: deep green by the Library fire, sage in the Salon, soft taupe for the games table.
  bool games=p.x<46.5,taupeRug=games;
  bool salon=p.y>21.5;
- vec2 carpet=clamp(salon?vec2((p.x-45.2)/7.14,(4.4-abs(p.y-27.75))/5.7):games?(p.xy-vec2(42.6,16.55))/vec2(3.4,3.1):(p.xy-vec2(47.55,p.y<16.3?12.6:16.6))/vec2(4.9,3.4),.0,1.);
+ vec2 carpet=clamp(salon?vec2((p.x-42.52)/9.82,(4.85-abs(p.y-27.75))/5.7):games?(p.xy-vec2(42.6,16.55))/vec2(3.4,3.1):(p.xy-vec2(47.55,p.y<16.3?12.6:16.6))/vec2(4.9,3.4),.0,1.);
  vec3 weave=decor(vec2(.504,.005)+carpet*.49);
  float pile=dot(weave,vec3(.35,.45,.20));
  // The border and vines in forest and sage on a parchment field.
  if(salon){
   // In the Salon the mural carries the pattern, so the rug is a plain ribbed wool with a green border.
-  float edge=min(3.57-abs(p.x-48.77),4.4-abs(p.y-27.75));
+  float edge=min(4.91-abs(p.x-47.43),4.85-abs(p.y-27.75));
   vec2 rib=abs(fract(vec2(p.x/.018,p.y/.036+.5*floor(p.x/.018)))-.5);
   float nearby=clamp(1.9-.75/max(abs(v.z),.05),0.,1.);
   float yarn=1.-nearby*nearby*.15*max(smoothstep(.26,.5,rib.x),smoothstep(.34,.5,rib.y));

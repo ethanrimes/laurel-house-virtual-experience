@@ -2283,16 +2283,17 @@ function salon(daylight) {
   cove(L, l(N) + 0.2, l(S) - 0.2, FACE, salonBeige, { z: 3.37 })
   cove(P, W + 0.2, E - 0.2, FACE, salonBeige, { z: 3.37 })
   cove(G, g(E) + 0.2, g(W) - 0.2, FACE, salonBeige, { z: 3.37 })
-  // Two tables for ten, one on each side of the fire, with a buffet between them, all on one rug.
+  // Two tables for ten, one on each side of the fire, with a buffet between them. One rug carries every
+  // piece of furniture in the room, with a border of bare oak left around it.
   if (!process.env.SALON) {
-    at(0, 0).box(46.97, 27.75, 0.008, 7.14, 8.8, 0.016, material('fdf8ee', 12))
+    at(0, 0).box(45.63, 27.75, 0.008, 9.82, 9.7, 0.016, material('fdf8ee', 12))
     // The wood buffet serves both tables, with drawers and cupboards on each side.
     salonBuffet(45.95, 27.7, 0, true)
     for (const x of [45.1, 46.8]) at(0, 0).light(x, 27.7, 2.1, 0.5, 1.6)
     // Below the mural, a backgammon table for two between a pair of lamps.
-    backgammon(41.42, 27.7)
-    for (const s of sides) lampTable(at(40.78, 27.7), 0, s * 1.62, 0.75)
-    for (const s of sides) at(0, 0).light(41.6, 27.7 + s * 0.5, 2.3, 0.85, 2.4)
+    backgammon(41.8, 27.7)
+    for (const s of sides) lampTable(at(41.12, 27.7), 0, s * 1.62, 0.75)
+    for (const s of sides) at(0, 0).light(41.95, 27.7 + s * 0.5, 2.3, 0.85, 2.4)
     // Two camel leather club chairs by the hearth, with a brass table between them.
     for (const s of sides) roomy(49.5, 27.7 + s * 1.6, s < 0 ? -0.62 : 0.62 - pi, { w: 0.98, seats: 1, col: camelLeather, pillows: [[0.02, 0.42, damask, 0.1]] })
     coffeeTable(at(49.15, 27.7, pi / 2), 0, 0, 1.3, 0.78, brass)

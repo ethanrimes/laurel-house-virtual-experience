@@ -16,11 +16,9 @@ const marble = material('ffffff', 23),
   walnut = material('80644a', 2),
   rattan = material('b38d60', 6),
   cane = material('f0e6d2', 6),
-  moss = material('8b9570', 6),
   oak = material('c9a577', 2),
   // The open shelves behind the counter are natural oak, posts and all.
   shelfWood = material('a98b6b', 2),
-  damask = material('f5f2eb', 14),
   linen = material('f5f2eb', 6),
   sage = material('bdc3ab', 6),
   forest = material('4f5a3c', 6),
@@ -160,68 +158,171 @@ export function cafeChair(x, y, turn) {
 }
 
 const TABLE = 0.745
+const round = (q, k) => Math.sign(q) * Math.abs(q) ** k,
+  unit = (t) => Math.min(1, Math.max(0, t)),
+  // The chairs and table bases match the oak of the shelves, a little deeper than the floor.
+  honey = shelfWood,
+  honeyUp = material('a98b6b', 24),
+  honeyDeep = material('8a7056', 2),
+  sprigCloth = material('f0e4cd', 37),
+  greenCloth = material('66724a', 6)
+// A shaped length of timber in one upright plane. Points are [out, height, half depth],
+// measured from (u, v) along the direction dir.
+function limb(F, u, v, dir, list, thick, col, along = 10) {
+  const pts = [0, 1, 2].map((m) => list.map((p) => p[m])),
+    n = list.length - 1
+  const at_ = (m, t) => {
+    const g = Math.min(0.9999, unit(t)) * n,
+      k = Math.floor(g),
+      f = g - k,
+      q = (i) => pts[m][Math.max(0, Math.min(n, i))]
+    return 0.5 * (2 * q(k) + (q(k + 1) - q(k - 1)) * f + (2 * q(k - 1) - 5 * q(k) + 4 * q(k + 1) - q(k + 2)) * f * f + (3 * q(k) - q(k - 1) - 3 * q(k + 1) + q(k + 2)) * f * f * f)
+  }
+  const frame = (t) => {
+    const [lo, hi] = [unit(t - 0.01), unit(t + 0.01)],
+      [a, b] = [at_(0, hi) - at_(0, lo), at_(1, hi) - at_(1, lo)],
+      l = Math.hypot(a, b) || 1
+    return [b / l, -a / l]
+  }
+  const point = (i, j, k = 1) => {
+    const a = i * TAU,
+      [nr, nz] = frame(j),
+      half = at_(2, j) * round(Math.sin(a), 0.3) * k,
+      side = (thick / 2) * round(Math.cos(a), 0.3) * k,
+      out = at_(0, j) + nr * half
+    return [u + dir[0] * out - dir[1] * side, v + dir[1] * out + dir[0] * side, at_(1, j) + nz * half]
+  }
+  F.sheet(8, along, (i, j) => point(i, j), col, (i, j) => {
+    const a = i * TAU,
+      [nr, nz] = frame(j),
+      [c, s] = [round(Math.cos(a), 1.6), round(Math.sin(a), 1.6)]
+    return [dir[0] * nr * s - dir[1] * c, dir[1] * nr * s + dir[0] * c, nz * s]
+  })
+  for (const e of [0, 1]) {
+    const [nr, nz] = frame(e),
+      m = e ? 1 : -1
+    F.sheet(8, 1, (i, j) => point(i, e, unit(j)), col, () => [-dir[0] * nz * m, -dir[1] * nz * m, nr * m])
+  }
+}
+// A carved scroll: a short drum on its side, with the spiral cut into both faces.
+function scroll(F, u, v, dir, out, z, R, thick, col, turns = 1.5) {
+  const spot = (a, k, s) => [u + dir[0] * (out + Math.cos(a) * k) - dir[1] * s, v + dir[1] * (out + Math.cos(a) * k) + dir[0] * s, z + Math.sin(a) * k]
+  F.sheet(16, 1, (i, j) => spot(i * TAU, R, (j - 0.5) * thick), col, (i) => [dir[0] * Math.cos(i * TAU), dir[1] * Math.cos(i * TAU), Math.sin(i * TAU)])
+  for (const s of sides) {
+    F.sheet(16, 1, (i, j) => spot(i * TAU, R * unit(j), (s * thick) / 2), col, () => [-dir[1] * s, dir[0] * s, 0])
+    F.cord(Array.from({ length: 13 }, (_, k) => spot((k / 12) * turns * TAU, R * (0.86 - (0.62 * k) / 12), (s * thick) / 2)), R * 0.055, honeyDeep, 3)
+  }
+}
+// White marble with a softly moulded edge on a fluted oak column. Four curved legs
+// spring from carved scrolls and end in smaller ones.
 function rectTable(F, u, v, w, d) {
   F.solid(u, v, w, d)
-  const z = TABLE
+  const z = TABLE,
+    wood = honey
   F.box(u, v, z - 0.003, w - 0.012, d - 0.012, 0.006, marble)
   F.box(u, v, z - 0.017, w, d, 0.022, marble)
-  F.box(u, v, z - 0.034, w - 0.03, d - 0.03, 0.012, brass)
-  // A brass column and foot at each end, or one in the middle of a small table.
-  for (const k of w > 0.9 ? sides : [0]) {
-    const c = u + k * (w / 2 - 0.2)
-    F.box(c, v, 0.009, k ? 0.13 : 0.4, 0.46, 0.018, brass)
-    F.box(c, v, 0.023, k ? 0.1 : 0.34, 0.4, 0.01, brass)
-    F.lathe(c, v, 0.026, [[0.048, 0], [0.048, 0.01], ...smooth([[0.036, 0.02], [0.027, 0.045]]), [0.025, 0.6], [0.036, 0.612], [0.036, 0.628], [0.027, 0.64], [0.09, 0.675], [0.09, 0.686]], brass, 24)
-  }
-}
-// Square top on a brass column and a stepped square foot.
-function squareTable(F, u, v, size = 0.74) {
-  F.solid(u, v, size, size)
-  const z = TABLE
-  F.box(u, v, z - 0.003, size - 0.012, size - 0.012, 0.006, marble)
-  F.box(u, v, z - 0.017, size, size, 0.022, marble)
-  F.box(u, v, z - 0.034, size - 0.03, size - 0.03, 0.012, brass)
-  F.box(u, v, 0.008, 0.46, 0.46, 0.016, brass)
-  F.box(u, v, 0.021, 0.4, 0.4, 0.01, brass)
-  F.lathe(u, v, 0.024, [[0.075, 0], [0.075, 0.012], ...smooth([[0.05, 0.022], [0.04, 0.05]]), [0.038, 0.6], [0.05, 0.615], [0.05, 0.63], [0.04, 0.645], [0.13, 0.676], [0.13, 0.686]], brass, 32)
-}
-// Tub chair upholstered all over, inside and out and down to its short feet.
-export function teaChair(x, y, turn, cover = damask, seat = moss) {
-  const F = at(x, y, turn)
-  F.solid(0, -0.02, 0.54, 0.56)
+  F.box(u, v, z - 0.0362, w - 0.07, d - 0.07, 0.013, wood)
+  F.box(u, v, z - 0.052, w * 0.62, 0.09, 0.022, wood)
+  F.box(u, v, z - 0.052, 0.09, d * 0.7, 0.022, wood)
+  // The column, with sixteen flutes that stop short of each end.
+  const [lo, hi] = [0.405, z - 0.06]
+  F.sheet(96, 5, (i, j) => {
+    const a = i * TAU,
+      t = unit(j),
+      deep = 0.0062 * Math.max(0, Math.cos(16 * a)) ** 0.7 * Math.min(1, unit((t - 0.03) / 0.09), unit((0.97 - t) / 0.09))
+    return [u + Math.cos(a) * (0.064 - deep), v + Math.sin(a) * (0.064 - deep), lo + (hi - lo) * j]
+  }, honeyUp, (i) => [Math.cos(i * TAU), Math.sin(i * TAU), 0])
+  F.lathe(u, v, 0.31, [[0.054, 0], [0.058, 0.004], ...smooth([[0.066, 0.012], [0.068, 0.02], [0.062, 0.03]], 3), ...smooth([[0.071, 0.036], [0.074, 0.046], [0.068, 0.057]], 3), ...smooth([[0.074, 0.063], [0.078, 0.076], [0.07, 0.089]], 3), [0.064, 0.097]], wood, 36)
+  F.box(u, v, 0.262, 0.1, 0.1, 0.1, wood, pi / 4)
+  F.lathe(u, v, 0.196, [[0, 0], [0.03, 0.002], [0.046, 0.016]], wood, 24)
+  const reach = Math.hypot(0.3, 0.225)
   for (const s of sides)
     for (const t of sides) {
-      F.lathe(s * 0.17, t * 0.165 - 0.015, 0, [[0.0125, 0], [0.0145, 0.035]], brass, 12)
-      F.lathe(s * 0.17, t * 0.165 - 0.015, 0.035, [[0.0145, 0], [0.022, 0.115]], oak, 12)
+      const dir = [(s * 0.3) / reach, (t * 0.225) / reach]
+      limb(F, u, v, dir, [[0.082, 0.345, 0.03], [0.108, 0.27, 0.034], [0.14, 0.195, 0.031], [0.19, 0.12, 0.026], [0.255, 0.06, 0.021], [0.33, 0.028, 0.017], [0.374, 0.026, 0.014]], 0.05, wood, 12)
+      scroll(F, u, v, dir, 0.094, 0.336, 0.042, 0.054, wood)
+      scroll(F, u, v, dir, 0.378, 0.031, 0.025, 0.053, wood, 1.2)
     }
-  F.lathe(0, 0, 0.135, [...smooth([[0.18, 0], [0.232, 0.008], [0.25, 0.04], [0.256, 0.2], [0.25, 0.25]], 3), [0.2, 0.256]], cover, 32)
-  F.lathe(0, 0, 0.386, smooth([[0.2, 0], [0.242, 0.01], [0.254, 0.045], [0.24, 0.085], [0.16, 0.108], [0, 0.115]], 3), seat, 32)
-  F.lathe(0, 0, 0.384, [[0.25, 0], [0.256, 0.004], [0.25, 0.008]], shade(seat, 0.8), 32)
-  const reach = 1.62,
-    curve = (q, k) => Math.sign(q) * Math.abs(q) ** k,
-    low = 0.145
-  const back = (i, j) => {
-    const q = Math.max(-1, Math.min(1, i * 2 - 1)),
-      a = q * reach,
-      end = Math.sqrt(Math.max(0, 1 - Math.abs(q) ** 16)),
-      high = 0.86 - 0.05 * q * q - 0.15 * Math.abs(q) ** 5,
-      t = j * TAU,
-      z = (high + low) / 2 + ((high - low) / 2) * (0.9 + 0.1 * end) * curve(Math.sin(t), 0.42),
-      rise = Math.max(0, z - 0.4) / 0.46,
-      rad = 0.266 + 0.036 * (0.35 + 0.65 * end) * curve(Math.cos(t), 0.7)
-    return [Math.sin(a) * rad * (1 + 0.05 * rise), -Math.cos(a) * rad - 0.05 * rise * rise * Math.max(0, Math.cos(a)), z]
+}
+// A tall upholstered chair in a carved frame: a reeded top rail that rolls backward, a bowed
+// seat, tapered fluted legs in front and swept legs behind. The armchair adds scrolled arms.
+export function bistroChair(x, y, turn, { inside = softDamask, seat = greenCloth, outside = inside, arms = false } = {}) {
+  const F = at(x, y, turn),
+    wood = honey,
+    k = arms ? 1.1 : 1,
+    X = 0.232 * k
+  F.solid(0, -0.01, 0.52 * k, 0.58)
+  // Each back leg runs up into the frame of the back in one sweep.
+  const line = [[-0.315, 0], [-0.262, 0.15], [-0.226, 0.3], [-0.222, 0.44], [-0.238, 0.6], [-0.264, 0.76], [-0.2915, 0.872]],
+    on = (z) => {
+      let n = 1
+      while (n < line.length - 1 && line[n][1] < z) n++
+      const [a, b] = [line[n - 1], line[n]]
+      return a[0] + ((b[0] - a[0]) * (z - a[1])) / (b[1] - a[1])
+    }
+  for (const s of sides) {
+    limb(F, s * X, 0, [0, 1], line.map(([v, z], i) => [v, z, [0.014, 0.018, 0.022, 0.021, 0.017, 0.016, 0.016][i]]), 0.034, honeyUp, 12)
+    // Front leg: a square block at the rail above a tapered, fluted shaft.
+    const [u, v] = [s * 0.236 * k, 0.222]
+    F.box(u, v, 0.378, 0.048, 0.048, 0.094, wood)
+    F.lathe(u, v, 0, [[0.012, 0], [0.0145, 0.012], [0.0125, 0.026]], wood, 14)
+    F.sheet(30, 1, (i, j) => {
+      const a = i * TAU,
+        R = 0.0125 + 0.0105 * j - 0.0022 * Math.max(0, Math.cos(10 * a))
+      return [u + Math.cos(a) * R, v + Math.sin(a) * R, 0.026 + 0.264 * j]
+    }, honeyUp, (i) => [Math.cos(i * TAU), Math.sin(i * TAU), 0])
+    F.lathe(u, v, 0.29, [[0.023, 0], [0.0275, 0.006], [0.0275, 0.012], [0.019, 0.018], [0.019, 0.026], [0.026, 0.034], [0.026, 0.042]], wood, 16)
   }
-  F.sheet(36, 18, back, cover, (i, j) => {
-    const a = (i * 2 - 1) * reach,
-      t = j * TAU
-    return [Math.sin(a) * Math.cos(t), -Math.cos(a) * Math.cos(t), Math.sin(t)]
-  })
-  // Rounded fronts close the two arms.
-  for (const e of [0, 1]) F.sheet(18, 1, (i, j) => {
-    const p = back(e, i),
-      m = back(e, 0).map((k, n) => (k + back(e, 0.5)[n]) / 2)
-    return p.map((k, n) => m[n] + (k - m[n]) * Math.min(1, Math.max(0, j)))
-  }, cover, () => [0, 1, 0])
+  // The seat: a bowed oak rail, and a sprung cushion edged with a fine cord.
+  const plan = (a, m = 1) => {
+    const [c, s] = [round(Math.cos(a), 0.28), round(Math.sin(a), 0.28)],
+      v = 0.004 + 0.236 * s * m
+    return [(0.236 + 0.05 * v) * k * c * m, v + 0.026 * Math.max(0, s) * (1 - c * c) * m]
+  }
+  const around = (i) => [Math.cos(i * TAU), Math.sin(i * TAU), 0]
+  F.sheet(32, 1, (i, j) => [...plan(i * TAU, 1), 0.345 + 0.068 * j], wood, around)
+  F.sheet(32, 1, (i, j) => [...plan(i * TAU, unit(j)), 0.346], wood, () => [0, 0, -1])
+  F.sheet(32, 7, (i, j) => {
+    const t = unit(j),
+      side = t < 0.4 ? t / 0.4 : 1,
+      m = t < 0.4 ? 1 : 1 - (t - 0.4) / 0.6
+    return [...plan(i * TAU, (0.985 + 0.02 * Math.sin(side * pi)) * m), 0.412 + 0.044 * side + 0.034 * (1 - m ** 2.6)]
+  }, seat, (i, j) => (j < 0.36 ? around(i) : [0, 0, 1]))
+  F.cord(Array.from({ length: 33 }, (_, i) => [...plan((i / 32) * TAU, 0.99), 0.415]), 0.0045, agedBrass, 5)
+  // The back: a padded panel in front, plain cloth behind, held in the oak frame.
+  const [low, high] = [0.565, 0.875],
+    half = X - 0.016
+  F.box(0, on(0.55), 0.545, 2 * half, 0.026, 0.045, wood)
+  F.sheet(10, 8, (i, j) => {
+    const [p, q] = [i * 2 - 1, j * 2 - 1],
+      z = low + (high - low) * j
+    return [p * half, on(z) + 0.012 + 0.026 * Math.sqrt(Math.max(0, (1 - p ** 6) * (1 - q ** 6))), z]
+  }, inside, () => [0, 1, 0.1])
+  F.sheet(4, 4, (i, j) => [(i * 2 - 1) * half, on(low + (high - low) * j) - 0.012, low + (high - low) * j], outside, () => [0, -1, -0.1])
+  for (const s of sides) F.cord(Array.from({ length: 9 }, (_, i) => { const z = low + ((high - low) * i) / 8; return [s * (half - 0.004), on(z) + 0.014, z] }), 0.0045, agedBrass, 5)
+  for (const z of [low + 0.003, high - 0.002]) F.cord([[-half, on(z) + 0.014, z], [half, on(z) + 0.014, z]], 0.0045, agedBrass, 5)
+  // The top rail is reeded across its face and rolls over behind.
+  const wide = X + 0.019
+  F.sheet(104, 2, (i, j) => {
+    const t = unit(j),
+      z = 0.87 + 0.076 * t,
+      reed = 0.0045 * Math.abs(Math.sin(i * 26 * pi))
+    return [(i * 2 - 1) * wide, on(z) + 0.015 + reed - 0.012 * t * t, z]
+  }, wood, () => [0, 1, 0.2])
+  F.sheet(1, 3, (i, j) => [(i * 2 - 1) * wide, on(0.87 + 0.076 * j) - 0.014, 0.87 + 0.076 * j], wood, () => [0, -1, 0])
+  for (const s of sides) F.sheet(1, 3, (i, j) => [s * wide, on(0.87 + 0.076 * j) - 0.014 + 0.029 * i, 0.87 + 0.076 * j], wood, () => [s, 0, 0])
+  F.box(0, on(0.87), 0.868, 2 * wide, 0.034, 0.01, wood)
+  const [cv, cz, R] = [on(0.95) - 0.012, 0.958, 0.0235]
+  F.sheet(1, 18, (i, j) => [(i - 0.5) * 2 * (wide + 0.005), cv + Math.cos(j * TAU) * R, cz + Math.sin(j * TAU) * R], wood, (_, j) => [0, Math.cos(j * TAU), Math.sin(j * TAU)])
+  for (const s of sides) F.sheet(18, 1, (i, j) => [s * (wide + 0.005), cv + Math.cos(i * TAU) * R * unit(j), cz + Math.sin(i * TAU) * R * unit(j)], wood, () => [s, 0, 0])
+  if (!arms) return
+  // Arms fall forward in one curve to a scroll, and a second curve carries them to the rail.
+  for (const s of sides) {
+    const u = s * (X + 0.026)
+    limb(F, u, 0, [0, 1], [[-0.262, 0.742, 0.015], [-0.18, 0.738, 0.014], [-0.09, 0.71, 0.014], [0.0, 0.655, 0.0145], [0.075, 0.618, 0.015], [0.125, 0.612, 0.015]], 0.036, wood, 11)
+    scroll(F, u, 0, [0, 1], 0.128, 0.598, 0.029, 0.04, wood)
+    limb(F, u, 0, [0, 1], [[0.108, 0.58, 0.012], [0.062, 0.54, 0.013], [0.042, 0.49, 0.014], [0.064, 0.43, 0.016], [0.1, 0.37, 0.019]], 0.034, wood, 9)
+  }
 }
 // Flowers in clear glass, with their stems showing.
 export function glassVase(F, u, v, z, k, heads, options = {}) {
@@ -503,7 +604,8 @@ export function teapot(F, u, v, z, turn = 0) {
   F.cord(ear, 0.0056, brass, 8)
 }
 function napkin(F, u, v, z, turn = 0, col = sage) {
-  for (const [h, w, d] of [[0.004, 0.105, 0.19], [0.011, 0.1, 0.186]]) F.padded(u, v, z + h, w, d, 0.0085, col, turn, 0.16)
+  F.box(u, v, z + 0.004, 0.103, 0.188, 0.008, col, turn)
+  F.padded(u, v, z + 0.011, 0.1, 0.186, 0.0085, col, turn, 0.16)
   const c = Math.cos(turn),
     s = Math.sin(turn),
     p = (x, y, h) => [u + x * c - y * s, v + x * s + y * c, z + h]
@@ -608,7 +710,8 @@ function herbPot(F, u, v, z, kind, k = 1) {
       ['8aa464', 26, 0.09, 0.095, 0.016, 0.01, 6],
       ['5c9550', 14, 0.15, 0.085, 0.045, 0.027, 5],
       ['7ba250', 30, 0.2, 0.05, 0, 0, 0],
-    ][kind]
+    ][kind].map((n, i) => (i === 1 && k < 0.75 ? Math.round(n * 0.7) : n))
+  // The small pots on the tables carry fewer stems.
   times(stems, (i) => {
     const a = i * 2.4,
       q = Math.sqrt((i + 0.3) / stems),
@@ -926,9 +1029,9 @@ export function bistro({ daylight }) {
     const F = at(x, y, turn),
       z = TABLE,
       places = w > 1 ? [-0.3, 0.3] : [0]
-    rectTable(F, 0, 0, w, 0.72)
+    rectTable(F, 0, 0, w, w > 1 ? 0.72 : 0.78)
     for (const u of places) {
-      teaChair(x + Math.cos(turn) * u, y - Math.cos(turn) * 0.62, turn + 0.05 * Math.sin(kind * 2.3 + u * 9), softDamask)
+      bistroChair(x + Math.cos(turn) * u, y - Math.cos(turn) * 0.63, turn + 0.05 * Math.sin(kind * 2.3 + u * 9))
       teacup(F, u + 0.12, -0.2, z, 0.5)
       napkin(F, u - 0.09, -0.225, z, 0.06, kind % 2 ? sage : linen)
       if (w > 1) teacup(F, u - 0.1, 0.2, z, 2.7)
@@ -942,17 +1045,19 @@ export function bistro({ daylight }) {
       if (w > 1) for (const s of sides) candle(F, s * 0.3, 0.02, z, 0.03, 0.06, { lit: true })
     }
   }
-  // Two square tables down the middle, either side of the way in from the gallery.
+  // Two tables with armchairs down the middle, either side of the way in from the gallery.
   for (const x of [35.6, 38.4]) {
-    const F = at(x, 38, pi),
+    const MID = 38.25,
+      F = at(x, MID, pi),
       z = TABLE
-    squareTable(F, 0, 0)
-    teaChair(x - 0.65, 38, -pi / 2 + 0.06, moss, moss)
-    teaChair(x + 0.65, 38, pi / 2 - 0.05, moss, moss)
-    teacup(F, -0.255, 0.12, z, 2.6)
-    teacup(F, 0.255, 0.13, z, 0.5)
-    napkin(F, -0.1, 0.275, z, 1.35)
-    napkin(F, 0.13, 0.275, z, 1.75)
+    rectTable(F, 0, 0, 1, 0.72)
+    const cloth = { inside: sprigCloth, seat: sprigCloth, outside: greenCloth, arms: true }
+    bistroChair(x - 0.76, MID, -pi / 2 + 0.06, cloth)
+    bistroChair(x + 0.76, MID, pi / 2 - 0.05, cloth)
+    teacup(F, -0.36, 0.12, z, 2.6)
+    teacup(F, 0.36, 0.13, z, 0.5)
+    napkin(F, -0.37, -0.08, z, 1.52)
+    napkin(F, 0.37, -0.08, z, 1.6)
     if (x > 37) {
       // Laid for afternoon tea for two.
       teaStand(F, 0, -0.03, z, 1.08)

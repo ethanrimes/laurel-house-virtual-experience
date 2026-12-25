@@ -1,5 +1,5 @@
 import { material, shade, box } from './mesh.mjs'
-import { at, moved, times, sides, vary, smooth, hydrangeas, branches, folded, robe, flacon } from './boutique.mjs'
+import { at, times, sides, vary, smooth, hydrangeas, branches, folded, robe, flacon } from './boutique.mjs'
 import { glassVase } from './bistro.mjs'
 import { counter, front, archMirror, drumSconce, gardenWindow, curtain, votive, picture, downlight } from './suites.mjs'
 import { clad, drum, oliveTree, cageLantern, jar, barrel, FACE } from './parlors.mjs'
@@ -173,7 +173,7 @@ function rearGallery() {
   const [S, N] = [7.2, 8.9]
   const [A] = clad('south', S, 0.08, 53.92, [[7, 1.9], [15.4, 1.5], [27, 1.5], [37.2, 1.5, 'square'], [REST.door, 0.95, 'square']], taupe)
   plate(A, REST.door + 1.02, 'Restroom')
-  const [B, b] = clad('north', N, 0.08, 53.92, [[12, 1.5], [16.35, 1.65], [22, 1.5], [41.2, 1.35, 'square'], [50.23, 1.26]], taupe)
+  const [B, b] = clad('north', N, 0.08, 53.92, [[12, 1.5], [16.35, 1.65], [22, 1.5], [48.43, 1.26], [53.1, 1.35, 'square']], taupe)
   // The two ends stand on outside walls, so these windows are real.
   const [C, c] = clad('west', 0, S + 0.08, N - 0.08, [], taupe)
   const [D, d] = clad('east', 54, S + 0.08, N - 0.08, [], taupe)
@@ -181,7 +181,7 @@ function rearGallery() {
   gardenWindow(D, daylight, d(8.05), 0.5, FACE + 0.055, { base: 0.5, top: 3, gather: 0.14 })
   for (const x of [3.1, 11.2, 21.2, 32.1, 42, 49.5]) pair(A, x)
   for (const x of [5.2, 25.9, 34.2, 44.2]) largeArt(B, b(x), FACE + 0.002)
-  for (const x of [52.5]) pair(B, b(x))
+  for (const x of [39.4, 50.85]) pair(B, b(x))
   for (let x = 1.8; x < 53; x += 2.52) downlight(at(0, 0), x, 8.05, 1.5)
   runner(at(0, 0), 27, 8.05, 53, 0.98)
 }
@@ -212,5 +212,5 @@ export function dressing() {
   dressingSuite()
   spaGallery()
   rearGallery()
-  moved(1.8, workroom)
+  workroom()
 }

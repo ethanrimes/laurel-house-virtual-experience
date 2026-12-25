@@ -127,14 +127,14 @@ export function fitOut({
   function arrivals() {
     reseed(4153873954)
     // The two call booths flank the central meeting table.
-    for (const x of [43.56, 52.5]) {
+    for (const x of [41.76, 50.7]) {
       laptop(x, 9.375, 0.738)
       pad(x + 0.41, 9.37, 0.734)
       tableLamp(x - 0.6, 9.341, 0.731)
     }
-    for (const x of [46.65, 48.35]) {
+    for (const x of [44.85, 46.55]) {
       laptop(x, 9.652, 0.764)
-      tea(x + (x < 47.5 ? 0.36 : -0.36), 9.69, 0.764)
+      tea(x + (x < 45.7 ? 0.36 : -0.36), 9.69, 0.764)
     }
   }
   function tileField(x, y, z, cols, rows, dx, dz, c) {
@@ -163,7 +163,7 @@ export function fitOut({
     for (const x of [16, 19.7, 23.4, 27.6, 30.75, 33.9]) drapery(x)
   }
   backOfHouse({ daylight })
-  scullery()
+  scullery(daylight)
   arrivals()
   exercise()
 }

@@ -3,7 +3,7 @@ import { at, times, sides, folded, hydrangeas, robe } from './boutique.mjs'
 import { glassVase } from './bistro.mjs'
 import { counter, archMirror, drumSconce, votive, front, downlight } from './suites.mjs'
 import { clad, drum, FACE } from './parlors.mjs'
-import { stack, hallSconce } from './hall.mjs'
+import { stack } from './hall.mjs'
 import { feature, powderPaper } from './millwork.mjs'
 
 // The restrooms: two private powder rooms off the Welcome Gallery, one beside the studios,
@@ -74,7 +74,7 @@ function towelRail(F, u, z = 1.15, w = 0.5) {
   F.box(u, FACE + 0.097, z - 0.36, w * 0.61, 0.003, 0.016, green)
 }
 // A square panelled door standing open, flat along a side wall. `s` is the hinge side.
-function leaf(x, y, w, turn) {
+export function leaf(x, y, w, turn) {
   const G = at(x, y, turn),
     H = 2.44
   G.solid(w / 2, 0, w, 0.05)
@@ -219,7 +219,55 @@ export function cabins(F, a, widths) {
   })
   for (let k = a + 0.6; k < b; k += 1.2) F.light(k, deep - 0.1, 2.9, 0.5, 1.9)
 }
+// ---- The public restrooms, through the arch at the back of the Bistro ----
+// A men's room and a family room, each private, on the public side of the biometric doors.
+export const PUBLIC = { x0: 47.34, mid: 49, x1: 50.7, y0: 37, y1: 39.9, doors: [48.05, 49.99] }
+function changingTable(F, u) {
+  // Folded up against the wall: a moulded ivory leaf with a brass catch.
+  feature(F, 'gap', u, FACE, 0.86, 0.74, 1.4)
+  F.box(u, FACE + 0.02, 1.07, 0.82, 0.04, 0.58, white)
+  F.padded(u, FACE + 0.07, 1.07, 0.8, 0.075, 0.55, gloss, 0, 0.16)
+  F.box(u, FACE + 0.111, 0.86, 0.12, 0.012, 0.03, brass)
+  F.box(u, FACE + 0.111, 1.2, 0.42, 0.006, 0.075, plateGreen)
+  F.print(u, FACE + 0.1155, 1.2, 1, letterQuads('Baby Changing', 0.03), ink)
+}
+function publicRoom(s) {
+  const { x0, mid: M, x1, y0, y1, doors } = PUBLIC,
+    [a, b] = s < 0 ? [x0, M] : [M, x1],
+    door = doors[s < 0 ? 0 : 1],
+    mid = (a + b) / 2
+  tiled(a + 0.075, b - 0.075, y0 + 0.04, y1 - 0.075)
+  clad('south', y0, a + 0.08, b - 0.08, [[door, 0.95, 'square']], powderPaper)
+  const [B, back] = clad('north', y1, a + 0.08, b - 0.08, [], powderPaper)
+  const [O, o] = clad(s < 0 ? 'west' : 'east', s < 0 ? x0 : x1, y0 + 0.08, y1 - 0.08, [], powderPaper)
+  const [I, q] = clad(s < 0 ? 'east' : 'west', M, y0 + 0.08, y1 - 0.08, [], powderPaper)
+  leaf(s < 0 ? a + 0.17 : b - 0.17, y0 + 0.12, 0.93, pi / 2)
+  const c = back(mid + s * 0.06)
+  toilet(B, c, FACE + 0.02)
+  stack(B, c, FACE + 0.002, { z: 1.52, reach: 0.72 })
+  grabBar(B, c - 0.4, c + 0.4, 0.98)
+  grabBar(O, o(39.4) - 0.4, o(39.4) + 0.4, 0.86)
+  roll(I, q(39.26), FACE)
+  if (s > 0) changingTable(O, o(38.52))
+  else towelRail(O, o(38.52))
+  basin(I, q(38.06))
+  drum(at(0, 0), mid, 38.4, 2.95, 0.3, 0.22, 3.4)
+  downlight(at(0, 0), mid, 39.3, 1)
+  // The name over the door, in brass on green.
+  const N = at(door, y0, pi)
+  N.box(0, 0.09, 3.02, 0.56, 0.018, 0.15, brass)
+  N.box(0, 0.096, 3.02, 0.54, 0.014, 0.13, plateGreen)
+  N.print(0, 0.1045, 3.02, 1, letterQuads(s < 0 ? 'Men' : 'Family', 0.06), ink)
+}
+function lobby() {
+  // Prints between sconces at the end of the view from the counter.
+  stack(at(PUBLIC.x1, 36.3, pi / 2), 0, 0.077, { z: 1.36, reach: 0.45, w: 0.5, h: 0.4 })
+  drum(at(0, 0), 49.02, 36.3, 2.95, 0.3, 0.22, 4)
+}
+
 export function restrooms() {
   for (const s of sides) powder(s)
+  for (const s of sides) publicRoom(s)
+  lobby()
   studioRestroom()
 }

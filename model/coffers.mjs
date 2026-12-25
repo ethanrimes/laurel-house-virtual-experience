@@ -126,8 +126,8 @@ export function gatheringCeilings() {
   coffers(even(0, 24, 13), front, 2.6)
   // The Bistro has one long tray over its tables. The flat band widens over the counter.
   tray([30, 47.34, 35.6, 41.3], [31.25, 43.55, 36.9, 40], 3, [37.4, 39.5].map((y) => [44.75, y]))
-  coffers(even(42.1, 54, 8), even(21.5, 33.9, 8))
-  coffers(even(42.1, 54, 8), even(11.1, 21.5, 6))
+  coffers(even(40.3, 52.2, 8), even(21.5, 33.9, 8))
+  coffers(even(40.3, 52.2, 8), even(11.1, 21.5, 6))
   // The studios, instead of wood beams.
   const rear = even(0, 7.2, 4),
     third = 3.98 / 3

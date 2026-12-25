@@ -2,8 +2,8 @@ import { material, shade, padded, pi } from './mesh.mjs'
 import { layout } from '../public/rooms.js'
 import { run as panelled, crown, cover, feature, runner, nailSage, salonMill, salonPaper } from './millwork.mjs'
 import { archWindow } from './windows.mjs'
-import { at, moved, here, times, sides, vary, smooth, plate, hydrangeas, gardenRoses, branches, books, candle, folded, flacon, dinnerware, tray } from './boutique.mjs'
-import { glassVase, cushion, cafeChair, teacup, teapot, scone } from './bistro.mjs'
+import { at, here, times, sides, vary, smooth, plate, hydrangeas, gardenRoses, branches, books, candle, folded, flacon, dinnerware, tray } from './boutique.mjs'
+import { glassVase, cushion, cafeChair, teacup, teapot, scone, gardenArch } from './bistro.mjs'
 import { haloArch, cove, pictureLight } from './layers.mjs'
 import { curtain, cloth, across, lining, front, tap, archMirror, drumSconce, grandSconce, grandPull, sideTable, votive, picture, woodTray, downlight } from './suites.mjs'
 
@@ -1938,12 +1938,12 @@ function chinaRow(G, u, z, r) {
     teapot(G, u, 0.29, z)
   } else times(4, (i) => teacup(G, u - 0.24 + i * 0.16, 0.3, z, 0.7, false))
 }
-function library(daylight) {
+function library() {
   const [W, E, S, N] = [40.3, 52.2, 11.1, 21.5]
   const [F] = clad('south', S, W + 0.08, E - 0.08, [[46.25, 1.8]], libraryGreen)
   const [G, g] = clad('north', N, W + 0.08, E - 0.08, [[46.25, 3.5]], libraryGreen)
-  const [L, l] = clad('west', W, S + 0.08, N - 0.08, [[19.9, 1.4]], libraryGreen)
-  const [R, r] = clad('east', E, S + 0.08, N - 0.08, [], libraryGreen)
+  const [L, l] = clad('west', W, S + 0.08, N - 0.08, [], libraryGreen)
+  const [R, r] = clad('east', E, S + 0.08, N - 0.08, [[20.3, 1.2]], libraryGreen)
   // A great limestone fireplace in the middle of the room's long wall, with a raised hearth to sit on.
   const C = 16.3,
     fire = r(C),
@@ -1972,8 +1972,8 @@ function library(daylight) {
     for (const v of [1.52, 2.62]) roomy(46.42, C + s * v, -pi / 2, { w: 0.98, seats: 1, col: camel, pillows: [[0.02, 0.42, sprigPrint, 0.1]] })
     coffeeTable(at(mid, C + s * 2, out), 0, 0, 1.25, 0.66)
   }
-  // Beyond the bookcases, a tall garden window on each side.
-  for (const y of [12.28, 20.32]) estateWindow(E, y, daylight, 0.62, linen)
+  // Beyond the bookcases, an arched mirror on one side and the staff door on the other.
+  estateMirror(R, r(12.28), 0.6)
   cove(R, r(S) + 0.2, r(N) - 0.2, FACE, libraryGreen, { z: 3.37 })
   cove(L, l(N) + 0.2, l(S) - 0.2, FACE, libraryGreen, { z: 3.37 })
   cove(G, g(E) + 0.2, g(W) - 0.2, FACE, libraryGreen, { z: 3.37 })
@@ -1998,7 +1998,7 @@ function library(daylight) {
   portrait(L, l(16.3), 2.24, 0.62, 0.98, true)
   for (const s of sides) drumSconce(L, l(16.3 + s * 0.8), FACE, 1.85)
   for (const y of [13.2, 18.35]) picture(L, l(y), FACE + 0.03, 1.95, 0.6, 0.8)
-  staffDoor(W, 19.9, 1.4)
+  staffDoor(E, 20.3, 1.2, pi / 2)
   const H = at(0, 0)
   for (const [x, y] of [[42.35, 14.567], [48.5, 14.567], [48.5, 18.033], [42.5, 18.033]]) {
     chandelier(H, x, y, 2.42)
@@ -2236,12 +2236,12 @@ export function crystalRound(x, y, z, k = 1, tiers = [[0.6, 0.62, 0.24], [0.46, 
   F.lathe(0, 0, 3.83, [[0.05, 0], [0.085, 0.03], [0.085, 0.055]], brass, 24)
   F.light(0, 0, z - 0.25, power, 6.4)
 }
-function salon(daylight) {
+function salon() {
   const [W, E, S, N] = [40.3, 52.2, 21.5, 33.9]
   const [P] = clad('south', S, W + 0.08, E - 0.08, [[46.25, 3.5]], salonPaper)
   const [G, g] = clad('north', N, W + 0.08, E - 0.08, [[46.25, 2.2]], salonPaper)
-  const [L, l] = clad('west', W, S + 0.08, N - 0.08, [[32.2, 1.5]], salonPaper, material('ffffff', 40))
-  const [R, r] = clad('east', E, S + 0.08, N - 0.08, [], salonPaper)
+  const [L, l] = clad('west', W, S + 0.08, N - 0.08, [], salonPaper, material('ffffff', 40))
+  const [R, r] = clad('east', E, S + 0.08, N - 0.08, [[32.2, 1.5]], salonPaper)
   // Pressed botanicals between sconces, on either side of the Library doors.
   for (const c of [42.55, 50.05]) {
     picture(P, c, FACE + 0.03, 1.98, 0.72, 0.98)
@@ -2260,13 +2260,13 @@ function salon(daylight) {
     taper(R, fire + s * 1.13, M.v + 0.19, M.shelf, 0.13)
     hearthCabinet(R, fire + s * 2.56, 1.8, s > 0 ? 0 : 2)
   }
-  // Tall garden windows light the room from both ends of the fireplace wall.
-  for (const y of [22.93, 32.3]) estateWindow(E, y, daylight, 0.72, sprigPrint)
+  // The staff door at one end of the fireplace wall, and an arched mirror to match it at the other.
+  estateMirror(R, r(22.93), 0.7)
   // The feature wall across from the fire: one misty landscape from end to end, washed with light.
   const m = l(27.2)
   for (const x of [-2.8, -1.4, 0, 1.4, 2.8]) L.light(m + x, FACE + 1.3, 2.7, 0.6, 3)
   L.light(l(22.6), FACE + 1.2, 2.6, 0.5, 2.6)
-  staffDoor(W, 32.2, 1.5)
+  staffDoor(E, 32.2, 1.5, pi / 2)
   cove(L, l(N) + 0.2, l(S) - 0.2, FACE, salonBeige, { z: 3.37 })
   cove(P, W + 0.2, E - 0.2, FACE, salonBeige, { z: 3.37 })
   cove(G, g(E) + 0.2, g(W) - 0.2, FACE, salonBeige, { z: 3.37 })
@@ -2300,21 +2300,13 @@ function salon(daylight) {
   oliveTree(L, l(22.35), 0.55, 1.5)
   pocketDoors()
 }
-// A tall arched window to the garden, dressed in full drapes on a brass rod.
-function estateWindow(wall, y, daylight, half, cloth) {
-  const F = at(wall - FACE + 0.02, y, pi / 2),
-    [base, spring] = [0.5, 2.98 - half],
-    out = half + 0.34
-  feature(F, 'gap', 0, 0, 2 * (out + 0.1), 0, 3.05)
-  archWindow(F, daylight, { half, base, spring, rise: half })
-  F.box(0, 0.075, base - 0.05, 2 * half + 0.24, 0.15, 0.045, white)
-  F.light(0, 0.75, 1.95, 3.4, 5.2, 1)
-  F.cord([[-out - 0.06, 0.16, 3.235], [out + 0.06, 0.16, 3.235]], 0.013, agedBrass, 10)
-  for (const s of sides) {
-    F.ball(s * (out + 0.07), 0.16, 3.235, 0.026, 0.026, 0.026, agedBrass, 12)
-    F.box(s * (out - 0.03), 0.08, 3.235, 0.014, 0.16, 0.014, agedBrass)
-    curtain(F, s < 0 ? -out : half - 0.04, s < 0 ? 0.04 - half : out, 0.16, cloth)
-  }
+// A tall arched mirror with a fine brass grid above the chair rail, between two sconces.
+function estateMirror(F, u, half) {
+  const [base, spring] = [1.12, 2.98 - half]
+  feature(F, 'gap', u, FACE, 2 * half + 0.16, base - 0.04, spring + half + 0.04)
+  gardenArch(at(...F.spot(u, FACE - 0.02), F.turn), material('f5f5f0', 21), { half, base, spring, rise: half, rows: 6 })
+  for (const s of sides) drumSconce(F, u + s * (half + 0.24), FACE, 1.85, 1)
+  F.light(u, 1.1, 2.6, 1.6, 4)
 }
 // One panelled leaf, drawn part way across a staff door to screen the Scullery.
 export function staffDoor(x, y, width, turn = -pi / 2, tall = 2.9) {
@@ -2354,10 +2346,8 @@ function pocketDoors() {
 
 export { gameChair, chandelier, shelving, clad, drum, carpet, oliveTree, barrel, clubChair, cageLantern, jar, ivy, olive, joinery, ivoryWall, FACE }
 
-export function parlors({ art, daylight }) {
+export function parlors({ art }) {
   nailSalon(art)
-  moved(1.8, () => {
-    library(daylight)
-    salon(daylight)
-  })
+  library()
+  salon()
 }

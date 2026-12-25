@@ -1,6 +1,6 @@
 import { material, shade, pi } from './mesh.mjs'
 import { at, times, sides, hydrangeas, candle, books, topiary, bowl } from './boutique.mjs'
-import { twinSconce } from './bistro.mjs'
+import { twinSconce, gardenArch } from './bistro.mjs'
 import { archWindow } from './windows.mjs'
 import { stack, porcelainLamp, hallSconce } from './hall.mjs'
 import { plate, POWDER } from './restrooms.mjs'
@@ -100,9 +100,11 @@ function endWall(x, turn, daylight, styled) {
     hallRail(F, p, q, 0.19)
   }
   const W = at(x - Math.sin(turn) * 0.19, CENTER, turn)
-  archWindow(W, daylight, { half: 0.88, base: 0.62, spring: 2.18, rise: 0.88 })
+  if (daylight) archWindow(W, daylight, { half: 0.88, base: 0.62, spring: 2.18, rise: 0.88 })
+  else gardenArch(W, material('f5f5f0', 21), { half: 0.88, base: 0.62, spring: 2.18, rise: 0.88, rows: 7 })
   W.box(0, 0.07, 0.575, 2.0, 0.17, 0.04, material('ffffff', 17))
-  W.light(0, 0.5, 2.1, 8.7, 6.8, 1)
+  if (daylight) W.light(0, 0.5, 2.1, 8.7, 6.8, 1)
+  else W.light(0, 0.9, 2.5, 2, 4.4)
   if (!styled) return
   // Round table with a tall arrangement: the view at the end of the walk.
   W.solid(0, 0.62, 0.66, 0.66)
@@ -117,10 +119,10 @@ function endWall(x, turn, daylight, styled) {
 
 export function gallery({ daylight }) {
   times(10, (i) => {
-    const x = BAY * (i + 0.5)
+    const x = i < 9 ? BAY * (i + 0.5) : 50.4
     // One long runner passes the Salon doorway without a break.
     if (i < 8) rug(x)
-    else if (i === 8) runner(at(x + BAY / 2, CENTER), 0, 0, 4.5 + BAY, 1.42)
+    else if (i === 8) runner(at(47.7, CENTER), 0, 0, 8.1, 1.42)
     drum(x)
     if (!i) return
     // Shallow beams mark each bay without narrowing the walk.
@@ -128,25 +130,26 @@ export function gallery({ daylight }) {
     F.box(0, 0, 3.8, 0.3, SOUTH - NORTH, 0.2, white)
     F.box(0, 0, 3.725, 0.2, SOUTH - NORTH, 0.07, white)
   })
-  ;[4.4, 10.2, 21.6, 33.35, 44.4, 51.7].forEach(console_)
+  ;[4.4, 10.2, 21.6, 33.35, 42.6, 49.9].forEach(console_)
   for (const x of [2.2, 7.03, 18.95, 27, 33.35]) bench(x)
-  bench(48, 1.9)
+  bench(46.25, 1.9)
   const north = at(27, NORTH)
   for (const x of [13.4, 19.2, 31.2]) twinSconce(north, x - 27)
   const south = at(27, SOUTH, pi)
   plate(at(27, NORTH - 0.08), (POWDER[0] + POWDER[1]) / 2 - 27, 'Powder Room')
-  for (const x of [4.6, 9.4, 38.7, 51]) twinSconce(south, 27 - x)
+  for (const x of [4.6, 9.4, 39.2, 50]) twinSconce(south, 27 - x)
   for (const x of [2.2, 7.03, 18.95, 27]) stack(south, 27 - x, 0.002, { z: 1.4 })
   // Across from the Salon doorway: a broad landscape above a bench, between sconces.
-  feature(south, 'art', 27 - 48, 0.02, 2.14, 1.5, 3.1)
-  south.box(27 - 48, 0.022, 2.295, 1.98, 0.03, 1.47, material('ffffff', 10))
+  feature(south, 'art', 27 - 46.25, 0.02, 2.14, 1.5, 3.1)
+  south.box(27 - 46.25, 0.022, 2.295, 1.98, 0.03, 1.47, material('ffffff', 10))
   for (const [k, t, d, col] of [[0, 0.03, 0.05, brass], [0.028, 0.036, 0.07, shade(brass, 0.82)], [0.056, 0.024, 0.055, brass]])
     for (const s of sides) {
-      south.box(27 - 48 + s * (0.99 + k), d / 2, 2.295, t, d, 1.47 + 2 * k + t, col)
-      south.box(27 - 48, d / 2, 2.295 + s * (0.735 + k), 1.98 + 2 * k, d, t, col)
+      south.box(27 - 46.25 + s * (0.99 + k), d / 2, 2.295, t, d, 1.47 + 2 * k + t, col)
+      south.box(27 - 46.25, d / 2, 2.295 + s * (0.735 + k), 1.98 + 2 * k, d, t, col)
     }
-  for (const s of sides) hallSconce(south, 27 - 48 + s * 1.36, 0.002)
-  south.light(27 - 48, 0.8, 2.7, 0.7, 2.4)
+  for (const s of sides) hallSconce(south, 27 - 46.25 + s * 1.36, 0.002)
+  south.light(27 - 46.25, 0.8, 2.7, 0.7, 2.4)
   endWall(0.075, -pi / 2, daylight, true)
-  endWall(53.925, pi / 2, daylight, false)
+  // The Scullery passes behind the other end, so it has a mirror in the same arch, not a window.
+  endWall(52.125, pi / 2, null, false)
 }

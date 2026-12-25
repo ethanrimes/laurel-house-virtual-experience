@@ -372,7 +372,7 @@ export function paperWalls() {
 // The Salon's millwork follows the house white unless a color is being tried there.
 export const salonMill = material({ green: 'c6ccb9', beige: 'e3d6c0' }[process.env.MILL] ?? 'f0eee4', 16)
 export const paintSalon = () =>
-  repaint(whiteTrim, salonMill, (x, y, z, up) => x > 42.1 && x < 54 && y > 21.5 && y < 33.9 && Math.min(x - 42.1, 54 - x, y - 21.5, 33.9 - y) < 0.62 && !(z > 3.7 && up < -0.5) && z < 3.88, true)
+  repaint(whiteTrim, salonMill, (x, y, z, up) => x > 40.3 && x < 52.2 && y > 21.5 && y < 33.9 && Math.min(x - 40.3, 52.2 - x, y - 21.5, 33.9 - y) < 0.62 && !(z > 3.7 && up < -0.5) && z < 3.88, true)
 // Some window piers run past a cross wall into the next room, so each side carries its own face.
 const shared = (x, y) => y < 0.8 && x > 35 && x < 36.6
 const skin = (F, a, b, face, col) => F.sheet(Math.ceil((b - a) / 0.3), 9, (i, j) => [a - 0.2 + (b - a + 0.4) * i, face + 0.0025, 0.9 + 2.75 * j], col, () => [0, 1, 0])

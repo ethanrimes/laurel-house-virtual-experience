@@ -39,7 +39,7 @@ const zones = [
   [15.4, 8.9, 54, 33, 0.66],
   [17.3, 13.0452, 40.3, 29.7224, 0.52],
   [17.3, 13.0452, 40.3, 25.96, 0.46],
-  [42.1, 21, 54, 33, 0.82],
+  [40.3, 21, 52.2, 33, 0.82],
   [38.7, 5.05, 42.14, 7.2, 0.66],
 ]
 export const material = (hex, style = 0) => parseInt(hex, 16) + style * 16777216
@@ -241,6 +241,32 @@ function dropEmpty() {
     elements[kept++] = c
   }
   indices = kept
+}
+// Where a repaint stops part way across a face, the whole face takes one paint. The paper-white
+// end of the Welcome Gallery stays white; anywhere else the wall color runs through.
+export function settle() {
+  const at = (k) => 8 + 13 * k,
+    code = (k) => data.readUInt32LE(at(k) + 9),
+    copies = new Map()
+  for (let i = 0; i < indices; i += 3) {
+    const corners = [elements[i], elements[i + 1], elements[i + 2]],
+      codes = corners.map(code),
+      styles = codes.map((c) => c >>> 24)
+    if (styles[0] === styles[1] && styles[1] === styles[2]) continue
+    const [x, y] = [(data.readInt16LE(at(corners[0])) + 27000) / 1000, (data.readInt16LE(at(corners[0]) + 2) + 20000) / 1000],
+      white = x > 52 && x < 52.2 && y > 32.8 && y < 35.7,
+      paint = codes.find((c) => (c >>> 24 === 16) === white) ?? codes[0]
+    corners.forEach((k, j) => {
+      if (codes[j] === paint) return
+      const key = k * 2 ** 32 + paint
+      if (!copies.has(key)) {
+        data.copy(data, at(count), at(k), at(k) + 13)
+        data.writeUInt32LE(paint, at(count) + 9)
+        copies.set(key, count++)
+      }
+      elements[i + j] = copies.get(key)
+    })
+  }
 }
 export function write() {
   if (indices > elements.length) throw new Error('Mesh exceeds the index buffer')

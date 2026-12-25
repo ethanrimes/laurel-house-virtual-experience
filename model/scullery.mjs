@@ -3,10 +3,11 @@ import { at, times, sides, vary, smooth, folded, plate, bowl } from './boutique.
 import { teapot, teacup } from './bistro.mjs'
 import { front } from './suites.mjs'
 import { staffDoor } from './parlors.mjs'
-import { hiddenDoor } from './millwork.mjs'
+import { feature } from './millwork.mjs'
+import { archWindow } from './windows.mjs'
 
 // The Scullery: the working side of the house. Cleared plates arrive at the Bistro end
-// and move south through scraping, washing and drying to the warm, clean side near the
+// and move along through scraping, washing and drying to the warm, clean side near the
 // Library. Everything a sleeve or a cart can touch is taupe, oak or steel, not white.
 const pi = Math.PI,
   sage = material('6e755d', 6),
@@ -36,11 +37,11 @@ function pull(F, u, z, w = 0.2, v = FRONT + 0.05) {
   F.cord([[u - w / 2, v, z], [u + w / 2, v, z]], 0.007, brass, 8)
   for (const s of sides) F.cord([[u + s * w * 0.4, v, z], [u + s * w * 0.4, v - 0.045, z]], 0.005, brass, 6)
 }
-function cupboard(F, u, w) {
+export function cupboard(F, u, w) {
   front(F, u, 0.46, w - 0.008, 0.66, FRONT, sage, { pull: '' })
   pull(F, u, 0.72)
 }
-function drawers(F, u, w) {
+export function drawers(F, u, w) {
   for (const [z, h] of [[0.7, 0.18], [0.5, 0.2], [0.265, 0.25]]) {
     front(F, u, z, w - 0.008, h, FRONT, sage, { pull: '' })
     pull(F, u, z + 0.02)
@@ -56,7 +57,7 @@ function dishwasher(F, u, w) {
   times(4, (i) => F.ball(u - w * 0.3 + i * 0.045, FRONT + 0.03, 0.785, 0.009, 0.004, 0.009, well, 10))
 }
 // Glass-door mini fridge with milk, cream, juices and sparkling water inside.
-function fridge(F, u, w) {
+export function fridge(F, u, w) {
   for (const s of sides) F.box(u + s * (w / 2 - 0.028), FRONT + 0.012, 0.47, 0.045, 0.035, 0.7, steel)
   for (const z of [0.143, 0.8]) F.box(u, FRONT + 0.012, z, w - 0.014, 0.035, 0.05, steel)
   F.box(u, 0.1, 0.47, w - 0.08, 0.02, 0.62, porcelain)
@@ -74,7 +75,7 @@ function fridge(F, u, w) {
   F.light(u, 0.42, 0.6, 0.24, 0.6)
 }
 // Two warming drawers, the upper one ajar on a stack of plates.
-function warmer(F, u, w) {
+export function warmer(F, u, w) {
   for (const [z, h, out] of [[0.66, 0.29, 0.14], [0.325, 0.36, 0]]) {
     F.box(u, FRONT + 0.012 + out, z, w - 0.014, 0.03, h - 0.012, steel)
     F.cord([[u - w * 0.38, FRONT + 0.065 + out, z + h * 0.28], [u + w * 0.38, FRONT + 0.065 + out, z + h * 0.28]], 0.011, brass, 10)
@@ -85,7 +86,7 @@ function warmer(F, u, w) {
   for (const s of sides) plates(F, u + s * 0.15, FRONT + 0.03, 0.607, 5, 0.105)
 }
 // Tip-out bins: scraps and recycling.
-function bins(F, u, w) {
+export function bins(F, u, w) {
   cupboard(F, u, w)
   F.box(u, FRONT + 0.022, 0.5, 0.16, 0.006, 0.05, brass)
 }
@@ -97,7 +98,7 @@ const tumbler = (F, u, v, z) => {
   F.lathe(u, v, z, [[0.034, 0], [0.036, 0.004], [0.028, 0.095], [0.026, 0.1], [0, 0.1]], clear, 16)
   F.lathe(u, v, z, [[0.0345, 0], [0.037, 0.003], [0.0365, 0.006]], porcelain, 16)
 }
-function shelf(F, z, from = -WIDE / 2, to = WIDE / 2, d = 0.34) {
+export function shelf(F, z, from = -WIDE / 2, to = WIDE / 2, d = 0.34) {
   F.box((from + to) / 2, 0.08 + d / 2, z, to - from, d, 0.042, oak)
   F.box((from + to) / 2, 0.085 + d, z, to - from, 0.008, 0.042, brass)
   const n = Math.max(2, Math.round((to - from) / 1.3) + 1)
@@ -107,9 +108,9 @@ function shelf(F, z, from = -WIDE / 2, to = WIDE / 2, d = 0.34) {
   })
 }
 // Counter, cupboards and glazed taupe tile for one stretch of the wall.
-function run(y, units, { sink } = {}) {
-  const F = at(40.375, y, -pi / 2),
-    w = WIDE / units.length
+const run = (y, units, options) => fitted(at(53.925, y, pi / 2), units, options)
+export function fitted(F, units, { sink } = {}) {
+  const w = WIDE / units.length
   F.solid(0, 0.33, WIDE, 0.68)
   F.box(0, 0.3, 0.06, WIDE - 0.02, 0.5, 0.12, bronze)
   units.forEach((unit, i) => {
@@ -151,13 +152,13 @@ const under = (F, z, power = 0.6) => {
   F.box(0, 0.36, z - 0.026, WIDE - 0.1, 0.02, 0.012, glow)
   for (const u of [-1.4, -0.47, 0.47, 1.4]) F.light(u, 0.4, z - 0.1, power, 1.5)
 }
-function basket(F, u, v, z, w, d, h, fill) {
+export function basket(F, u, v, z, w, d, h, fill) {
   F.box(u, v, z + h / 2, w, d, h, wicker)
   F.box(u, v, z + h, w + 0.02, d + 0.02, 0.025, shade(wicker, 0.9))
   if (fill) folded(F, u, v, z + h + 0.01, 2, { w: w * 0.8, d: d * 0.8, cols: [linen, leaf] })
 }
 // Pre-rinse tap: a brass column with a coiled hose and a spray head on a hook.
-function sprayTap(F, u, v = 0.1) {
+export function sprayTap(F, u, v = 0.1) {
   F.cord([[u, v, TOP], [u, v, 1.5]], 0.013, brass, 12)
   const coil = []
   times(150, (i) => {
@@ -247,7 +248,7 @@ function caddy(F, u, v, z, c) {
 }
 // Rolling trolley in oak and brass with rubber-tired wheels.
 function trolley(y, dress) {
-  const F = at(40.72, y, -pi / 2)
+  const F = at(53.6, y, pi / 2)
   F.solid(0, 0, 0.9, 0.52)
   for (const s of sides)
     for (const t of sides) {
@@ -348,24 +349,23 @@ function teaStock() {
   basket(F, 1.7, 0.35, TOP, 0.42, 0.34, 0.16, true)
 }
 
-export function scullery() {
+export function scullery(daylight) {
   reseed(77120931)
-  // The door to the Welcome Gallery disappears into its paneling. On this side it is a plain leaf
-  // with a brass kick plate and push plate. An open leaf screens the other end.
-  hiddenDoor(at(41.2, 33.9), 0, 0.075, { field: material('e5dac6', 6), pull: true, head: 3.22 })
-  const D = at(41.2, 33.9, pi)
-  D.box(0, 0.085, 1.22, 1.16, 0.02, 2.44, material('f0eee4', 16))
-  D.box(0, 0.1, 1.17, 1.02, 0.02, 2.32, shade(material('f0eee4', 16), 0.96))
-  D.box(0, 0.112, 0.14, 0.94, 0.004, 0.2, material('cbb584', 3))
-  D.box(0.4, 0.112, 1.15, 0.09, 0.004, 0.32, material('cbb584', 3))
-  staffDoor(41.2, 8.9, 1.35, 0, 2.45)
-  // Taupe paint over the stone that belongs to the Caldarium on the other side of this wall.
-  at(40.375, 19.9, -pi / 2).box(0, 0.004, 1.95, 13.4, 0.008, 3.9, material('ddd1c0', 6))
+  // One end is open to the Bistro kitchen. A panelled leaf screens the other from the Rear Gallery.
+  staffDoor(53.1, 8.9, 1.35, 0, 2.45)
+  // Arched windows over the trolleys, on the outside wall.
+  for (const y of [14.6, 21.1, 27.77]) {
+    const W = at(53.925, y, pi / 2)
+    feature(W, 'gap', 0, 0, 1.3, 1.1, 2.75)
+    archWindow(W, daylight, { half: 0.5, base: 1.22, spring: 2.1, rise: 0.5 })
+    W.box(0, 0.075, 1.17, 1.2, 0.15, 0.045, material('f0eee4', 16))
+    W.light(0, 0.6, 1.9, 2.6, 4.6, 1)
+  }
   clearing()
   washing()
   holding()
   teaStock()
-  trolley(27.1, (F) => {
+  trolley(27.77, (F) => {
     busTub(F, -0.2, 0, 0.876)
     plates(F, 0.24, 0, 0.876, 6, 0.11)
     basket(F, 0, 0, 0.236, 0.7, 0.4, 0.3, true)

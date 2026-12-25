@@ -455,7 +455,7 @@ if(style==23){
  vec3 stoneTint=vec3(.970,.963,.948)-cloud*vec3(.03,.03,.028)-wash*vec3(.105,.105,.10)-vein*vec3(.20,.215,.24)-fine*vec3(.09,.115,.15);
  c=stoneTint*(.30+.76*lit);
  // In the Salon the marble is a creamy white, matched to the ceiling and the millwork.
- if(p.x>42.1&&p.y>21.5&&p.y<33.9)c*=vec3(1.,.972,.905);
+ if(p.x>40.3&&p.x<52.2&&p.y>21.5&&p.y<33.9)c*=vec3(1.,.972,.905);
  vec3 r=2.*dot(v,n)*n-v;
  float fresnel=.045+.62*pow(clamp(1.-abs(dot(n,v)),0.,1.),4.);
  vec3 room=vec3(.90,.89,.87);
@@ -502,7 +502,7 @@ if(style==7){
 }
 if(style==10){
  // The pictures are 2 m wide and sit on even marks, except over the Concierge desk and in the Longevity Studio.
- float along=q.x+((p.y>35.5&&p.x>25.9&&p.x<28.1)?1.:(p.x>7.4&&p.x<8.4&&p.y>12.9&&p.y<16.)?-.44:0.);
+ float along=q.x+((p.y>35.5&&p.x>25.9&&p.x<28.1)?1.:(p.x>7.4&&p.x<8.4&&p.y>12.9&&p.y<16.)?-.44:(p.y>35.&&p.x>45.&&p.x<47.6)?-.25:0.);
  vec2 art=vec2(.506+.485*clamp((along-2.*floor((along+1.)*.5))*.5+.5,0.,1.),.99-.48*clamp((p.z-1.55)/1.49,0.,1.));
  if(p.x>15.3&&p.x<17.4&&p.y<34.){
   // Upright pictures down the Spa Gallery: the oak or the river, each shown both ways round.
@@ -572,15 +572,15 @@ if(style==38){
 }
 if(style==12){
  // The rugs share the pattern: deep green by the Library fire, sage in the Salon, soft taupe for the games table.
- bool games=p.x<46.5,taupeRug=games;
+ bool games=p.x<44.7,taupeRug=games;
  bool salon=p.y>21.5;
- vec2 carpet=clamp(salon?vec2((p.x-42.52)/9.82,(4.85-abs(p.y-27.75))/5.7):games?(p.xy-vec2(42.6,16.35))/vec2(3.4,3.5):(p.xy-vec2(47.5,p.y<16.3?12.33:16.45))/vec2(4.85,3.82),.0,1.);
+ vec2 carpet=clamp(salon?vec2((p.x-40.72)/9.82,(4.85-abs(p.y-27.75))/5.7):games?(p.xy-vec2(40.8,16.35))/vec2(3.4,3.5):(p.xy-vec2(45.7,p.y<16.3?12.33:16.45))/vec2(4.85,3.82),.0,1.);
  vec3 weave=decor(vec2(.504,.005)+carpet*.49);
  float pile=dot(weave,vec3(.35,.45,.20));
  // The border and vines in forest and sage on a parchment field.
  if(salon){
   // In the Salon the mural carries the pattern, so the rug is a plain ribbed wool with a green border.
-  float edge=min(4.91-abs(p.x-47.43),4.85-abs(p.y-27.75));
+  float edge=min(4.91-abs(p.x-45.63),4.85-abs(p.y-27.75));
   vec2 rib=abs(fract(vec2(p.x/.018,p.y/.036+.5*floor(p.x/.018)))-.5);
   float nearby=clamp(1.9-.75/max(abs(v.z),.05),0.,1.);
   float yarn=1.-nearby*nearby*.15*max(smoothstep(.26,.5,rib.x),smoothstep(.34,.5,rib.y));

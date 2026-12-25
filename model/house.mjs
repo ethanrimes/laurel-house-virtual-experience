@@ -1,5 +1,5 @@
 import { layout } from '../public/rooms.js'
-import { restrooms, POWDER, REST } from './restrooms.mjs'
+import { restrooms, POWDER, REST, PUBLIC } from './restrooms.mjs'
 import { fitOut } from './interiors.mjs'
 import { bistro } from './bistro.mjs'
 import { kitchen } from './kitchen.mjs'
@@ -7,7 +7,7 @@ import { support } from './support.mjs'
 import { boutique, at, apart } from './boutique.mjs'
 import { gallery, CENTER } from './gallery.mjs'
 import { ironBlack, sashBars, fanBars } from './windows.mjs'
-import { concierge } from './concierge.mjs'
+import { concierge, membersDoor } from './concierge.mjs'
 import { suites, archMirror, picture } from './suites.mjs'
 import { parlors, olive, crystalRound } from './parlors.mjs'
 import { springs } from './springs.mjs'
@@ -29,6 +29,7 @@ import {
   pi,
   material,
   shade,
+  settle,
   write,
   handrail,
   leaf,
@@ -300,7 +301,7 @@ function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height
       return trim(28.3, b, z, profile)
     }
     if (fixed === 41.3 && a > 25.7 && b < 28.3) return
-    cornice(vertical, fixed, a, b, z, profile, c, height > 5 && z > 3 ? [fixed === 13.2 ? -1 : 1] : sides)
+    cornice(vertical, fixed, a, b, z, profile, c, vertical && fixed === 40.3 ? [-1] : height > 5 && z > 3 ? [fixed === 13.2 ? -1 : 1] : sides)
   }
   // Estate millwork on both faces, trimmed at the very end. See millwork.mjs.
   const frames = vertical ? [[at(fixed, 0, -pi / 2), -1], [at(fixed, 0, pi / 2), 1]] : [[at(0, fixed), 1], [at(0, fixed, pi), -1]]
@@ -308,12 +309,12 @@ function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height
   // Kitchens, the scullery and the staff rooms keep a plain base and a small crown.
   const working = (u, k) => {
     const [x, y] = vertical ? [fixed + (k ? -0.4 : 0.4), u] : [u, fixed + (k ? -0.4 : 0.4)]
-    return (x > 47.34 && y > 35.6) || (x > 35.7 && y < 7.2) || (x > 40.3 && x < 42.1 && y > 8.9 && y < 33.9)
+    return (x > 50.7 && y > 35.6) || (x > 47.34 && y > 39.9) || (x > 35.7 && y < 7.2) || (x > 52.2 && y > 8.9 && y < 35.7)
   }
   const each = (a, b, f) => {
     if (b - a <= 0.001) return
     frames.forEach(([F, m], k) => {
-      const stops = [a, ...(vertical ? [7.2, 8.9, 33.9, 35.6] : [35.7, 40.3, 42.1, 47.34]).filter((t) => t > a && t < b && working(t - 0.1, k) !== working(t + 0.1, k)), b]
+      const stops = [a, ...(vertical ? [7.2, 8.9, 35.6, 39.9] : [35.7, 47.34, 50.7, 52.2]).filter((t) => t > a && t < b && working(t - 0.1, k) !== working(t + 0.1, k)), b]
       for (let i = 1; i < stops.length; i++) f(F, m * stops[i - 1], m * stops[i], working((stops[i - 1] + stops[i]) / 2, k))
     })
   }
@@ -336,7 +337,7 @@ function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height
     ])
   else
     // The crown stops at doors that run to the ceiling.
-    for (const [a, b] of fixed === 41.3 ? [[from, 25.7], [28.3, to]] : fixed === 35.6 && !vertical ? [[from, 24.26], [25.48, 28.52], [29.74, to]] : [[from, to]])
+    for (const [a, b] of fixed === 41.3 ? [[from, 25.7], [28.3, to]] : fixed === 35.6 && !vertical ? [[from, 24.26], [25.48, 28.52], [29.74, 36.39], [37.61, to]] : [[from, to]])
       if (b > a) each(Math.max(a, from), Math.min(b, to), (F, p, q, plain) => crown(F, p, q, 0.075, field, { plain, top }))
   function span(a, b, glazed = false) {
     const len = b - a,
@@ -481,7 +482,7 @@ function shell() {
   // Doors into the Back of House are plain and square. Arches are kept for the rooms guests use.
   north(7.2, 0, 54, [[7, 1.9], [15.4], [27], [37.2, 1.5, 'square'], [REST.door, 0.95, 'square']])
   for (const x of [14, 25.7, 35.7]) east(x, 0, 7.2)
-  north(8.9, 0, 54, [[12], [16.35, 1.65], [22], [41.2, 1.35, 'square'], [50.23, 1.26]])
+  north(8.9, 0, 54, [[12], [16.35, 1.65], [22], [48.43, 1.26], [53.1, 1.35, 'square']])
   east(15.4, 8.9, 33.9, [[12], [17.9], [21], [28.1]])
   east(17.3, 8.9, 13.2, [[11]], whitePaint)
   east(17.3, 13.2, 26.6, [[16.2, 1.9], [24, 1.9]], bathStone, 4.2, false)
@@ -511,33 +512,34 @@ function shell() {
   )
   north(30.5, 17.3, 40.3, [], bathStone, 3.9, false)
   for (let i = 1; i < 5; i++) east(17.3 + i * 4.6, 26.6, 30.5, [], bathStone, 3.9, false)
-  // The Scullery runs between the spa and the social rooms, so the Salon and the Library
-  // reach the outside wall. Staff doors open from it into both.
+  // The Scullery runs along the outside wall, behind the Library and the Salon, and past the end
+  // of the Welcome Gallery straight into the back of the Bistro. Staff doors open into both rooms.
   east(40.3, 8.9, 13.2, [], cream)
   east(40.3, 13.2, 26.6, [], bathStone, 4.3, false)
   east(40.3, 26.6, 33.9, [], cream)
-  east(42.1, 8.9, 33.9, [[19.9, 1.4], [32.2]])
-  north(11.1, 42.1, 54, [[48.05, 1.8]])
-  north(21.5, 42.1, 54, [[48.05, 3.5]])
-  north(33.9, 0, 54, [
+  east(52.2, 8.9, 35.6, [[20.3, 1.2], [32.2]])
+  north(11.1, 40.3, 52.2, [[46.25, 1.8]])
+  north(21.5, 40.3, 52.2, [[46.25, 3.5]])
+  north(33.9, 0, 52.2, [
     [16.35, 1.6],
     [28.8, 1.65],
     ...POWDER.map((x) => [x, 0.95, 'square']),
-    [48.05, 2.2],
+    [46.25, 2.2],
   ])
   north(35.6, 0, 54, [
     [12],
     [24.87, 1, 'members'],
     [29.13, 1, 'members'],
-    [37],
-    [53.1, 1.25],
+    [37, 1, 'members'],
+    [53.1, 1.35, 'square'],
   ])
   for (const room of layout) {
     const { x, y, w, h, id } = room
+    if (id === 30) continue // The public restrooms are drawn inside the Bistro's back rooms.
     if (id === 3) {
       inPlace(() => {
-        box(27, CENTER, -0.085, 54, 2.6, 0.16, material('f2dcb9', 8), 0, 0, 0.19)
-        box(27, CENTER, 3.98, 54, 2.6, 0.2, whitePaint)
+        box(26.1, CENTER, -0.085, 52.2, 2.6, 0.16, material('f2dcb9', 8), 0, 0, 0.19)
+        box(26.1, CENTER, 3.98, 52.2, 2.6, 0.2, whitePaint)
         finalPositions(() => apart(() => gallery({ daylight })))
       })
       continue
@@ -583,7 +585,7 @@ function shell() {
           if (j) light(cx, 39.6, 3.1, 1.5, 4.6)
           else if (i) crystalRound(27, 37.4, 2.78, 1.1)
         } else if (id === 1) return // Recessed lights in every coffer. See coffers.mjs.
-        else if (id === 2 && cx < 47) return // Brass domes hang here, set out with the tables.
+        else if (id === 2) return // Lit with the tables, the kitchen and the restrooms.
         else if ([2, 9, 16, 17, 19].includes(id)) pendant(cx, cy, 2.92, 3.88, id === 17 ? 0.54 : 0.31)
         else if ([7, 22, 23, 24].includes(id)) {
           light(cx, cy, 3.4, 1.35, 5)
@@ -745,9 +747,16 @@ function arrival() {
   for (const s of [-1, 1]) picture(at(18.98, 35.6), s * 0.36, 0.078, 2.52, 0.54, 0.76)
   reseed(1527285636)
   bistro({ daylight })
+  // Members reach the Bistro from the Welcome Gallery through the same door as at the desk.
+  apart(() => membersDoor(37, 1, true))
   reseed(1541844536)
-  // The kitchen door sits to one side, leaving the end wall for the arched mirror.
-  east(47.34, 35.6, 41.3, [[36.84, 1.2]], cream)
+  // Behind the counter: the public restrooms through the arch, and a small kitchen that opens
+  // to the staff side of the counter at one end and to the Scullery at the other.
+  east(47.34, 35.6, 41.3, [[36.84, 1.2], [40.6, 0.84, 'members']], cream)
+  east(50.7, 35.6, 39.9, [], cream)
+  north(39.9, 47.34, 50.7, [], cream)
+  north(PUBLIC.y0, 47.34, 50.7, PUBLIC.doors.map((x) => [x, 0.95, 'square']), whitePaint)
+  east(PUBLIC.mid, PUBLIC.y0, 39.9, [], whitePaint)
   apart(kitchen)
 }
 
@@ -779,9 +788,9 @@ function tea(x, y, z) {
 function club() {
   apart(() => parlors({ art, daylight }))
   reseed(1277632286)
-  for (const x of [44.98, 51.14]) east(x, 8.9, 11.1, [[10, 1.16]])
-  table(47.5, 9.64, 0.76, 2.7, 0.64, material('e2caa6', 2))
-  for (const x of [43.56, 52.5]) {
+  for (const x of [43.18, 49.34]) east(x, 8.9, 11.1, [[10, 1.16]])
+  table(45.7, 9.64, 0.76, 2.7, 0.64, material('e2caa6', 2))
+  for (const x of [41.76, 50.7]) {
     table(x, 9.34, 0.73, 1.66, 0.46, material('e2caa6', 2))
   }
 }
@@ -895,4 +904,5 @@ paperWalls()
 whitenWalls()
 if (process.env.COUNT) console.log('after trim', tally(), 'mixed faces', mixed().filter(([p]) => { const [x, y] = p.split(',').map(Number); return x > 0.05 && x < 53.95 && y > 0.05 && y < 41.25 }).slice(0, 40).join(' | '))
 for (const p of problems) console.log(p)
+settle()
 write()

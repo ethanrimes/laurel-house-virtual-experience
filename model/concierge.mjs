@@ -244,7 +244,7 @@ function desk(cx, cy) {
 // The way into the members' rooms: a painted door to the ceiling on each side of the desk,
 // with divided lights above a moulded panel and warm brass hardware. The doors are drawn
 // closed, and visitors to the tour walk straight through them.
-function membersDoor(x, hinge) {
+export function membersDoor(x, hinge, curtained = false) {
   const F = at(x, 35.6),
     half = 0.5,
     top = 3.88
@@ -284,6 +284,17 @@ function membersDoor(x, hinge) {
   F.box(0, 0, (mid1 + head) / 2, 0.026, 0.042, head - mid1, white)
   for (let i = 1; i < rows; i++) F.box(0, 0, mid1 + ((head - mid1) * i) / rows, inner, 0.042, 0.026, white)
   F.sheet(3, 9, (i, j) => [(i - 0.5) * inner, 0, mid1 + (head - mid1) * j], clear, () => [0, 1, 0])
+  // Behind the glass, a gathered linen panel on a brass rod at top and bottom keeps the hall private.
+  if (curtained) {
+    const [lo, hi] = [mid1, head]
+    for (const t of sides)
+      F.sheet(120, 1, (i, j) => [(i - 0.5) * (inner - 0.01), 0.0095 + t * 0.0012 + 0.005 * Math.sin(i * 40 * pi), lo + (hi - lo) * j], material('f1eadb', 6), (i) => {
+        const slope = 0.005 * 40 * pi * Math.cos(i * 40 * pi) / (inner - 0.01),
+          k = t / Math.hypot(slope, 1)
+        return [-slope * k, k, 0]
+      })
+    for (const z of [lo + 0.025, hi - 0.025]) F.box(0, 0.0165, z, inner, 0.005, 0.008, brass)
+  }
   // Lever on a long backplate, ball-tipped hinges and a kick plate, all in brass.
   const lever = -hinge * (w / 2 - 0.052)
   for (const t of sides) {

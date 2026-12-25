@@ -197,8 +197,6 @@ function tree(x, y, k = 1) {
     })
   })
 }
-// Where the Bistro's wood floor gives way to tile.
-const TILE = 42.72
 const rearBays = [2, 5.3, 8.6, 11.9, 16, 19.7, 23.4, 27.6, 30.75, 33.9, 38.5, 44.52]
 const streetBays = [2, 5.4, 8.8, 12.2, 15.6, 19, 22.1, 27, 32, 35.5, 39, 42.5, 45.87]
 function windowBay(x, y, width, dir, thermal = false, bar = false) {
@@ -561,11 +559,14 @@ function shell() {
       0,
       0.19,
     )
-    // Green and white tile around the Bistro's counter and through its kitchen.
+    // Green and white tile runs through the whole Bistro and its kitchen, inside one dark green
+    // border with a fine brass line where it meets the Concierge's oak.
     if (id === 2) {
-      box((TILE + x + w) / 2, y + h / 2, 0.003, x + w - TILE, h, 0.006, material('f8f5ef', 53))
-      box(TILE + 0.06, y + h / 2, 0.0045, 0.12, h, 0.007, material('435030'))
-      box(TILE, y + h / 2, 0.005, 0.012, h, 0.008, material('cbb584', 3))
+      box(x + w / 2, y + h / 2, 0.003, w, h, 0.006, material('f8f5ef', 53))
+      const [a, b, c, d] = [x + 0.16, x + w - 0.08, y + 0.13, y + h - 0.13]
+      for (const v of [c + 0.06, d - 0.06]) box((a + b) / 2, v, 0.0045, b - a, 0.12, 0.007, material('435030'))
+      box(a + 0.06, (c + d) / 2, 0.0049, 0.12, d - c, 0.007, material('435030'))
+      box(x + 0.02, (c + d) / 2, 0.005, 0.012, d - c, 0.008, material('cbb584', 3))
     }
     if (id === 15) continue
     // The gathering rooms have coffers, drawn in coffers.mjs, under a higher ceiling.

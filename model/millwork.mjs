@@ -459,10 +459,10 @@ export function trimWalls() {
 }
 
 // ---- Hall runners ----
-const weave = material('5d6a4c', 28),
-  border = material('b7c19f', 6),
+const weave = material('eee6d4', 28),
+  border = material('959d80', 6),
   piping = material('cbb584', 6)
-// A flat-woven runner: dark green herringbone, a light green border and one fine gold line.
+// A flat-woven runner: small sage herringbone, a green border and one fine gold line.
 export function runner(F, u, v, w, d) {
   F.box(u, v, 0.006, w, d, 0.012, border)
   F.box(u, v, 0.0066, w - 0.2, d - 0.2, 0.0125, piping)

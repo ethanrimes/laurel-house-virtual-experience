@@ -198,6 +198,7 @@ function tree(x, y, k = 1) {
     })
   })
 }
+const DEEP = 0.235
 const rearBays = [2, 5.3, 8.6, 11.9, 16, 19.7, 23.4, 27.6, 30.75, 33.9, 38.5, 44.52]
 const streetBays = [2, 5.4, 8.8, 12.2, 15.6, 19, 22.1, 27, 32, 35.5, 39, 42.5, 45.87]
 function windowBay(x, y, width, dir, thermal = false, bar = false) {
@@ -207,27 +208,37 @@ function windowBay(x, y, width, dir, thermal = false, bar = false) {
   const spring = thermal ? 3.52 : 2.272
   const rise = thermal ? 1.322 : 1.023
   const h = spring - sill
-  const glass = y + dir * 0.032
-  const sash = ironBlack
-  box(x, glass - dir * 0.011, (sill + spring) / 2, width, 0.022, h, daylight)
-  fanlight(x, glass, spring, r, rise, daylight)
-  // A slim black frame in a white casing with a small outer bead, all carried round the arch.
-  for (const [inset, thickness, depth, offset, c] of [
-    [-0.012, 0.027, 0.086, 0.032, sash],
-    [0.015, 0.069, 0.15, 0.03, whitePaint],
-    [0.082, 0.022, 0.17, 0.04, whitePaint],
-  ]) {
-    const v = y + dir * offset
-    vault(x, v, spring, depth, rise + inset, r + inset, thickness, c, false)
-    for (const s of sides)
-      box(x + s * (r + inset + thickness / 2), v, (sill + spring) / 2, thickness, depth, h, c)
+  // The window sits deep in the wall, nine inches behind its face, with plain plaster returns
+  // and no casing. y is the middle of the wall.
+  const turn = dir > 0 ? 0 : pi,
+    W = at(x, y, turn),
+    F = at(x, y - dir * DEEP, turn),
+    face = 0.0765,
+    glass = 0.032 - DEEP,
+    curve = (i, k = 0) => [-Math.cos(i * pi) * (r + k), spring + Math.sin(i * pi) * (rise + k)]
+  W.sheet(6, 6, (i, j) => [(i - 0.5) * width, glass, sill + h * j], daylight, () => [0, 1, 0])
+  W.sheet(40, 2, (i, j) => { const [u, z] = curve(i); return [u * j, glass, spring + (z - spring) * j] }, daylight, () => [0, 1, 0])
+  // The returns, and the face of the wall cut to the curve above them.
+  for (const s of sides) {
+    W.sheet(3, 8, (i, j) => [s * (r - 0.003), glass + (face + 0.001 - glass) * i, sill - 0.04 + (h + 0.04) * j], whitePaint, () => [-s, 0, 0])
+    W.sheet(1, 12, (i, j) => [s * (r - 0.003 + 0.015 * i), face + 0.001, sill - 0.04 + (3.7 - sill + 0.04) * j], taupe, () => [0, 1, 0])
   }
-  const F = at(x, y, dir > 0 ? 0 : pi)
-  sashBars(F, r, sill, spring)
-  fanBars(F, r, spring, rise)
-  box(x, y + dir * 0.036, sill - 0.05, width + 0.266, 0.218, 0.068, whiteStone)
-  box(x, y + dir * 0.009, sill - 0.107, width + 0.159, 0.158, 0.053, whitePaint)
-  light(x, y + dir * 0.42, 2.3, 8.7, 6.8, 1)
+  W.sheet(48, 3, (i, j) => { const [u, z] = curve(i, -0.003); return [u, glass + (face + 0.001 - glass) * j, z] }, whitePaint, (i) => {
+    const [a, b] = [Math.cos(i * pi) / r, -Math.sin(i * pi) / rise], m = Math.hypot(a, b)
+    return [a / m, 0, b / m]
+  })
+  W.sheet(48, 5, (i, j) => { const [u, z] = curve(i, -0.003); return [u, face + 0.001, z + (spring + rise + 0.03 - z) * j] }, taupe, () => [0, 1, 0])
+  // A slim black frame against the returns.
+  vault(x, y - dir * (DEEP - 0.062), spring, 0.05, rise - 0.03, r - 0.03, 0.028, ironBlack, false)
+  for (const s of sides) box(x + s * (r - 0.016), y - dir * (DEEP - 0.062), (sill + spring) / 2, 0.028, 0.05, h, ironBlack)
+  sashBars(F, r - 0.02, sill, spring)
+  fanBars(F, r - 0.02, spring, rise - 0.02)
+  // A stone sill between the returns, just proud of the wall.
+  W.box(0, (glass + 0.1) / 2, sill - 0.03, width - 0.004, 0.1 - glass, 0.06, whiteStone)
+  // A plain white band joins the sill to the chair rail in the Boutique.
+  if (bar && x < 25) W.box(0, face + 0.004, sill - 0.1, width + 0.02, 0.012, 0.09, whitePaint)
+  // Daylight comes from the opening itself, so it grazes the wall around the window.
+  light(x, y + dir * 0.2, 2.3, 9.2, 6.8, 1)
 }
 // Arched clear glass between two rooms: the street window again, with the same panes,
 // sash, fan and arch. The lowest row of panes gives way to panelling behind the seats.
@@ -314,6 +325,8 @@ function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height
   const each = (a, b, f) => {
     if (b - a <= 0.001) return
     frames.forEach(([F, m], k) => {
+      // Nothing is trimmed on the street or garden side of the outside walls.
+      if (!vertical && ((fixed === 41.3 && !k) || (fixed === 0 && k))) return
       const stops = [a, ...(vertical ? [7.2, 8.9, 35.6, 39.9] : [35.7, 47.34, 50.7, 52.2]).filter((t) => t > a && t < b && working(t - 0.1, k) !== working(t + 0.1, k)), b]
       for (let i = 1; i < stops.length; i++) f(F, m * stops[i - 1], m * stops[i], working((stops[i - 1] + stops[i]) / 2, k))
     })
@@ -339,7 +352,8 @@ function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height
     // The crown stops at doors that run to the ceiling.
     for (const [a, b] of fixed === 41.3 ? [[from, 25.7], [28.3, to]] : fixed === 35.6 && !vertical ? [[from, 24.26], [25.48, 28.52], [29.74, 36.39], [37.61, to]] : [[from, to]])
       if (b > a) each(Math.max(a, from), Math.min(b, to), (F, p, q, plain) => crown(F, p, q, 0.075, field, { plain, top }))
-  function span(a, b, glazed = false) {
+  // sill: the height of a window set into this length of wall. Its opening is drawn in windowBay.
+  function span(a, b, glazed = false, sill = 0) {
     const len = b - a,
       u = (a + b) / 2
     if (len <= 0.001) return
@@ -352,7 +366,13 @@ function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height
       transom(c, fixed, w)
       done = n
     }
-    part((done + b) / 2, height / 2, b - done, 0.15, height, field)
+    if (sill) {
+      const top = 3.295
+      part(u, (sill - 0.03) / 2, len, 0.15, sill - 0.03, field)
+      part(u, (top + height) / 2, len, 0.15, height - top, field)
+      const [F, m] = frames[fixed === 0 ? 0 : 1]
+      for (const [z0, z1] of [[0.2, sill - 0.03], [top, 3.7]]) F.sheet(Math.ceil(len / 0.3), Math.ceil((z1 - z0) / 0.3), (i, j) => [m * (a + len * i), 0.0765, z0 + (z1 - z0) * j], field, () => [0, 1, 0])
+    } else part((done + b) / 2, height / 2, b - done, 0.15, height, field)
     if (done > a)
       // One fine skin on each face, so light falls across the wall without a seam at the glass.
       for (const [F, m] of frames) {
@@ -389,10 +409,11 @@ function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height
   let prev = from
   // Stop wall panels and chair rails at each window reveal.
   if (!vertical && (fixed === 0 || fixed === 41.3)) {
-    const half = fixed === 0 ? 1.185 : 1.255
     for (const x of fixed === 0 ? rearBays : streetBays) {
+      const doors = x === 27,
+        half = doors ? 1.255 : fixed === 0 ? 1.09 : 1.16
       span(prev, x - half)
-      span(x - half, x + half, true)
+      span(x - half, x + half, true, doors ? 0 : fixed === 0 ? 0.395 : 1.13)
       prev = x + half
     }
   }
@@ -561,13 +582,14 @@ function shell() {
       0,
       0.19,
     )
-    // Green and white tile runs through the whole Bistro and its kitchen, inside one dark green
-    // border with a fine brass line where it meets the Concierge's oak.
+    // Penny rounds in soft white and three greens run through the whole Bistro and its kitchen,
+    // inside one dark green border with a fine brass line where it meets the Concierge's oak.
     if (id === 2) {
-      box(x + w / 2, y + h / 2, 0.003, w, h, 0.006, material('f8f5ef', 53))
-      const [a, b, c, d] = [x + 0.16, x + w - 0.08, y + 0.13, y + h - 0.13]
-      for (const v of [c + 0.06, d - 0.06]) box((a + b) / 2, v, 0.0045, b - a, 0.12, 0.007, material('435030'))
-      box(a + 0.06, (c + d) / 2, 0.0049, 0.12, d - c, 0.007, material('435030'))
+      box(x + w / 2, y + h / 2, 0.003, w, h, 0.006, material('f8f5ef', 57))
+      const [a, b, c, d] = [x + 0.16, x + w - 0.08, y + 0.13, y + h - 0.13],
+        deep = material('6b8a62', 46)
+      for (const v of [c + 0.06, d - 0.06]) box((a + b) / 2, v, 0.0045, b - a, 0.12, 0.007, deep)
+      box(a + 0.06, (c + d) / 2, 0.0049, 0.12, d - c, 0.007, deep)
       box(x + 0.02, (c + d) / 2, 0.005, 0.012, d - c, 0.008, material('cbb584', 3))
     }
     if (id === 15) continue
@@ -607,8 +629,8 @@ function shell() {
       }
     }
   }
-  for (const x of rearBays) windowBay(x, 0.125, 2.18, 1)
-  for (const x of streetBays) if (x !== 27) windowBay(x, 41.17, 2.32, -1, false, true)
+  for (const x of rearBays) windowBay(x, 0, 2.18, 1)
+  for (const x of streetBays) if (x !== 27) windowBay(x, 41.3, 2.32, -1, false, true)
 }
 
 function cushion(x, y, z, w, d, h, c) {

@@ -313,7 +313,9 @@ export const hallPaint = material('e8ddc9', 6)
 // The color inside the wide panels: a warm straw in the hallways, taupe in the rooms.
 const hallField = material('e5dac6', 6),
   roomField = material('dfd3c1', 6),
-  suiteField = material('b3bd9b', 6)
+  suiteField = material('b3bd9b', 6),
+  // The Bistro's wide panels: a soft sage, from the palest green in its floor.
+  bistroField = material('bcc6a8', 6)
 export function whitenWalls() {
   // Runs on one wall face join across its doorways, so the wall over each arch is white too.
   const faces = new Map()
@@ -365,7 +367,7 @@ const onFeature = (x, y) => FEATURES.some(([a, b, c, d]) => x > a && x < c && y 
 export function paperWalls() {
   repaint(taupe, greenDamask, inConcierge)
   // The Bistro is panelled, not papered.
-  repaint(taupe, whiteTrim, (x, y) => inFront(x, y) && x > 30)
+  repaint(taupe, whiteTrim, (x, y) => y > 35.6 && x > 30)
   repaint(taupe, softDamask, inFront)
   for (const col of [taupe, cream]) repaint(col, softDamask, onFeature)
 }
@@ -441,7 +443,7 @@ export function trimWalls() {
       const low_ = list.some((f) => f.kind === 'cap'),
         head = low_ ? 2.72 : hall ? 3.22 : 3.27,
         // The Rear Gallery is papered inside its panels, so its white millwork frames the pattern.
-        inside = inSuite(cx, cy) ? suiteField : hall && cy < 8.9 && cy > 7.2 ? greenDamask : hall ? hallField : paint === col ? null : roomField
+        inside = inSuite(cx, cy) ? suiteField : cy > 35.6 && cx > 30 ? bistroField : hall && cy < 8.9 && cy > 7.2 ? greenDamask : hall ? hallField : paint === col ? null : roomField
       if (low_) sweep(F, a, b, 2.765, face, [[0, 0], [0, 0.014], [0.012, 0.022], [0.026, 0.022], [0.036, 0.01], [0.04, 0]], paint)
       for (const [m, n, wide] of panels) {
         const paper = r.paper && softDamask

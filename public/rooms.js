@@ -34,7 +34,7 @@ export const layout = [
     33.3,
     38.45,
     90,
-    'A neighborhood bistro with forty seats for coffee, a light lunch and afternoon tea, on a floor of green and white tile. Look for the menu in its brass-edged arch, the pastry counter, velvet banquettes, and a marble bar along the garden windows. A small kitchen for salads, sandwiches and warm rolls sits behind the counter.',
+    'A neighborhood bistro with forty seats for coffee, a light lunch and afternoon tea, on a floor of penny mosaic tile in soft white and three greens. Look for the menu in its brass-edged arch, the pastry counter, velvet banquettes, and a marble bar along the garden windows. A small kitchen for salads, sandwiches and warm rolls sits behind the counter.',
   ],
   [
     'Welcome Gallery',

@@ -331,6 +331,41 @@ if(style==56){
  c*=1.+nearby*(.15*(loop-.5)-.20*f.y*f.y*4.-.05*smoothstep(.34,.5,f.x)+.06);
  c*=1.+(.4+.6*nearby)*(.07*(yarn-.5)+.09*(slub-.5));
 }
+// A mosaic of penny rounds: about half soft white, the rest pale sage, leaf and deep green, on white grout.
+if(style==57){
+ vec2 g=q/.030;
+ vec2 m=vec2(g.x,g.y/1.7320508);
+ vec2 cella=floor(m);
+ vec2 cellb=floor(m+.5)+vec2(.37,.61);
+ vec2 fa=(m-cella-.5)*vec2(1.,1.7320508);
+ vec2 fb=(m+.5-floor(m+.5)-.5)*vec2(1.,1.7320508);
+ bool first=dot(fa,fa)<dot(fb,fb);
+ vec2 f=first?fa:fb;
+ vec2 id=first?cella:cellb;
+ float each=fract(sin(dot(id,vec2(12.9,78.2)))*4375.85);
+ float tone=fract(sin(dot(id,vec2(39.3,11.1)))*2718.28);
+ float cloud=sin(q.x*61.+tone*6.+1.7*sin(q.y*83.+each*9.))*.5+.5;
+ float r=length(f);
+ vec3 round=vec3(1.02,1.01,.985)*(.93+.10*tone);
+ if(each>.50)round=vec3(.66,.72,.585)*(.92+.16*tone);
+ if(each>.68)round=vec3(.40,.485,.315)*(.86+.28*tone);
+ if(each>.88)round=vec3(.190,.255,.150)*(.86+.34*tone);
+ round*=each>.50?.93+.15*cloud:.98+.03*cloud;
+ round*=1.03-.16*r*r*2.;
+ vec3 tiles=mix(round,vec3(.94,.93,.89),smoothstep(.445,.480,r));
+ // Far off the rounds blend into small irregular clusters of green and white.
+ vec2 w=q/vec2(.075,.12);
+ vec2 wi=floor(w);
+ vec2 wf=fract(w);
+ wf=wf*wf*(3.-2.*wf);
+ float w00=fract(sin(dot(wi,vec2(12.9,78.2)))*4375.85);
+ float w10=fract(sin(dot(wi+vec2(1.,0.),vec2(12.9,78.2)))*4375.85);
+ float w01=fract(sin(dot(wi+vec2(0.,1.),vec2(12.9,78.2)))*4375.85);
+ float w11=fract(sin(dot(wi+vec2(1.,1.),vec2(12.9,78.2)))*4375.85);
+ float cluster=mix(mix(w00,w10,wf.x),mix(w01,w11,wf.x),wf.y)-.5;
+ float nearby=clamp(1.60-.22/max(abs(v.z),.05),0.,1.);
+ c*=mix(vec3(.735,.758,.680)*(1.+vec3(.34,.24,.38)*cluster),tiles,nearby)*(1.+.25*rim);
+}
 // White, sage and dark green lozenges laid as tumbling blocks, for the Bistro floor.
 if(style==53){
  float side=.072;

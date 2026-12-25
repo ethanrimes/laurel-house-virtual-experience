@@ -244,7 +244,8 @@ function publicRoom(s) {
   leaf(s < 0 ? a + 0.17 : b - 0.17, y0 + 0.12, 0.93, pi / 2)
   const c = back(mid + s * 0.06)
   toilet(B, c, FACE + 0.02)
-  stack(B, c, FACE + 0.002, { z: 1.52, reach: 0.72 })
+  // The room is too narrow for lamps beside the prints; the basin and the ceiling light it.
+  stack(B, c, FACE + 0.002, { z: 1.52, lamps: false })
   grabBar(B, c - 0.4, c + 0.4, 0.98)
   grabBar(O, o(39.4) - 0.4, o(39.4) + 0.4, 0.86)
   roll(I, q(39.26), FACE)

@@ -1032,7 +1032,7 @@ const greenware = material('f7f5ee', 29)
 function mural(F, c, half, v) {
   const ground = material('ebe5d3', 6),
     leafy = ['5c6b45', '7f8f64', 'a3ad85', '46543a', 'c3c9a4'].map((h) => material(h, 6)),
-    petals = ['faf5e6', 'e6cdb8', 'f3ead4'].map((h) => material(h, 6)),
+    petals = ['faf5e6', 'eedfb4', 'f3ead4'].map((h) => material(h, 6)),
     [base, spring, rise, wide, top] = [1.43, 2.5, 0.52, 0.5, 3.6]
   F.sheet(18, 26, (i, j) => [c + (i - 0.5) * 2 * half, v, base + (top - base) * j], ground, () => [0, 1, 0])
   let layer = 0

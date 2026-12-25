@@ -9,6 +9,7 @@ const glow = material('ffe9c4', 4),
   ember = material('ffd9a0', 4),
   brass = material('cbb584', 3),
   agedBrass = material('a58c60', 3),
+  polished = material('f3dca0', 3),
   wax = material('fffaf0'),
   clear = material('ffffff', 22)
 
@@ -61,22 +62,35 @@ export function underglow(F, u, v, z, w, { along = false, power = 0.24, radius =
   })
 }
 // A glazed brass lantern with a pillar candle.
-export function lantern(F, u, v, z = 0, k = 1, blocks = false, metal = brass) {
+// Rounded posts and rails and a curved roof, so the brass catches the light from every side.
+export function lantern(F, u, v, z = 0, k = 1, blocks = false, metal = polished) {
   const w = 0.27 * k,
-    h = 0.44 * k
+    h = 0.44 * k,
+    r = 0.0095 * k
   if (blocks) F.solid(u, v, w, w)
-  F.box(u, v, z + 0.012 * k, w + 0.03 * k, w + 0.03 * k, 0.024 * k, metal)
-  F.box(u, v, z + h, w + 0.03 * k, w + 0.03 * k, 0.02 * k, metal)
-  F.box(u, v, z + h + 0.025 * k, w * 0.6, w * 0.6, 0.03 * k, metal)
-  for (const s of sides)
-    for (const t of sides) {
-      F.box(u + (s * w) / 2, v + (t * w) / 2, z + h / 2, 0.015 * k, 0.015 * k, h, metal)
+  F.box(u, v, z + 0.012 * k, w + 0.012 * k, w + 0.012 * k, 0.022 * k, metal)
+  const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([s, t]) => [u + (s * w) / 2, v + (t * w) / 2])
+  corners.forEach(([x, y], i) => {
+    const [a, b] = corners[(i + 1) % 4]
+    F.cord([[x, y, z + 0.012 * k], [x, y, z + h]], r, metal, 12)
+    for (const [q, thick] of [[z + 0.02 * k, 1.5], [z + h, 1.5]]) {
+      F.cord([[x, y, q], [a, b, q]], r * thick, metal, 12)
+      F.ball(x, y, q, r * thick * 1.12, r * thick * 1.12, r * thick * 1.12, metal, 12)
     }
+  })
+  const wide = (j) => (w / 2 + r) * (1 - 0.72 * Math.sin((j * pi) / 2)),
+    lean = (j) => pi * (0.44 - 0.3 * j)
+  for (const s of sides) {
+    const roof = (i, j) => [(i - 0.5) * 2 * wide(j), s * wide(j), z + h + 0.008 * k + 0.085 * k * (1 - Math.cos((j * pi) / 2))]
+    F.sheet(1, 10, (i, j) => { const [a, b, q] = roof(i, j); return [u + a, v + b, q] }, metal, (i, j) => [0, s * Math.cos(lean(j)), Math.sin(lean(j))])
+    F.sheet(1, 10, (i, j) => { const [a, b, q] = roof(i, j); return [u + b, v + a, q] }, metal, (i, j) => [s * Math.cos(lean(j)), 0, Math.sin(lean(j))])
+  }
+  F.lathe(u, v, z + h + 0.085 * k, [[0.052 * k, 0], [0.056 * k, 0.008 * k], [0.044 * k, 0.018 * k], [0.018 * k, 0.024 * k], [0, 0.026 * k]], metal, 20)
   for (const s of sides) {
     F.sheet(1, 1, (i, j) => [u + (i - 0.5) * w, v + (s * w) / 2, z + 0.03 * k + (h - 0.05 * k) * j], clear, () => [0, s, 0])
     F.sheet(1, 1, (i, j) => [u + (s * w) / 2, v + (i - 0.5) * w, z + 0.03 * k + (h - 0.05 * k) * j], clear, () => [s, 0, 0])
   }
-  F.cord([0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => [u + Math.cos((i / 8) * pi) * 0.07 * k, v, z + h + 0.04 * k + Math.sin((i / 8) * pi) * 0.09 * k]), 0.006 * k, brass, 8)
+  F.cord([0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => [u + Math.cos((i / 8) * pi) * 0.062 * k, v, z + h + 0.09 * k + Math.sin((i / 8) * pi) * 0.085 * k]), 0.0065 * k, metal, 10)
   F.lathe(u, v, z + 0.024 * k, [[0.05 * k, 0], [0.052 * k, 0.17 * k], [0.044 * k, 0.176 * k], [0, 0.168 * k]], material('ffe7bd', 4), 20)
   F.lathe(u, v, z + 0.2 * k, [[0.003, 0], [0.011 * k, 0.014 * k], [0.008 * k, 0.034 * k], [0, 0.065 * k]], material('fff4d8', 4), 8)
   F.light(u, v, z + h * 0.72, 0.62 * k, 1.9)

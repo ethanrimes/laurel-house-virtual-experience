@@ -766,7 +766,9 @@ function iceRoom(x) {
   for (const y of [28.55, 29.25]) robeHook(E, e(y), 1.98)
   // The planter and lantern are the same warm brass as the scoop and bowls.
   jarTree(F, -1.72, 0.62, 0.8, 1.05, brass)
-  lantern(F, 1.7, 0.6, 0, 1.2, true, material('f0d79a', 3))
+  lantern(F, 1.7, 0.6, 0, 1.2, true)
+  // A soft light in front of it, so the brass matches the planter.
+  F.light(1.35, 1.35, 1.15, 0.5, 1.5)
   for (const s of sides) wallLight(F, s * 1.72, 2.1)
   downlight(F, 0, 2.6, 1.3)
 }

@@ -521,8 +521,8 @@ function shell() {
     ...POWDER.map((x) => [x, 0.95, 'square']),
     [46.25, 2.2],
   ])
+  // The Boutique has no door here. Its guests come and go through the Concierge.
   north(35.6, 0, 54, [
-    [12],
     [24.87, 1, 'members'],
     [29.13, 1, 'members'],
     [37, 1, 'members'],
@@ -740,6 +740,8 @@ function arrival() {
   archMirror(at(2.25, 35.6), 0, 0.085, { half: 0.56, base: 0.235, spring: 2.02 })
   at(2.25, 35.6).box(0, 0.094, 0.112, 1.18, 0.05, 0.224, whitePaint)
   for (const s of [-1, 1]) picture(at(18.98, 35.6), s * 0.36, 0.078, 2.52, 0.54, 0.76)
+  // The same pair hangs between the built-ins.
+  for (const s of [-1, 1]) picture(at(12, 35.6), s * 0.38, 0.078, 1.95, 0.58, 0.82)
   reseed(1527285636)
   bistro({ daylight })
   // Members reach the Bistro from the Welcome Gallery through the same door as at the desk.

@@ -12,8 +12,8 @@ import { curtain, cloth, across, lining, front, tap, archMirror, drumSconce, gra
 const olive = material('888c78', 6),
   sagePaint = material('a3aa97', 6),
   joinery = material('797d6b', 6),
-  // The beige backs behind glass and in the arched display shelves.
-  showcase = material('e0d1b6', 6),
+  // The lighter green backs behind glass and in the arched display shelves.
+  showcase = material('b0b9a2', 6),
   ivoryWall = material('f8f4ec', 6),
   salonBeige = material('e8dbc6', 16),
   libraryGreen = material('7d816d', 6),

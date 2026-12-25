@@ -7,6 +7,14 @@ const clamp = (v, min, max) => Math.max(min, Math.min(v, max))
 const angle = (y) => ((((y + 540) % 360) + 360) % 360) - 180
 const touch = matchMedia('(pointer:coarse)').matches
 
+// The GPU offers four picture sizes at 16:10. Pick the one that fills this
+// screen, so the still picture is never stretched up from a smaller one.
+const sizes = [1440, 1920, 2560, 2880]
+function stillWidth() {
+  const needed = Math.max(innerWidth, innerHeight * 1.6) * devicePixelRatio
+  return sizes.find((w) => w >= needed && !(touch && w > 1920)) ?? (touch ? 1920 : 2880)
+}
+
 // Only one camera request in flight. A late frame never replaces a newer pose.
 function connectUnreal(onFailure) {
   const img = el('remote')
@@ -68,6 +76,8 @@ function connectUnreal(onFailure) {
       clearTimeout(deadline)
       pending = null
       next = performance.now() + 24000
+      // Moving firelight and water repeat at a pace the connection can carry.
+      rateLimit = Math.max(rateLimit, sent + 2 * (performance.now() - sent))
       releaseTimer = setTimeout(release, 10000)
       if (request !== revision) {
         URL.revokeObjectURL(link)
@@ -80,14 +90,16 @@ function connectUnreal(onFailure) {
       frameUrl = link
     }
   }
-  let rateLimit = 0
+  let rateLimit = 0,
+    sent = 0
   function send(pose, time) {
     open()
     if (socket.readyState !== 1 || time < rateLimit || pending !== null) return
     clearTimeout(releaseTimer)
     const { x, y, yaw, pitch, fov, height } = pose
     pending = revision
-    socket.send(JSON.stringify([x, y, yaw, pitch, fov, height]))
+    sent = performance.now()
+    socket.send(JSON.stringify([x, y, yaw, pitch, fov, height, stillWidth()]))
     deadline = setTimeout(onFailure, 8000)
     rateLimit = time + 175
   }
@@ -170,6 +182,25 @@ export async function start(unavailable) {
     drawn = 0,
     guideTimer,
     settled = false
+  // Start at a size any computer can walk with, then sharpen while it keeps up.
+  const full = () => Math.min(innerWidth * innerHeight * devicePixelRatio ** 2, touch ? 2000000 : 5200000)
+  const base = touch ? 560000 : 1250000
+  let detail = base,
+    ceiling = Infinity,
+    pace = 0,
+    steps = 0
+  function adapt(dt) {
+    pace += dt
+    if (++steps < 24) return
+    const average = pace / steps
+    pace = steps = 0
+    if (average < 0.019) detail = Math.max(base, Math.min(full(), ceiling, detail * 1.3))
+    else if (average > 0.024 && detail > base) {
+      // This size was too much for the visitor's computer, so stay below it.
+      detail = Math.max(base, detail / 1.3)
+      ceiling = detail
+    }
+  }
   const blocked = (x, y) =>
     obstacles.some(([l, t, r, b]) => x > l - 0.215 && x < r + 0.215 && y > t - 0.215 && y < b + 0.215)
   function clear() {
@@ -250,16 +281,18 @@ export async function start(unavailable) {
     walk(dt)
     taps.clear()
     if (dirty) {
+      if (time - drawn < 100) adapt(dt)
+      else pace = steps = 0
       changed = time
       dirty = false
-      draw(pose, time, touch ? 560000 : 1250000)
+      draw(pose, time, detail)
       drawn = time
     } else if (time - changed > 125) {
       if (
         !settled ||
-        ([15, 17, 18].includes(room.id) && time - drawn > 75 && !el('remote').classList.contains('live'))
+        ([15, 17, 18].includes(room.id) && time - drawn > 400 && !el('remote').classList.contains('live'))
       ) {
-        draw(pose, time, touch ? 1050000 : 2250000)
+        draw(pose, time, full())
         settled = true
         drawn = time
       }

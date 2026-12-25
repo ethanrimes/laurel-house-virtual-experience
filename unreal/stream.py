@@ -2,16 +2,17 @@
 import asyncio
 import json
 import math
+import os
 import time
 from pathlib import Path
 from urllib.parse import urlsplit, parse_qs
 from websockets.asyncio.server import serve
 from websockets.exceptions import ConnectionClosed
 
-cache = Path('/dev/shm')
+cache = Path(os.environ.get('LAUREL_CACHE', '/dev/shm'))
 lock = asyncio.Lock()
-origin = 'https://laurel-house-virtual-experience.vercel.app'
-limits = [(0,54),(0,41.3),(-360,360),(-80,80),(48,120),(1.04,1.75)]
+origin = os.environ.get('LAUREL_ORIGIN', 'https://laurel-house-virtual-experience.vercel.app')
+limits = [(0,54),(0,41.3),(-360,360),(-80,80),(48,120),(1.04,1.75),(1440,2880)]
 
 async def render(pose):
     async with lock:
@@ -43,7 +44,7 @@ async def handle(ws):
                 await ws.close(4009, 'Tour updated')
                 return
             pose = json.loads(message)
-            if not isinstance(pose,list) or len(pose) not in (5,6):
+            if not isinstance(pose,list) or len(pose) not in (5,6,7):
                 break
             if any(type(p) not in (float,int) or not math.isfinite(p) or p<a or p>b
                    for p,(a,b) in zip(pose,limits)):
@@ -58,7 +59,7 @@ async def handle(ws):
         return
 
 async def main():
-    async with serve(handle, '0.0.0.0', 8888, origins=[origin], compression=None,
+    async with serve(handle, '0.0.0.0', int(os.environ.get('LAUREL_PORT', 8888)), origins=[origin], compression=None,
                      max_size=180, max_queue=2, open_timeout=5) as server:
         await server.serve_forever()
 

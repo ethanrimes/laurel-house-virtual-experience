@@ -14,6 +14,10 @@
 #include "Materials/MaterialExpressionTextureObject.h"
 #include "Materials/MaterialExpressionScreenPosition.h"
 #include "Engine/Texture2D.h"
+#include "CanvasTypes.h"
+#include "CanvasItem.h"
+#include "RenderingThread.h"
+#include "TextureResource.h"
 
 IMPLEMENT_PRIMARY_GAME_MODULE(FDefaultGameModuleImpl, Laurel, "Laurel");
 
@@ -132,7 +136,7 @@ void AHouseMode::BeginPlay()
     Floor->CreateMeshSection(0,Vertices,Deck,Normals,UV,Colors,TArray<FProcMeshTangent>(),false);
     Glazing->CreateMeshSection(0,Vertices,Glass,Normals,UV,Colors,TArray<FProcMeshTangent>(),false);
     auto* Reflection=NewObject<UTextureRenderTarget2D>(this);
-    Reflection->InitCustomFormat(800,500,PF_B8G8R8A8,true);
+    Reflection->InitCustomFormat(1440,900,PF_B8G8R8A8,true);
     Reflection->UpdateResourceImmediate(true);
 #if WITH_EDITOR
     auto* Atlas=FImageUtils::ImportFileAsTexture2D(FPaths::ProjectDir() / TEXT("estate.jpg"));
@@ -149,15 +153,15 @@ void AHouseMode::BeginPlay()
     Capture->ShowFlags.SetTemporalAA(false);
     Capture->ShowFlags.SetEyeAdaptation(false);
     Capture->ShowFlags.SetFog(false);
-    Capture->PostProcessSettings.bOverride_ToneCurveAmount=true;
-    Capture->PostProcessSettings.ToneCurveAmount=0.f;
-    Capture->PostProcessSettings.bOverride_BloomIntensity=true;
-    Capture->PostProcessSettings.BloomIntensity=.23f;
-    Frame=NewObject<UTextureRenderTarget2D>(this);
-    Frame->InitCustomFormat(1440,900,PF_B8G8R8A8,true);
-    Frame->TargetGamma=2.2f;
-    Frame->UpdateResourceImmediate(true);
-    Capture->TextureTarget=Frame;
+    // The surface shader already produces the finished color. Vignette, bloom
+    // and color grading would make this picture differ from the walking view.
+    Capture->ShowFlags.SetVignette(false);
+    Capture->ShowFlags.SetBloom(false);
+    auto& Look=Capture->PostProcessSettings;
+    Look.bOverride_ToneCurveAmount=Look.bOverride_BloomIntensity=Look.bOverride_VignetteIntensity=true;
+    Look.bOverride_BlueCorrection=Look.bOverride_ExpandGamut=true;
+    Look.ToneCurveAmount=Look.BloomIntensity=Look.VignetteIntensity=Look.BlueCorrection=Look.ExpandGamut=0.f;
+    SelectFrame(1440);
     Capture->RegisterComponent();
     Mirror=NewObject<USceneCaptureComponent2D>(Model);
     Mirror->bCaptureEveryFrame=false;
@@ -171,18 +175,45 @@ void AHouseMode::BeginPlay()
     UE_LOG(LogTemp,Display,TEXT("Laurel ready with %d vertices"),Count);
 }
 
+// Draw at twice the output size and average down to smooth the edges.
+// Each picture size keeps its own pair of targets.
+void AHouseMode::SelectFrame(int32 Width)
+{
+    static const int32 Sizes[]={1440,1920,2560,2880};
+    int32 Size=Sizes[0];
+    for (int32 S : Sizes) if (Width>=S) Size=S;
+    if (Frame && Frame->SizeX==Size) return;
+    auto Find=[&](TArray<TObjectPtr<UTextureRenderTarget2D>>& Pool, int32 W, float Gamma)
+    {
+        for (auto& T : Pool) if (T->SizeX==W) return T.Get();
+        auto* T=NewObject<UTextureRenderTarget2D>(this);
+        T->Filter=TF_Bilinear;
+        T->InitCustomFormat(W,W*5/8,PF_B8G8R8A8,true);
+        T->TargetGamma=Gamma;
+        T->UpdateResourceImmediate(true);
+        Pool.Add(T);
+        return T;
+    };
+    Large=Find(LargeFrames,Size*2,2.2f);
+    Frame=Find(Frames,Size,1.f);
+    Capture->TextureTarget=Large;
+}
+
 void AHouseMode::Tick(float Dt)
 {
     Super::Tick(Dt);
     if (!Capture) return;
+    // A test copy can run beside the live one with its own exchange folder.
+    static const FString Cache=[]{ FString C=FPlatformMisc::GetEnvironmentVariable(TEXT("LAUREL_CACHE")); return C.IsEmpty() ? FString(TEXT("/dev/shm")) : C; }();
     FString Request;
-    if (!FFileHelper::LoadFileToString(Request,TEXT("/dev/shm/laurel-camera")) || Request==LastRequest) return;
+    if (!FFileHelper::LoadFileToString(Request,*(Cache / TEXT("laurel-camera"))) || Request==LastRequest) return;
     LastRequest=Request;
     TArray<FString> Params;
     const int32 Fields=Request.ParseIntoArrayWS(Params);
-    if (Fields!=6 && Fields!=7) return;
+    if (Fields<6 || Fields>8) return;
     auto Value=[&](int N){ return FCString::Atof(*Params[N]); };
-    const float Height=Fields==7 ? Value(6)*100.f : 158.f;
+    const float Height=Fields>=7 ? Value(6)*100.f : 158.f;
+    SelectFrame(Fields==8 ? FCString::Atoi(*Params[7]) : 1440);
     Capture->SetWorldLocationAndRotation(FVector(Value(1)*100,Value(2)*100,Height),FRotator(Value(4),Value(3)-90,0));
     Capture->FOVAngle=Value(5);
     if (Value(1)>16 && Value(1)<41 && Value(2)>12 && Value(2)<31)
@@ -192,14 +223,21 @@ void AHouseMode::Tick(float Dt)
         Mirror->CaptureScene();
     }
     Capture->CaptureScene();
+    {
+        FCanvas Canvas(Frame->GameThread_GetRenderTargetResource(),nullptr,GetWorld(),GetWorld()->GetFeatureLevel());
+        FCanvasTileItem Tile(FVector2D::ZeroVector,Large->GetResource(),FVector2D(Frame->SizeX,Frame->SizeY),FLinearColor::White);
+        Tile.BlendMode=SE_BLEND_Opaque;
+        Canvas.DrawItem(Tile);
+        Canvas.Flush_GameThread(true);
+    }
     TArray<FColor> Pixels;
     if (!Frame->GameThread_GetRenderTargetResource()->ReadPixels(Pixels)) return;
     TArray64<uint8> Jpeg;
     FImageView Image(Pixels.GetData(),Frame->SizeX,Frame->SizeY);
     if (FImageUtils::CompressImage(Jpeg,TEXT("jpg"),Image,88))
     {
-        FFileHelper::SaveArrayToFile(Jpeg,TEXT("/dev/shm/laurel-next"));
-        IFileManager::Get().Move(TEXT("/dev/shm/laurel.jpg"),TEXT("/dev/shm/laurel-next"));
-        FFileHelper::SaveStringToFile(Params[0],TEXT("/dev/shm/laurel-seq"),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+        FFileHelper::SaveArrayToFile(Jpeg,*(Cache / TEXT("laurel-next")));
+        IFileManager::Get().Move(*(Cache / TEXT("laurel.jpg")),*(Cache / TEXT("laurel-next")));
+        FFileHelper::SaveStringToFile(Params[0],*(Cache / TEXT("laurel-seq")),FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
     }
 }

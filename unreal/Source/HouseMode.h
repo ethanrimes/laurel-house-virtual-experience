@@ -19,5 +19,12 @@ private:
     TObjectPtr<class USceneCaptureComponent2D> Mirror;
     UPROPERTY()
     TObjectPtr<class UTextureRenderTarget2D> Frame;
+    UPROPERTY()
+    TObjectPtr<class UTextureRenderTarget2D> Large;
+    UPROPERTY()
+    TArray<TObjectPtr<class UTextureRenderTarget2D>> Frames;
+    UPROPERTY()
+    TArray<TObjectPtr<class UTextureRenderTarget2D>> LargeFrames;
+    void SelectFrame(int32 Width);
     FString LastRequest;
 };

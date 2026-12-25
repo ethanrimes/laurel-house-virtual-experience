@@ -344,7 +344,7 @@ export function wallNiche(F, u, kind, haloArch, { half = 0.43, back = 0.084, fac
     rise = half,
     ringed = 0.085,
     deep = back < face ? face - back + 0.07 : 0.19
-  feature(F, 'gap', u, face, 2 * (half + ringed) + 0.02, 1, spring + rise + 0.1, back < face ? { recess: true, half, base, spring, rise } : {})
+  feature(F, 'gap', u, face, 2 * (half + ringed) + 0.02, 1, spring + rise + 0.1, back < face ? { recess: true, half: half + 0.02, base: base - 0.01, spring, rise: rise + 0.02 } : {})
   haloArch(F, u, back, { half, base, spring, rise, fill: paper ?? softDamask, trim, ring: ringed, proud: deep, sill: false, power: 0.8, quiet: true })
   const out = back + deep
   // Keystone, imposts and a stepped sill on scrolled brackets.

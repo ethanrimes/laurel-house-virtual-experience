@@ -303,7 +303,8 @@ if(style==28){
  float slope=frac(column);
  slope=odd>.5?1.-slope:slope;
  float yarn=abs(frac((q.y+slope*.046+odd*.0115)/.023)-.5);
- float nearby=clamp(1.45-length(Eye)*.0021,0.,1.);
+ // Seen from eye height, the viewing angle gives the distance along the floor.
+ float nearby=clamp(1.75-.52/max(abs(v.z),.05),0.,1.);
  c*=lerp(float3(.95,.955,.91),lerp(float3(.69,.74,.55),float3(1.08,1.06,1.05),smoothstep(.13,.21,yarn)),nearby)*(1.+.05*grit*nearby);
 }
 // White porcelain, hand painted with green leaves and blossom, for the ginger jars.

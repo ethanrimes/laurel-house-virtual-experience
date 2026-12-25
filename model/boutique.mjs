@@ -497,7 +497,7 @@ function hydrangeas(F, u, v, z, k = 1, heads = 11, { vase = true, tones = ['d3dd
     const tone = shade(material(tones[i % tones.length]), 1)
     F.cord([[u, v, mouth - 0.05], [(u * 2 + x) / 3, (v * 2 + y) / 3, mouth + 0.08 * k], [x, y, h]], 0.006 * k, foliage, 5)
     F.ball(x, y, h, size * 0.93, size * 0.93, size * 0.85, shade(tone, core), 12)
-    const count = Math.round((florets || (k > 1.3 ? 300 : k > 0.82 ? 170 : 105)) * 0.86),
+    const count = Math.round((florets || (k > 1.3 ? 300 : k > 0.82 ? 170 : 105)) * 0.82),
       petal = Math.sqrt(170 / count) * 0.0215 * k * full
     times(count, (j) => {
       const c = 1 - (1.84 * (j + 0.5)) / count,
@@ -537,7 +537,7 @@ function rose(F, p, facing, size, tone, open = 1, rings = 5) {
       const turn = twist + ring * 0.9 + (q * 2 * pi) / petals + vary(-0.12, 0.12),
         lift = vary(0.92, 1.1),
         curl = vary(0.05, 0.2) * g * open
-      F.sheet(rings > 3 ? 4 : 3, 3, (i, j) => {
+      F.sheet(3, 3, (i, j) => {
         const x = i * 2 - 1,
           t = turn + x * wide * (0.62 + 0.38 * Math.sin(Math.min(1, Math.max(0, j) * 0.8 + 0.1) * pi)),
           edge = 1 - 0.2 * x ** 4 + 0.05 * Math.cos(x * 2.4),
@@ -549,7 +549,8 @@ function rose(F, p, facing, size, tone, open = 1, rings = 5) {
 }
 // A loose garden arrangement: roses of different sizes and ages, small buds on their own stems,
 // sprays of white filler and soft eucalyptus that falls over the rim. r is its half width.
-function gardenRoses(F, u, v, z, r, { tones = ['fff8e6', 'fbdcc0', 'fffaf0', 'f7c8ae', 'fdeec8'], blooms = 9, buds = 7, tall = 0.85 } = {}) {
+function gardenRoses(F, u, v, z, r, { tones = ['fff3d2', 'fcd4b0', 'ffe8c4', 'f8bfa2', 'ffeecb', 'f6ccb2'], blooms = 9, buds = 7, tall = 0.72 } = {}) {
+  blooms = Math.round(blooms * 1.3)
   const sagey = material('9fae8c'),
     leafy = material('6f8455'),
     from = (a, k = 0.3) => [u + Math.cos(a) * r * k, v + Math.sin(a) * r * k, z - 0.02]
@@ -560,11 +561,18 @@ function gardenRoses(F, u, v, z, r, { tones = ['fff8e6', 'fbdcc0', 'fffaf0', 'f7
   }
   times(blooms, (i) => {
     const [a, q, p] = place(i, blooms, 0.8, 0.4),
-      size = vary(0.036, 0.052) * Math.min(1.15, 0.55 + r * 2.4),
+      size = vary(0.05, 0.07) * Math.min(1.15, 0.55 + r * 2.4),
       face = [Math.cos(a) * (0.25 + q) + vary(-0.25, 0.25), Math.sin(a) * (0.25 + q) + vary(-0.25, 0.25), 1.05 - 0.45 * q]
     F.cord([from(a, 0.1), p.map((c, m) => c - 0.02 * face[m])], 0.0025, leafy, 5)
     rose(F, p, face, size, material(tones[i % tones.length]), vary(0.55, 1.05))
     times(3, (j) => F.blade(p[0], p[1], p[2] - size * 0.5, size * 1.7, size * 0.8, a + j * 2.1 + vary(-0.4, 0.4), vary(-0.2, 0.2), shade(leafy, vary(0.8, 1.2))))
+  })
+  // Broad leaves fill the mouth of the bowl and sit between the blooms, so no bare stems show.
+  times(46, (i) => {
+    const a = i * 2.39996,
+      q = Math.sqrt((i + 0.5) / 46),
+      far = r * 0.78 * q
+    F.blade(u + Math.cos(a) * far * 0.55, v + Math.sin(a) * far * 0.55, z + r * (0.42 - 0.36 * q * q) * vary(0.7, 1.15), r * vary(0.42, 0.6), r * vary(0.24, 0.34), a + vary(-0.5, 0.5), vary(-0.1, 0.55), shade(i % 3 ? leafy : sagey, vary(0.62, 1.02)))
   })
   times(buds, (i) => {
     const [a, q, p] = place(i + 1, buds, 1.02, 1.5)

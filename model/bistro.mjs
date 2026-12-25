@@ -1084,9 +1084,9 @@ function mural(F, c, half, v) {
   }
   const ink = material('3c4730')
   sprig(F, c, d + 0.002, 2.86, 0.13, 1, agedBrass)
-  F.print(c, d + 0.002, 2.68, 1, letterQuads('THE BISTRO', 0.075), ink)
-  F.box(c, d + 0.001, 2.575, 0.2, 0.002, 0.004, agedBrass)
-  ;['Coffee & Espresso', 'Loose Leaf Teas', 'Fresh Juices', 'Morning Pastries', 'Garden Salads', 'Afternoon Tea'].forEach((t, i) => F.print(c, d + 0.002, 2.47 - i * 0.125, 1, letterQuads(t, 0.04), ink))
+  F.print(c, d + 0.002, 2.67, 1, letterQuads('THE BISTRO', 0.088), ink)
+  F.box(c, d + 0.001, 2.565, 0.2, 0.002, 0.004, agedBrass)
+  ;['Coffee & Espresso', 'Loose Leaf Teas', 'Fresh Juices', 'Morning Pastries', 'Garden Salads', 'Afternoon Tea'].forEach((t, i) => F.print(c, d + 0.002, 2.45 - i * 0.145, 1, letterQuads(t, 0.053), ink))
   for (const s of sides) F.light(c + s * 0.4, 0.55, 3.2, 0.5, 1.9)
 }
 function backBar() {

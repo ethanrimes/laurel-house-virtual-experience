@@ -348,7 +348,7 @@ const onFeature = (x, y) => FEATURES.some(([a, b, c, d]) => x > a && x < c && y 
 export function paperWalls() {
   repaint(taupe, greenDamask, inConcierge)
   // The Bistro is panelled, not papered.
-  repaint(taupe, hallPaint, (x, y) => inFront(x, y) && x > 30)
+  repaint(taupe, whiteTrim, (x, y) => inFront(x, y) && x > 30)
   repaint(taupe, softDamask, inFront)
   for (const col of [taupe, cream]) repaint(col, softDamask, onFeature)
 }
@@ -397,7 +397,7 @@ export function trimWalls() {
         papered = col === salonPaper || col === rosePaper || (!r.own && !r.paper && !hall && col === taupe && inFront(cx, cy) && !(cx > 30)) || ((col === taupe || col === cream) && onFeature(...F.spot((a + b) / 2, face + 0.15))),
         white = !papered && !r.paper && !r.scene && paint !== col
       whitened.push({ F, a, b, face, col, white })
-      if (white && !hall && (inFront(cx, cy) || shared(cx, cy))) skin(F, a, b, face, whiteTrim)
+      if (white && !hall && ((inFront(cx, cy) && [a, b].some((u) => Math.abs(F.spot(u, 0)[0] - 30) < 0.3)) || shared(cx, cy))) skin(F, a, b, face, whiteTrim)
       const { panels, gaps } = bare || papered ? { panels: [], gaps: [] } : layout(a, b, list, name)
       // In the rooms the lower panels line up with the frames above them.
       const below = bare || papered ? undefined : panels.concat(gaps.filter((f) => f.z0 >= 0.95 && f.u - f.w / 2 > a && f.u + f.w / 2 < b).map((f) => [f.u - f.w / 2 + 0.04, f.u + f.w / 2 - 0.04]))

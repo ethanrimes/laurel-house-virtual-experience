@@ -202,7 +202,7 @@ const rearBays = [2, 5.3, 8.6, 11.9, 16, 19.7, 23.4, 27.6, 30.75, 33.9, 38.5, 44
 const streetBays = [2, 5.4, 8.8, 12.2, 15.6, 19, 22.1, 27, 32, 35.5, 39, 42.5, 45.87]
 function windowBay(x, y, width, dir, thermal = false, bar = false) {
   const r = width / 2
-  // In the Bistro the windows start above a marble bar.
+  // Along the street every window starts at the height of the Bistro's marble bar.
   const sill = thermal ? 0.279 : bar ? 1.13 : 0.395
   const spring = thermal ? 3.52 : 2.272
   const rise = thermal ? 1.322 : 1.023
@@ -380,7 +380,7 @@ function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height
       ])
     // The casing beside a door covers the first 22 cm of the wall.
     const [p, q] = [a > from ? a + (glazed ? 0 : gapAt(a)) : a, b < to ? b - (glazed ? 0 : gapAt(b)) : b]
-    if (q - p > 0.03) each(p, q, (F, m, n, plain) => runWall(F, m, n, 0.075, field, { plain, bare: glazed }))
+    if (q - p > 0.03) each(p, q, (F, m, n, plain) => runWall(F, m, n, 0.075, field, { plain, bare: glazed && !(fixed === 41.3 && b < 25) }))
   }
   const gapAt = (e) => {
     const door = doors.find(([k, w = 1.5]) => Math.abs(Math.abs(e - k) - w / 2) < 0.01)
@@ -604,7 +604,7 @@ function shell() {
     }
   }
   for (const x of rearBays) windowBay(x, 0.125, 2.18, 1)
-  for (const x of streetBays) if (x !== 27) windowBay(x, 41.17, 2.32, -1, false, x > 30)
+  for (const x of streetBays) if (x !== 27) windowBay(x, 41.17, 2.32, -1, false, true)
 }
 
 function cushion(x, y, z, w, d, h, c) {

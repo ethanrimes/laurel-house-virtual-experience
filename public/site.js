@@ -120,7 +120,11 @@ async function prepare(room) {
   offline.hidden = true
   enter.innerHTML = 'Enter the house <span>⟶</span>'
   enter.disabled = false
-  if (!room) return
+  if (!room) {
+    // The house arrives while the visitor reads the cover, unless they asked to save data.
+    if (!navigator.connection?.saveData) import('./renderer.js').then((m) => m.preload()).catch(() => {})
+    return
+  }
   enter.disabled = true
   enter.textContent = 'Preparing the house…'
   try {

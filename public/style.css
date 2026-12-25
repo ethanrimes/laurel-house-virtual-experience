@@ -356,7 +356,7 @@ h3 {
   transition: opacity 0.22s ease;
 }
 #room,
-#stick,
+#arrows,
 #guide,
 #controls,
 #loading,
@@ -402,25 +402,55 @@ h3 {
   background: #14261f99;
   pointer-events: none;
 }
-#stick {
+#arrows {
+  --key: 58px;
   bottom: 5%;
   left: 4%;
-  width: 112px;
-  height: 112px;
-  border-radius: 50%;
-  border: 1px solid #fff9;
-  background: #12291f55;
+  display: grid;
+  grid-template: repeat(2, var(--key)) / repeat(3, var(--key));
+  gap: 7px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#arrows button {
   display: grid;
   place-items: center;
+  padding: 0;
+  border: 1px solid #fff9;
+  border-radius: 15px;
+  background: #14261fb8;
+  color: #fffcee;
+  cursor: pointer;
   touch-action: none;
-  cursor: move;
+  -webkit-touch-callout: none;
 }
-#stick div {
-  width: 50px;
-  height: 50px;
-  border-radius: 50%;
-  background: #fffceeab;
-  box-shadow: 0 3px 7px #0003;
+#arrows button:hover {
+  background: #18372b;
+}
+#arrows button.held {
+  background: #fffcee;
+  color: #18372b;
+}
+#arrows [data-go='Forward'] {
+  grid-area: 1 / 2;
+}
+#arrows [data-go='Left'] {
+  grid-area: 2 / 1;
+}
+#arrows [data-go='Back'] {
+  grid-area: 2 / 2;
+}
+#arrows [data-go='Right'] {
+  grid-area: 2 / 3;
+}
+#arrows svg {
+  width: 46%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
   pointer-events: none;
 }
 .render-status {
@@ -453,19 +483,15 @@ h3 {
     font-size: 17px;
     height: 40px;
   }
-  #stick {
-    width: 104px;
-    height: 104px;
+  #arrows {
+    --key: 50px;
+    gap: 6px;
   }
 }
 @media (max-height: 490px) {
-  #stick {
-    width: 80px;
-    height: 80px;
-  }
-  #stick div {
-    width: 34px;
-    height: 34px;
+  #arrows {
+    --key: 44px;
+    gap: 5px;
   }
   #room {
     top: 4%;
@@ -488,17 +514,22 @@ h3 {
 }
 @media (max-width: 820px) {
   #guide {
-    bottom: calc(5% + 124px);
+    bottom: calc(5% + 154px);
   }
   #sit {
+    /* Above the small floor plan, clear of the arrows. */
+    left: auto;
+    right: 4%;
+    bottom: calc(max(5%, 24px) + 92px);
+    transform: none;
     padding: 0 10px;
     font-size: 13px;
   }
 }
 @media (max-width: 360px) {
-  #stick {
-    width: 80px;
-    height: 80px;
+  #arrows {
+    --key: 44px;
+    gap: 4px;
   }
   #controls {
     gap: 4px;

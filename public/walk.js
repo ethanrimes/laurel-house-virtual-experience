@@ -132,7 +132,6 @@ function connectUnreal(onFailure) {
 
 export async function start(unavailable) {
   const canvas = el('local'),
-    stick = el('stick'),
     guide = el('guide')
   const [draw, obstacles] = await Promise.all([
     createRenderer(canvas),
@@ -171,9 +170,6 @@ export async function start(unavailable) {
   }
   let standing
   let dragging,
-    joystick,
-    mx = 0,
-    my = 0,
     active = false,
     dirty = false,
     room
@@ -206,16 +202,15 @@ export async function start(unavailable) {
   function clear() {
     pressed.clear()
     taps.clear()
-    mx = my = 0
-    dragging = joystick = undefined
-    stick.firstElementChild.style.transform = ''
+    dragging = undefined
+    document.querySelectorAll('#arrows .held').forEach((b) => b.classList.remove('held'))
   }
   function showGuide(automatic = false) {
     guide.textContent = touch
-      ? 'Move with the joystick · Swipe to look'
+      ? 'Hold an arrow to walk or turn · Swipe to look'
       : innerWidth < 520
-        ? 'Arrows to walk · WASD or drag to look'
-        : 'Arrows walk · A/D turn · W/S look up/down · Shift speeds up'
+        ? 'Hold an arrow to walk or turn · Drag to look'
+        : 'Hold an arrow button to walk or turn · Drag to look around · Arrow keys and WASD work too'
     guide.hidden = false
     clearTimeout(guideTimer)
     if (automatic) guideTimer = setTimeout(() => (guide.hidden = true), 6200)
@@ -251,9 +246,9 @@ export async function start(unavailable) {
   }
   function walk(dt) {
     const down = (...codes) => (codes.some((k) => pressed.has(k) || taps.has(k)) ? 1 : 0)
-    const forward = down('ArrowUp') - down('ArrowDown') + my
-    const across = down('ArrowRight') - down('ArrowLeft') + mx
-    const turn = down('KeyD', 'KeyE') - down('KeyA', 'KeyQ')
+    const forward = down('ArrowUp', 'ButtonForward') - down('ArrowDown', 'ButtonBack')
+    const across = down('ArrowRight') - down('ArrowLeft')
+    const turn = down('KeyD', 'KeyE', 'ButtonRight') - down('KeyA', 'KeyQ', 'ButtonLeft')
     const tilt = down('KeyW') - down('KeyS')
     if (!forward && !across && !turn && !tilt) return
     if (forward || across) stand()
@@ -292,7 +287,7 @@ export async function start(unavailable) {
         !settled ||
         ([15, 17, 18].includes(room.id) && time - drawn > 400 && !el('remote').classList.contains('live'))
       ) {
-        draw(pose, time, full())
+        draw(pose, time, full(), true)
         settled = true
         drawn = time
       }
@@ -314,26 +309,43 @@ export async function start(unavailable) {
     update()
   }
   canvas.onlostpointercapture = () => (dragging = undefined)
-  function steer(e) {
-    if (joystick !== e.pointerId) return
-    const bounds = stick.getBoundingClientRect()
-    const x = e.clientX - bounds.left - bounds.width / 2,
-      y = e.clientY - bounds.top - bounds.height / 2
-    const k = Math.max(bounds.width * 0.32, Math.hypot(x, y))
-    mx = x / k
-    my = -y / k
-    stick.firstElementChild.style.transform = 'translate(' + mx * 31 + 'px,' + -my * 31 + 'px)'
-  }
-  stick.onpointerdown = (e) => {
-    joystick = e.pointerId
-    stick.setPointerCapture(joystick)
-    steer(e)
-  }
-  stick.onpointermove = steer
-  stick.onlostpointercapture = () => {
-    mx = my = 0
-    joystick = undefined
-    stick.firstElementChild.style.transform = ''
+  // On-screen arrows act as held keys. A quick click still takes a full step.
+  for (const button of document.querySelectorAll('#arrows button')) {
+    const code = 'Button' + button.dataset.go
+    let since = 0,
+      timer
+    const hold = () => {
+      clearTimeout(timer)
+      since = performance.now()
+      pressed.add(code)
+      button.classList.add('held')
+      guide.hidden = true
+    }
+    const release = () => {
+      clearTimeout(timer)
+      timer = setTimeout(
+        () => {
+          pressed.delete(code)
+          button.classList.remove('held')
+        },
+        Math.max(0, 260 - (performance.now() - since)),
+      )
+    }
+    button.onpointerdown = (e) => {
+      if (e.button) return
+      // Keep the keyboard shortcuts working after a click.
+      e.preventDefault()
+      button.setPointerCapture(e.pointerId)
+      hold()
+    }
+    button.onlostpointercapture = release
+    button.oncontextmenu = (e) => e.preventDefault()
+    // Enter or Space on a focused arrow.
+    button.onclick = (e) => {
+      if (e.detail) return
+      hold()
+      release()
+    }
   }
   window.addEventListener('keydown', (e) => {
     if (!active || el('map').open || e.ctrlKey || e.metaKey || e.altKey) return

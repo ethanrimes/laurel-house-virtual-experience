@@ -126,48 +126,6 @@ export function fitOut({
   }
   function arrivals() {
     reseed(4153873954)
-    // The working kitchen.
-    for (let i = 0; i < 6; i++) {
-      const x = 49.62 + 0.5 * i
-      disc(x, 40.367, 0.854, 0.055, 0.067, iron)
-      box(x, 40.321, 0.857, 0.01, 0.037, 0.071, porcelain)
-      if (i % 2) {
-        tube(x, 40.719, 1.119, 0.164, 0.202, steel)
-        tube(x, 40.719, 1.235, 0.177, 0.038, mirror, 0.121)
-        ball(x, 40.719, 1.282, 0.055, 0.045, 0.044, iron)
-        box(x, 40.716, 1.186, 0.434, 0.048, 0.039, bronze)
-      }
-    }
-    for (const x of [50.146, 51.64]) {
-      box(x, 40.378, 0.421, 1.312, 0.049, 0.623, enamel)
-      box(x, 40.335, 0.402, 1.161, 0.039, 0.426, ink)
-      box(x, 40.278, 0.721, 1.091, 0.078, 0.042, steel)
-    }
-    for (let j = 0; j < 9; j++) box(49.671 + j * 0.318, 40.139, 2.379, 0.112, 0.027, 0.183, iron)
-    box(50.892, 40.724, 3.254, 1.16, 0.684, 1.42, steel)
-    const pantry = material('f5f3ec')
-    cabinet(53.38, 38.9, 1.133, 0.934, 1.174, 2.253, pantry)
-    for (const t of sides) {
-      box(52.891, 38.9 + t * 0.291, 1.196, 0.056, 0.562, 2.061, pantry)
-      box(52.823, 38.9 + t * 0.111, 1.234, 0.088, 0.034, 0.565, bronze)
-    }
-    crockery(49.81, 36.427, 1.011, 7)
-    for (let j = 0; j < 2; j++) {
-      const x = 50.69 + j * 0.93
-      box(x, 36.359, 1.037, 0.761, 0.49, 0.066, oak)
-      for (let k = 0; k < 8; k++)
-        ball(
-          x + Math.cos(k * 2.4) * 0.23,
-          36.36 + 0.131 * Math.sin(k * 2.4),
-          1.126,
-          0.078,
-          0.048,
-          0.06,
-          [material('b4503e'), material('6f8a4c'), material('dcab4e')][k % 3],
-          7,
-          k,
-        )
-    }
     // The two call booths flank the central meeting table.
     for (const x of [43.56, 52.5]) {
       laptop(x, 9.375, 0.738)

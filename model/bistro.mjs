@@ -564,13 +564,13 @@ function teaStand(F, u, v, z, k = 1) {
 function goldLine(F, u, v, z, r, t = 0.0014) {
   const loop = []
   times(25, (i) => loop.push([u + Math.cos((i / 24) * TAU) * r, v + Math.sin((i / 24) * TAU) * r, z]))
-  F.cord(loop, t, brass, 5)
+  F.cord(loop, t, brass, 3)
 }
 export function teacup(F, u, v, z, turn = 0, tea = true) {
-  F.lathe(u, v, z, plate(0.073), porcelain, 30)
+  F.lathe(u, v, z, plate(0.073), porcelain, 24)
   goldLine(F, u, v, z + 0.021, 0.0725)
   const cup = z + 0.009
-  F.lathe(u, v, cup, [[0.021, 0], [0.022, 0.005], ...smooth([[0.018, 0.009], [0.031, 0.024], [0.039, 0.043], [0.044, 0.058]]), [0.042, 0.058], [0.037, 0.045]], porcelain, 28)
+  F.lathe(u, v, cup, [[0.021, 0], [0.022, 0.005], ...smooth([[0.018, 0.009], [0.031, 0.024], [0.039, 0.043], [0.044, 0.058]], 2), [0.042, 0.058], [0.037, 0.045]], porcelain, 24)
   goldLine(F, u, v, cup + 0.058, 0.0432)
   if (tea) F.lathe(u, v, cup + 0.049, [[0.039, 0], [0, 0.0005]], material('8a4d22'), 22)
   else F.lathe(u, v, cup + 0.012, [[0.033, 0], [0, 0.0005]], porcelain, 22)
@@ -677,7 +677,7 @@ const fruits = {
   cherry: ['5e1d20', 0.0155, 1],
   apricot: ['cf9a62', 0.025, 1],
 }
-function fruitJar(F, u, v, z, kind, k = 1) {
+export function fruitJar(F, u, v, z, kind, k = 1) {
   const [hex, r, long] = fruits[kind],
     col = material(hex, 50),
     [R, H] = [0.082 * k, 0.225 * k]
@@ -699,7 +699,7 @@ function fruitJar(F, u, v, z, kind, k = 1) {
   })
 }
 // A pot of living herbs: basil, rosemary, thyme, mint or chives.
-function herbPot(F, u, v, z, kind, k = 1) {
+export function herbPot(F, u, v, z, kind, k = 1) {
   const clay = kind % 2 ? material('f3eee2') : material('a98a72')
   F.lathe(u, v, z, scaled([[0.05, 0], [0.066, 0.085], [0.073, 0.087], [0.073, 0.108], [0.064, 0.108], [0.062, 0.096], [0, 0.096]], k), clay, 26)
   F.lathe(u, v, z + 0.094 * k, [[0.062 * k, 0], [0, 0.004]], material('4a3a2c'), 18)
@@ -880,24 +880,25 @@ export function gardenArch(F, daylight, { half, base, spring, rise, rows = 5, fr
   })
 }
 // ---- China and pantry for the oak shelves ----
-const plates = (F, u, v, z, n, r) => times(n, (i) => F.lathe(u + vary(-0.002, 0.002), v + vary(-0.002, 0.002), z + i * 0.0105, [[r * 0.5, 0], [r * 0.56, 0.003], [r, 0.014], [r * 0.985, 0.0165], [r * 0.6, 0.006], [0, 0.006]], porcelain, 30))
-const bowls = (F, u, v, z, n, r) => times(n, (i) => F.lathe(u + vary(-0.002, 0.002), v, z + i * r * 0.27, bowl(r), porcelain, 28))
+// Inside a stack only the rims show, so only the top and bottom plates are whole.
+export const plates = (F, u, v, z, n, r) => times(n, (i) => F.lathe(u + vary(-0.002, 0.002), v + vary(-0.002, 0.002), z + i * 0.0105, [...(i ? [[r * 0.8, 0.0087]] : [[r * 0.5, 0], [r * 0.56, 0.003]]), [r, 0.014], [r * 0.985, 0.0165], ...(i === n - 1 ? [[r * 0.6, 0.006], [0, 0.006]] : [])], porcelain, 30))
+export const bowls = (F, u, v, z, n, r) => times(n, (i) => F.lathe(u + vary(-0.002, 0.002), v, z + i * r * 0.27, bowl(r), porcelain, 28))
 const mug = (F, u, v, z, turn) => {
   F.lathe(u, v, z, [[0.03, 0], [0.034, 0.004], [0.04, 0.03], [0.041, 0.078], [0.038, 0.079], [0.036, 0.03], [0, 0.012]], porcelain, 20)
   F.cord(Array.from({ length: 9 }, (_, i) => { const a = -1.2 + (i / 8) * 2.4, r = 0.036 + 0.026 * Math.cos(a); return [u + Math.cos(turn) * r, v + Math.sin(turn) * r, z + 0.042 + 0.026 * Math.sin(a)] }), 0.0042, porcelain, 6)
 }
-const jug = (F, u, v, z, k) => {
+export const jug = (F, u, v, z, k) => {
   F.lathe(u, v, z, scaled(smooth([[0.055, 0], [0.062, 0.01], [0.085, 0.07], [0.082, 0.13], [0.055, 0.2], [0.052, 0.235], [0.064, 0.26]], 3), k), porcelain, 28)
   F.cord([[u + 0.055 * k, v, z + 0.235 * k], [u + 0.11 * k, v, z + 0.225 * k], [u + 0.125 * k, v, z + 0.16 * k], [u + 0.083 * k, v, z + 0.09 * k]], 0.008 * k, porcelain, 8)
 }
 // A platter standing on its edge against the wall.
 const platter = (F, u, z, r, k = 1) => F.sheet(44, 7, (i, j) => { const a = i * TAU, dip = j < 0.62 ? 0 : 0.02 * ((j - 0.62) / 0.38); return [u + Math.cos(a) * r * j, 0.05 + dip + 0.06 * (0.5 - 0.5 * Math.sin(a) * j), z + r * k + Math.sin(a) * r * k * j] }, porcelain, () => [0, 1, 0])
 // Maple and walnut boards leaning at the back of a shelf.
-const boards = (F, u, z) => [[0, 0.3, 0.2, 'a38766'], [0.13, 0.24, 0.26, '715a48'], [-0.12, 0.19, 0.17, 'b99b7c']].forEach(([x, h, w, hex], i) => {
+export const boards = (F, u, z) => [[0, 0.3, 0.2, 'a38766'], [0.13, 0.24, 0.26, '715a48'], [-0.12, 0.19, 0.17, 'b99b7c']].forEach(([x, h, w, hex], i) => {
   F.padded(u + x, 0.055 + i * 0.026, z + h / 2, w, 0.02, h, material(hex, 24), 0, 0.12)
   F.padded(u + x, 0.055 + i * 0.026, z + h + 0.035, 0.045, 0.018, 0.09, material(hex, 24), 0, 0.3)
 })
-function breadBasket(F, u, v, z) {
+export function breadBasket(F, u, v, z) {
   weave(F, u, v, z, 0.42, 0.24, 0.13)
   F.padded(u, v, z + 0.1, 0.39, 0.21, 0.06, linen, 0, 0.3)
   times(5, (i) => F.ball(u - 0.13 + i * 0.065, v + 0.03 * Math.sin(i * 2.2), z + 0.165 + 0.012 * (i % 2), 0.045, 0.11, 0.036, i % 2 ? golden : crust, 16, 0.3 * Math.sin(i * 1.7)))

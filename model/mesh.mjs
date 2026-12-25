@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import { plan } from '../public/rooms.js'
 const data = Buffer.alloc(120 * 1024 * 1024)
-const elements = new Uint32Array(24000000)
+const elements = new Uint32Array(26000000)
 let count = 0,
   indices = 0,
   seed = 52234
@@ -225,8 +225,25 @@ export function vault(x, y, z, length, rise, radius, thick, c, alongX = true) {
       c,
     )
 }
+// Round shapes close to a point, which leaves triangles with no area. They draw nothing.
+function dropEmpty() {
+  const same = (a, b) => {
+    const [i, j] = [8 + 13 * a, 8 + 13 * b]
+    return data.readInt32LE(i) === data.readInt32LE(j) && data.readInt16LE(i + 4) === data.readInt16LE(j + 4)
+  }
+  let kept = 0
+  for (let i = 0; i < indices; i += 3) {
+    const [a, b, c] = [elements[i], elements[i + 1], elements[i + 2]]
+    if (same(a, b) || same(b, c) || same(a, c)) continue
+    elements[kept++] = a
+    elements[kept++] = b
+    elements[kept++] = c
+  }
+  indices = kept
+}
 export function write() {
   if (indices > elements.length) throw new Error('Mesh exceeds the index buffer')
+  dropEmpty()
   data.writeUInt32LE(count, 0)
   data.writeUInt32LE(indices, 4)
   const mesh = Buffer.concat([

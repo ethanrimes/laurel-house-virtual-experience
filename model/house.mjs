@@ -1,6 +1,7 @@
 import { layout } from '../public/rooms.js'
 import { fitOut } from './interiors.mjs'
 import { bistro } from './bistro.mjs'
+import { kitchen } from './kitchen.mjs'
 import { support } from './support.mjs'
 import { boutique, at, apart } from './boutique.mjs'
 import { gallery, CENTER } from './gallery.mjs'
@@ -679,13 +680,7 @@ function arrival() {
   reseed(1541844536)
   // The kitchen door sits to one side, leaving the end wall for the arched mirror.
   east(47.34, 35.6, 41.3, [[36.84, 1.2]], cream)
-  cabinet(50.9, 40.77, 0.49, 5.85, 0.75, 0.98, green)
-  box(50.9, 40.75, 0.985, 5.9, 0.82, 0.03, pale)
-  cabinet(51, 36.26, 0.5, 3.2, 0.8, 1, green)
-  box(51, 36.26, 1.005, 3.26, 0.86, 0.03, pale)
-  box(50.9, 40.71, 2.38, 3.24, 1.13, 0.42, enamel)
-  box(50.9, 40.71, 2.19, 3.28, 1.17, 0.05, gold)
-  for (let i = 0; i < 6; i++) tube(49.62 + i * 0.5, 40.72, 1, 0.19, 0.036, iron)
+  apart(kitchen)
 }
 
 const limestone = material('efece4', 15),

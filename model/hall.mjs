@@ -68,8 +68,10 @@ export function print(F, u, v, z, w = 0.72, h = 0.47, kind = 0) {
 }
 // One large framed landscape in a white mat, between a pair of green shaded sconces.
 const oils = material('ffffff', 10)
+// A brighter mount than the small prints have, because the frame shades it.
+const mount = material('fffdf6')
 export function largeArt(F, u, v, { z = 1.98, w = 1.02, h = 1.38, reach = 0.8 } = {}) {
-  F.box(u, v + 0.012, z, w, 0.024, h, mat)
+  F.box(u, v + 0.012, z, w, 0.024, h, mount)
   for (const s of sides) {
     F.box(u + (s * w) / 2, v + 0.022, z, 0.046, 0.044, h + 0.046, wood)
     F.box(u, v + 0.022, z + (s * h) / 2, w - 0.04, 0.044, 0.046, wood)

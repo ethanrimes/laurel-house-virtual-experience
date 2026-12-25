@@ -293,7 +293,8 @@ if(style==31){
  float2 f=abs(frac(m)-.5);
  float over=frac((floor(m.x)+floor(m.y))*.5);
  float strand=over>.25?f.x:f.y;
- float nearby=clamp(1.35-length(Eye)*.0016,0.,1.);
+ // Rugs lie flat, so the viewing angle gives the distance along the floor.
+ float nearby=abs(n.z)>.86?clamp(1.75-.52/max(abs(v.z),.05),0.,1.):1.;
  c*=1.+nearby*(.10-.34*strand*strand*4.+.10*(frac(sin(dot(floor(m),float2(12.9,78.2)))*4375.85)-.5));
 }
 // Flat-woven runner in a small sage herringbone. The weave softens with distance.

@@ -39,7 +39,9 @@ function selectRoom(id) {
 for (const r of spaces) {
   const button = document.createElement('button')
   button.value = r.id
-  button.textContent = r.name
+  // The two private rooms are small on the plan, so their labels leave out "Room".
+  button.textContent = r.id > 25 ? r.name.replace(' Room', '') : r.name
+  button.setAttribute('aria-label', r.name)
   button.className =
     r.id <= 2
       ? 'front'
@@ -59,6 +61,8 @@ for (const r of spaces) {
     top: (r.y / 41.3) * 100 + '%',
     width: (r.w / 54) * 100 + '%',
     height: (r.h / 41.3) * 100 + '%',
+    // The Longevity Studio's label sits clear of the private rooms inside it.
+    paddingBottom: r.id === 7 ? '3.2%' : '',
   })
   button.onclick = () => selectRoom(r.id)
   el('drawing').append(button)

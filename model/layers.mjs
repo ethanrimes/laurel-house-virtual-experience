@@ -9,7 +9,7 @@ const glow = material('ffe9c4', 4),
   ember = material('ffd9a0', 4),
   brass = material('cbb584', 3),
   agedBrass = material('a58c60', 3),
-  polished = material('f3dca0', 3),
+  polished = material('f3dca0', 55),
   wax = material('fffaf0'),
   clear = material('ffffff', 22)
 
@@ -96,4 +96,4 @@ export function lantern(F, u, v, z = 0, k = 1, blocks = false, metal = polished)
   F.light(u, v, z + h * 0.72, 0.62 * k, 1.9)
 }
 export const candleGlow = (F, u, v, z, power = 0.22) => F.light(u, v, z, power, 1.1)
-export { glow, ember, wax }
+export { glow, ember, wax, polished }

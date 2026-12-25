@@ -431,6 +431,14 @@ if(style==3){
  c*=.81+.46*metal;
  c+=.15*rim+.72*pow(max(0.,dot(refl,normalize(float3(.3,-.67,.8)))),12.);
 }
+// Polished brass for lanterns: a clear yellow gold that stays bright in low light, never brown.
+ if(style==55){
+  float3 refl=reflect(-v,n);
+  float shine=pow(abs(sin(2.1*refl.x+refl.z*2.3)),5.);
+  float lit=smoothstep(.04,.85,dot(c,float3(.34,.50,.16)));
+  c=lerp(float3(.475,.372,.196),float3(.925,.785,.505),lit)*(.74+.38*shine);
+  c+=float3(1.,.94,.76)*(.13*rim+.50*pow(max(0.,dot(refl,normalize(float3(.3,-.67,.8)))),12.));
+ }
 // Clear glass. Its opacity comes from glass.glsl.
 if(style==22)return lerp(float3(.86,.88,.86),float3(.40,.47,.43),smoothstep(.25,.95,rim));
 // Polished white marble with soft grey and honey veins, reflecting the street windows.

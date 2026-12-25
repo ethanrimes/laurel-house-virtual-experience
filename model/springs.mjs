@@ -4,7 +4,7 @@ import { glassVase, cushion, teapot, teacup, teaStand } from './bistro.mjs'
 import { sideTable, votive, downlight, curtain } from './suites.mjs'
 import { oliveTree } from './parlors.mjs'
 import { pull } from './concierge.mjs'
-import { haloArch, underglow, lantern, glow, ember } from './layers.mjs'
+import { haloArch, underglow, lantern, glow, ember, polished } from './layers.mjs'
 import { softDamask } from './millwork.mjs'
 
 // The Caldarium and the five heat and water rooms beside it, dressed from their
@@ -268,7 +268,7 @@ function poolChair(x, y, turn) {
 function teaTable(x, y, r = 0.5) {
   const F = at(x, y)
   F.solid(0, 0, 2 * r - 0.1, 2 * r - 0.1)
-  F.lathe(0, 0, 0, [[0.24, 0], [0.24, 0.014], ...smooth([[0.2, 0.025], [0.05, 0.06], [0.04, 0.14], [0.06, 0.28], [0.036, 0.4], [0.09, 0.52]], 4)], agedBrass, 36)
+  F.lathe(0, 0, 0, [[0.24, 0], [0.24, 0.014], ...smooth([[0.2, 0.025], [0.05, 0.06], [0.04, 0.14], [0.06, 0.28], [0.036, 0.4], [0.09, 0.52]], 4)], polished, 36)
   F.lathe(0, 0, 0.52, [[r - 0.01, 0], [r, 0.006], [r, 0.026], [r - 0.008, 0.032], [0, 0.032]], marble, 56)
   teaStand(F, 0, 0.02, 0.552, 1.05)
   teapot(F, 0.27, -0.12, 0.552, 0.6)
@@ -281,19 +281,19 @@ function teaGroup(x, y) {
 }
 // The tea service: a brass urn with its spout, a pot, and cups ready on a tray.
 function teaService(F, u, v, z) {
-  F.box(u + 0.02, v, z + 0.008, 1.02, 0.4, 0.016, brass)
+  F.box(u + 0.02, v, z + 0.008, 1.02, 0.4, 0.016, polished)
   F.box(u + 0.02, v, z + 0.014, 0.98, 0.36, 0.008, walnut)
   const b = z + 0.018
-  F.lathe(u - 0.3, v - 0.03, b, smooth([[0.085, 0], [0.09, 0.012], [0.045, 0.035], [0.04, 0.06], [0.1, 0.11], [0.125, 0.19], [0.12, 0.28], [0.085, 0.335], [0.09, 0.345], [0.05, 0.375], [0.014, 0.39], [0.02, 0.41], [0, 0.425]], 4), brass, 44)
-  for (const s of sides) F.cord([[u - 0.3 + s * 0.115, v - 0.03, b + 0.27], [u - 0.3 + s * 0.165, v - 0.03, b + 0.285], [u - 0.3 + s * 0.16, v - 0.03, b + 0.2], [u - 0.3 + s * 0.118, v - 0.03, b + 0.17]], 0.007, brass, 8)
-  F.cord([[u - 0.3, v + 0.08, b + 0.12], [u - 0.3, v + 0.135, b + 0.12], [u - 0.3, v + 0.145, b + 0.095]], 0.009, brass, 8)
-  F.ball(u - 0.3, v + 0.12, b + 0.142, 0.022, 0.006, 0.01, brass, 10)
+  F.lathe(u - 0.3, v - 0.03, b, smooth([[0.085, 0], [0.09, 0.012], [0.045, 0.035], [0.04, 0.06], [0.1, 0.11], [0.125, 0.19], [0.12, 0.28], [0.085, 0.335], [0.09, 0.345], [0.05, 0.375], [0.014, 0.39], [0.02, 0.41], [0, 0.425]], 4), polished, 44)
+  for (const s of sides) F.cord([[u - 0.3 + s * 0.115, v - 0.03, b + 0.27], [u - 0.3 + s * 0.165, v - 0.03, b + 0.285], [u - 0.3 + s * 0.16, v - 0.03, b + 0.2], [u - 0.3 + s * 0.118, v - 0.03, b + 0.17]], 0.007, polished, 8)
+  F.cord([[u - 0.3, v + 0.08, b + 0.12], [u - 0.3, v + 0.135, b + 0.12], [u - 0.3, v + 0.145, b + 0.095]], 0.009, polished, 8)
+  F.ball(u - 0.3, v + 0.12, b + 0.142, 0.022, 0.006, 0.01, polished, 10)
   teapot(F, u + 0.0, v - 0.02, b, 0.4)
   for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) teacup(F, u + 0.2 + i * 0.17, v - 0.085 + j * 0.165, b, 0.5, false)
 }
 function brassDrum(F, u, v, h = 0.5) {
   F.solid(u, v, 0.38, 0.38)
-  F.lathe(u, v, 0, [[0.185, 0], [0.185, h - 0.012], [0.19, h - 0.01], [0.19, h], [0, h]], brass, 36)
+  F.lathe(u, v, 0, [[0.185, 0], [0.185, h - 0.012], [0.19, h - 0.01], [0.19, h], [0, h]], polished, 36)
 }
 function streams(F, u, v, z0, z1, r, n, ring = 0) {
   times(n, (i) => {
@@ -437,7 +437,7 @@ export function caldarium() {
     lantern(F, s * 1.04, 1.5, 0, 1.45, true)
     const T = at(x + s * 1.0, 25.95)
     T.solid(0, 0, 0.34, 0.34)
-    T.lathe(0, 0, 0, [[0.12, 0], [0.12, 0.012], [0.014, 0.02], [0.014, 0.5], [0.175, 0.505], [0.18, 0.51], [0.18, 0.522], [0, 0.522]], agedBrass, 30)
+    T.lathe(0, 0, 0, [[0.12, 0], [0.12, 0.012], [0.014, 0.02], [0.014, 0.5], [0.175, 0.505], [0.18, 0.51], [0.18, 0.522], [0, 0.522]], polished, 30)
     glassVase(T, 0, 0, 0.522, 0.66, 7)
   }
   // At the end of the pool, four armchairs gather round a tea table on one side of the room. On the
@@ -448,7 +448,7 @@ export function caldarium() {
     for (const t of sides) poolChair(37.72, y + t * 0.72, pi / 2 + t * 0.12)
     const T = at(37.8, y)
     T.solid(0, 0, 0.34, 0.34)
-    T.lathe(0, 0, 0, [[0.12, 0], [0.12, 0.012], [0.014, 0.02], [0.014, 0.5], [0.175, 0.505], [0.18, 0.51], [0.18, 0.522], [0, 0.522]], agedBrass, 30)
+    T.lathe(0, 0, 0, [[0.12, 0], [0.12, 0.012], [0.014, 0.02], [0.014, 0.5], [0.175, 0.505], [0.18, 0.51], [0.18, 0.522], [0, 0.522]], polished, 30)
     glassVase(T, 0, 0, 0.522, 0.66, 7)
     T.light(-0.3, 0, 2.3, 0.7, 2.4)
   }

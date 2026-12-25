@@ -723,11 +723,14 @@ if(style==5){
 if(style==21){
  vec3 r=2.*dot(v,n)*n-v;
  r+=vec3(.0004,.0004,.0004);
- bool studio=p.y<7.2&&p.x>14.;
- float x0=studio?(p.x<25.7?14.08:25.78):p.x-3.1;
- float x1=studio?(p.x<25.7?25.62:35.62):p.x+3.1;
- float y0=studio?.09:p.y-3.1;
- float y1=studio?7.12:p.y+3.1;
+ bool studio=p.y<7.2&&p.x>14.&&p.x<35.7;
+ // The restrooms are small, with green walls above white panelling.
+ bool bath=(p.x>36.9&&p.x<40.4&&p.y>29.6&&p.y<33.1)||(p.x>38.6&&p.x<42.2&&p.y<7.25)||(p.x>47.3&&p.x<50.8&&p.y>36.9&&p.y<40.);
+ float reach=bath?1.7:3.1;
+ float x0=studio?(p.x<25.7?14.08:25.78):p.x-reach;
+ float x1=studio?(p.x<25.7?25.62:35.62):p.x+reach;
+ float y0=studio?.09:p.y-reach;
+ float y1=studio?7.12:p.y+reach;
  float tx=((r.x>0.?x1:x0)-p.x)/r.x;
  float ty=((r.y>0.?y1:y0)-p.y)/r.y;
  float tz=((r.z>0.?3.88:0.)-p.z)/r.z;
@@ -737,28 +740,60 @@ if(style==21){
  vec3 h=p+r*t;
  c=vec3(.905,.903,.892);
  if(t==tz){
-  c=r.z>0.?vec3(.925,.925,.918):(studio||p.y<8.9?vec3(.83,.755,.645):vec3(.84,.82,.775));
+  c=r.z>0.?vec3(.925,.925,.918):(studio?vec3(.80,.685,.535):p.y<8.9?vec3(.83,.755,.645):vec3(.84,.82,.775));
   if(r.z<0.)c*=.95+.07*fract(sin(floor(h.y/.16)*13.+floor(h.x/.9)*7.)*235.61);
  }else{
   float along=t==tx?h.y:h.x;
   float rail=smoothstep(.05,.03,abs(h.z-1.06))+smoothstep(.10,.08,abs(h.z-.14))+smoothstep(.10,.08,abs(h.z-3.62));
-  float stile=smoothstep(.05,.03,abs(fract(along/1.95)-.5)*1.95);
-  c*=1.-.055*clamp(rail+stile,0.,1.);
-  if(studio&&t==ty&&r.y<0.){
+  bool panes=studio&&t==ty&&r.y<0.;
+  float stile=panes?0.:smoothstep(.05,.03,abs(fract(along/1.95)-.5)*1.95);
+  if(bath&&h.z>1.08)c=mix(vec3(.37,.405,.205),vec3(.56,.60,.33),smoothstep(1.2,3.7,h.z));
+  else c*=1.-.055*clamp(rail+stile,0.,1.);
+  if(panes){
+   // White sashes with flax roman shades, and flax panels between them.
    float d=min(min(abs(h.x-16.),abs(h.x-19.7)),min(abs(h.x-23.4),min(abs(h.x-27.6),min(abs(h.x-30.75),abs(h.x-33.9)))));
-   float top=2.272+1.023*sqrt(max(0.,1.-d*d/1.19));
-   if(d<1.16&&h.z>.36&&h.z<top+.05){
+   if(d>1.27&&h.z>1.22&&h.z<3.22&&h.x>x0+.2&&h.x<x1-.2)c=vec3(.86,.77,.65);
+   if(d<1.09&&h.z>2.63&&h.z<3.24)c=vec3(.93,.865,.73)*(h.z<2.99?.93+.07*sin((h.z-2.63)*70.):1.);
+   if(d<1.09&&h.z>.395&&h.z<=2.63){
     vec3 view=atlas(vec2(.502+.49*abs(fract(h.x*.071)*2.-1.),.494-.48*clamp(h.z*.19,0.,1.)));
     view=mix(view,vec3(1.,1.,1.)*dot(view,vec3(.35,.5,.15)),.34)*vec3(1.12,1.18,1.09);
-    float bar=min(abs(abs(d)-.363),min(abs(fract((h.z-.395)/.469+.5)-.5)*.469,min(abs(h.z-2.272),abs(1.10-d))));
-    if(h.z>top-.03)bar=0.;
-    c=mix(vec3(.20,.18,.14),view,smoothstep(.014,.026,bar));
+    float bar=min(abs(d-.536),abs(fract((h.z-.505)/.527+.5)-.5)*.527)-.008;
+    bar=min(bar,min(min(d-.08,.99-d),h.z-.505));
+    c=mix(vec3(.94,.935,.92),view,smoothstep(.0,.012,bar));
    }
-   if(d>1.2&&d<1.53&&h.z<3.4)c=vec3(.925,.915,.89)*(.95+.05*sin(h.x*108.));
+  }
+ }
+ if(studio&&r.z>0.){
+  // The recessed lights and the three drum lights hang in the glass too.
+  bool first=p.x<25.7;
+  float wide=first?11.7:10.;
+  if(t==tz){
+   vec2 cell=vec2(wide/(first?8.:7.),1.8);
+   vec2 g=(h.xy-vec2(first?14.:25.7,0.))/cell;
+   float lamp=length((fract(g)-.5)*cell);
+   c=mix(vec3(1.05,1.01,.90),c,smoothstep(.055,.075,lamp));
+  }
+  for(int i=0;i<3;i++){
+   vec2 o=p.xy-vec2((first?14.:25.7)+(float(i)+.5)*wide/3.,3.6);
+   float a=dot(r.xy,r.xy),b=dot(o,r.xy),e=dot(o,o)-.3025;
+   float under=(3.12-p.z)/r.z;
+   vec2 low=o+r.xy*under;
+   float disc=b*b-a*e;
+   if(under>.02&&under<t&&dot(low,low)<.3025){
+    t=under;
+    c=vec3(1.04,1.0,.85);
+   }else if(disc>0.){
+    float near=(-b-sqrt(disc))/a,z=p.z+r.z*near;
+    if(near>.02&&near<t&&z>3.12&&z<3.38){
+     t=near;
+     c=mix(vec3(.62,.47,.25),vec3(1.02,.975,.86),smoothstep(.008,.014,min(z-3.12,3.38-z)));
+    }
+   }
   }
  }
  c=c*vec3(.955,.96,.945)+.05*rim;
- if(inner)c*=vec3(.80,.73,.62);
+ if(studio||bath)c*=vec3(.985,.95,.885);
+ else if(inner)c*=vec3(.80,.73,.62);
 }
 c*=board;
 if(style<16&&style!=8)c=pow(max(c,vec3(.001,.001,.001)),vec3(1.20,1.20,1.20))*vec3(.985,.968,.935);

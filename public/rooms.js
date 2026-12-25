@@ -111,7 +111,7 @@ export const layout = [
     27.1,
     33.05,
     -72,
-    'Six deep camel leather armchairs sit beneath cream blossoms on soft sage wallpaper and sage green panelling. Each has its own fluted white footbath, set on a marble and green glass tile inlay in the wood floor. Through a wide cased opening, a second sitting room holds four oak manicure tables.',
+    'Six deep camel leather armchairs sit along sage green walls, panelled from the baseboard to the crown, beneath landscapes in slim gold frames. Each has its own fluted white footbath, set on a marble and green glass tile inlay in the wood floor. Through a wide cased opening, a second sitting room holds four oak manicure tables.',
   ],
   [
     'Hinoki Sauna',

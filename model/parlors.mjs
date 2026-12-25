@@ -1,6 +1,6 @@
 import { material, shade, padded, pi } from './mesh.mjs'
 import { layout } from '../public/rooms.js'
-import { run as panelled, crown, cover, feature, runner, rosePaper, salonMill, salonPaper } from './millwork.mjs'
+import { run as panelled, crown, cover, feature, runner, nailSage, salonMill, salonPaper } from './millwork.mjs'
 import { archWindow } from './windows.mjs'
 import { at, moved, here, times, sides, vary, smooth, plate, hydrangeas, gardenRoses, branches, books, candle, folded, flacon, dinnerware, tray } from './boutique.mjs'
 import { glassVase, cushion, cafeChair, teacup, teapot, scone } from './bistro.mjs'
@@ -1317,15 +1317,14 @@ function portrait(F, u, z = 2.06, w = 0.62, h = 0.98, lamp = false) {
 function nailSalon() {
   const [W, E, S, N] = [17.3, 36.95, 30.5, 33.9],
     M = 30.3
-  const col = sagePaint,
-    paper = rosePaper
-  const [F] = clad('south', S, W + 0.08, E - 0.08, [], paper)
-  const [G, g] = clad('north', N, W + 0.08, E - 0.08, [[28.8, 1.65]], paper)
-  clad('west', W, S + 0.08, N - 0.08, [[32.2, 1.5]], paper)
-  const [B, b] = clad('east', E, S + 0.08, N - 0.08, [], paper)
+  const col = nailSage
+  const [F] = clad('south', S, W + 0.08, E - 0.08, [], col)
+  const [G, g] = clad('north', N, W + 0.08, E - 0.08, [[28.8, 1.65]], col)
+  clad('west', W, S + 0.08, N - 0.08, [[32.2, 1.5]], col)
+  const [B, b] = clad('east', E, S + 0.08, N - 0.08, [], col)
   // A landscape closes the view at the far end.
   portrait(B, b(32.2), 2.2, 0.92, 1.28)
-  for (const s of sides) grandSconce(B, b(32.2) + s * 0.72, FACE, 1.92, 1)
+  for (const s of sides) grandSconce(B, b(32.2) + s * 0.9, FACE, 1.92, 1)
   // A wide cased opening makes two sitting rooms out of one long one.
   const [lo, hi] = [S + 0.92, S + 3.06]
   for (const [p, q] of [[S + 0.08, lo], [hi, N - 0.08]]) {

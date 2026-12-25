@@ -1250,7 +1250,7 @@ export function bistro({ daylight }) {
   windowBar(dark, solidGreen)
   for (const x of [33.3, 37.4, 41.5]) {
     chandelier(at(x, 38.45), 0, 0, 2.6, 4.34)
-    at(x, 38.75).light(0, 0, 2.62, 6.5, 6.4)
+    at(x, 38.45).light(0, 0, 2.62, 4.6, 6.4)
   }
   for (const y of [36.62, 40.42]) cylinder(44.5, y)
   for (const u of [-5.55, -2.35, 6.3]) twinSconce(wall, u)

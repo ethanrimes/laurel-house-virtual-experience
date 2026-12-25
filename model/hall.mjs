@@ -72,7 +72,7 @@ export function print(F, u, v, z, w = 0.72, h = 0.47, kind = 0) {
 const oils = material('ffffff', 10)
 // A brighter mount than the small prints have, because the frame shades it.
 const mount = material('fffdf6')
-export function largeArt(F, u, v, { z = 1.98, w = 1.02, h = 1.38, reach = 1 } = {}) {
+export function largeArt(F, u, v, { z = 1.98, w = 1.02, h = 1.38, reach = 1, lamps = sides } = {}) {
   feature(F, 'art', u, v, w + 0.05, z - h / 2, z + h / 2)
   F.box(u, v + 0.012, z, w, 0.024, h, mount)
   for (const s of sides) {
@@ -84,7 +84,7 @@ export function largeArt(F, u, v, { z = 1.98, w = 1.02, h = 1.38, reach = 1 } = 
   // The painting is 80 by 110 cm; surface.glsl knows its size.
   F.box(u, v + 0.0245, z, 0.818, 0.002, 1.118, gilt)
   F.box(u, v + 0.026, z, 0.8, 0.003, 1.1, oils)
-  for (const s of sides) hallSconce(F, u + s * reach, v, 1.86, 0.7, true)
+  for (const s of lamps) hallSconce(F, u + s * reach, v, 1.86, 0.7, true)
 }
 // Two prints, one above the other, between a pair of sconces.
 let hung = 0

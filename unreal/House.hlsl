@@ -496,7 +496,7 @@ if(style==10){
  float2 art=float2(.506+.485*clamp((along-2.*floor((along+1.)*.5))*.5+.5,0.,1.),.99-.48*clamp((p.z-1.55)/1.49,0.,1.));
  if(p.x>15.3&&p.x<17.4&&p.y<34.){
   // Upright pictures down the Spa Gallery: the oak or the river, each shown both ways round.
-  float mark=p.y<17.?14.95:p.y<22.?19.2:p.y<27.5?25.8:29.3;
+  float mark=p.y<17.?14.95:p.y<22.?19.2:p.y<24.5?23.2:p.y<27.5?25.8:29.3;
   float side=clamp((p.y-mark)/.8+.5,0.,1.);
   if(mark<16.||mark>28.)side=1.-side;
   float start=(mark<16.||(mark>25.&&mark<27.))?.0:.455;

@@ -9,7 +9,7 @@ import { feature, powderPaper } from './millwork.mjs'
 // The restrooms: two private powder rooms off the Welcome Gallery, one beside the studios,
 // and private toilet rooms inside the Dressing Suite.
 const white = material('f0eee4', 16),
-  gloss = material('ffffff', 23),
+  gloss = material('ffffff', 16),
   marble = material('ffffff', 23),
   oak = material('f5e9d5', 33),
   brass = material('cbb584', 3),

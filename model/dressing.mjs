@@ -159,8 +159,10 @@ function spaGallery() {
   const [A, a] = clad('west', W, S + 0.08, N - 0.08, [[12, 1.5], [17.9, 1.5], [21, 1.5], [28.1, 1.5]], taupe)
   const [B, b] = clad('east', E, S + 0.08, N - 0.08, [[11, 1.5], [16.2, 1.9], [24, 1.9], [32.2, 1.5]], taupe)
   largeArt(A, a(14.95), FACE + 0.002)
-  largeArt(A, a(23.35), FACE + 0.002)
-  largeArt(A, a(25.8), FACE + 0.002)
+  // Two pictures share the lamp between them.
+  largeArt(A, a(23.2), FACE + 0.002, { reach: 1.0, lamps: [1] })
+  hallSconce(A, a(24.5), FACE + 0.002, 1.86, 0.7, true)
+  largeArt(A, a(25.8), FACE + 0.002, { lamps: [-1] })
   hallSconce(A, a(32.4), FACE + 0.002, 1.86, 0.7, true)
   largeArt(B, b(19.2), FACE + 0.002)
   largeArt(B, b(29.3), FACE + 0.002)

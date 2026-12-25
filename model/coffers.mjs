@@ -62,10 +62,10 @@ export function coffers(xs, ys, spot = 0) {
 }
 // A tray ceiling: a flat band around the room with small recessed lights, then a raised panel
 // inside a built-up crown. A hidden line of light on the lip washes up over the mouldings.
-const lit = material('ffe6bd', 4)
+const lit = material('ffd08a', 4)
 export const TRAY = 0.46
-const LIP = [[-0.13, 0], [-0.13, -0.014], [-0.118, -0.024], [-0.085, -0.024], [-0.078, -0.01], [-0.05, -0.01], [-0.042, -0.03], [-0.008, -0.036], [0, -0.028], [0, 0.075], [-0.1, 0.075]],
-  RISE = [[-0.1, 0.13], [-0.088, 0.14], [-0.088, 0.165], [-0.072, 0.175], [-0.066, 0.2], [-0.045, 0.24], [-0.01, 0.275], [0.03, 0.29], [0.036, 0.304], [0.036, 0.33], [0.052, 0.34], [0.06, 0.366], [0.085, 0.4], [0.12, 0.42], [0.128, 0.434], [0.15, 0.44], [0.15, TRAY]],
+const LIP = [[-0.13, 0], [-0.13, -0.014], [-0.118, -0.024], [-0.085, -0.024], [-0.078, -0.01], [-0.05, -0.01], [-0.042, -0.03], [-0.008, -0.036], [0, -0.028], [0, 0.05], [-0.1, 0.05]],
+  RISE = [[-0.1, 0.14], [-0.088, 0.146], [-0.088, 0.165], [-0.072, 0.175], [-0.066, 0.2], [-0.045, 0.24], [-0.01, 0.275], [0.03, 0.29], [0.036, 0.304], [0.036, 0.33], [0.052, 0.34], [0.06, 0.366], [0.085, 0.4], [0.12, 0.42], [0.128, 0.434], [0.15, 0.44], [0.15, TRAY]],
   INNER = [[0, 0], [0, -0.016], [0.012, -0.026], [0.034, -0.026], [0.042, -0.014], [0.062, -0.014], [0.07, -0.022], [0.082, -0.022], [0.088, 0]]
 // A moulding mitred around a rectangle. Its profile runs inwards and upwards.
 function mitred(F, [a, b, c, d], P, base, col) {
@@ -94,8 +94,10 @@ export function tray([x0, x1, y0, y1], [a, b, c, d], parts, extra = []) {
   plate(x0, a - 0.1, c - 0.1, d + 0.1, FLOOR)
   plate(b + 0.1, x1, c - 0.1, d + 0.1, FLOOR)
   mitred(F, [a, b, c, d], LIP, FLOOR, white)
-  mitred(F, [a, b, c, d], [[-0.1, 0.075], [-0.1, 0.13]], FLOOR, lit)
-  mitred(F, [a, b, c, d], RISE, FLOOR, white)
+  mitred(F, [a, b, c, d], [[-0.1, 0.05], [-0.1, 0.14]], FLOOR, lit)
+  // The mouldings nearest the light take its amber warmth, fading to white by the panel.
+  const warmth = ['f7deb4', 'f7dfb8', 'f6e0bc', 'f6e2c1', 'f5e3c5', 'f4e5ca', 'f4e6ce', 'f3e8d2', 'f3e9d5', 'f2ead8', 'f2ebdb', 'f1ecdd', 'f1ecdf', 'f1ede1', 'f0ede3', 'f0eee4']
+  for (let k = 1; k < RISE.length; k++) mitred(F, [a, b, c, d], RISE.slice(k - 1, k + 1), FLOOR, material(warmth[k - 1] ?? 'f0eee4', k <= warmth.length ? 0 : 16))
   plate(a + 0.15, b - 0.15, c + 0.15, d - 0.15, FLOOR + TRAY)
   // One moulded frame around each chandelier.
   const w = (b - a - 0.3) / parts
@@ -104,16 +106,16 @@ export function tray([x0, x1, y0, y1], [a, b, c, d], parts, extra = []) {
     const n = Math.max(1, Math.round((q - p) / step))
     for (let i = 0; i < n; i++) put(p + ((i + 0.5) * (q - p)) / n)
   }
-  for (const [y, s] of [[c, 1], [d, -1]]) along(a, b, 0.8, (x) => F.light(x, y + s * 0.03, FLOOR + 0.2, 0.42, 1.5))
-  for (const [x, s] of [[a, 1], [b, -1]]) along(c, d, 0.8, (y) => F.light(x + s * 0.03, y, FLOOR + 0.2, 0.42, 1.5))
+  for (const [y, s] of [[c, 1], [d, -1]]) along(a, b, 0.5, (x) => F.light(x, y + s * 0.03, FLOOR + 0.16, 0.5, 1.4))
+  for (const [x, s] of [[a, 1], [b, -1]]) along(c, d, 0.5, (y) => F.light(x + s * 0.03, y, FLOOR + 0.16, 0.5, 1.4))
   const spots = [...extra]
   const [y2, y3] = [(y0 + 0.27 + c - 0.13) / 2, (y1 - 0.27 + d + 0.13) / 2]
   for (const y of [y2, y3]) along(x0 + 0.27, x1 - 0.27, 1.2, (x) => spots.push([x, y]))
   for (const x of [(x0 + 0.27 + a - 0.13) / 2, (x1 - 0.27 + b + 0.13) / 2]) along(y2, y3, 1.2, (y) => spots.push([x, y]))
   for (const [x, y] of spots) {
-    F.lathe(x, y, FLOOR - 0.009, [[0, 0.004], [0.034, 0.004]], glow, 20)
-    F.lathe(x, y, FLOOR - 0.011, [[0.034, 0.006], [0.036, 0], [0.053, 0.002], [0.055, 0.011]], white, 24)
-    F.light(x, y, 3.5, 0.62, 2.4)
+    F.lathe(x, y, FLOOR - 0.009, [[0, 0.004], [0.045, 0.004]], glow, 20)
+    F.lathe(x, y, FLOOR - 0.011, [[0.045, 0.006], [0.047, 0], [0.067, 0.002], [0.069, 0.011]], white, 24)
+    F.light(x, y, 3.3, 0.34, 2.4)
   }
 }
 const even = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => a + ((b - a) * i) / n)

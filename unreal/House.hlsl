@@ -317,6 +317,32 @@ if(style==52){
  float nearby=clamp(1.75-.26/max(abs(v.z),.05),0.,1.);
  c*=lerp(float3(.90,.90,.855),tiles,nearby)*(1.+.25*rim);
 }
+// White, sage and dark green lozenges laid as tumbling blocks, for the Bistro floor.
+if(style==53){
+ float side=.072;
+ float2 cell=float2(1.7320508,3.)*side;
+ float2 m1=floor(q/cell+.5);
+ float2 m2=floor(q/cell);
+ float2 d1=q-cell*m1;
+ float2 d2=q-cell*(m2+.5);
+ bool even=dot(d1,d1)<dot(d2,d2);
+ float2 d=even?d1:d2;
+ float each=frac(sin(dot(even?m1:m2+.37,float2(12.9,78.2)))*4375.85);
+ float k1=dot(d,float2(.8660254,.5));
+ float k2=dot(d,float2(-.8660254,.5));
+ float k3=-d.y;
+ float best=max(k1,max(k2,k3));
+ float next=max(min(k1,k2),min(max(k1,k2),k3));
+ float edge=min((best-next)*.57735,side*.8660254-max(abs(d.x),abs(d.x)*.5+abs(d.y)*.8660254));
+ float veins=sin(q.x*9.+each*6.+2.2*sin(q.y*13.+each*9.))*.5+.5;
+ float3 pale=float3(1.05,1.045,1.03)*(.95+.07*each)*(1.-.08*smoothstep(.90,1.,veins));
+ float3 deep=float3(.205,.265,.150)*(.88+.30*each);
+ float3 middle=float3(.765,.795,.665)*(.95+.08*each);
+ float3 tiles=best==k1?deep:(best==k2?middle:pale);
+ tiles=lerp(float3(.80,.77,.70),tiles,smoothstep(.0006,.0018,edge));
+ float nearby=clamp(1.9-.20/max(abs(v.z),.05),0.,1.);
+ c*=lerp(float3(.675,.70,.615),tiles,nearby)*(1.+.25*rim);
+}
 // Moss green and cream check, with a fine honey line, for the Bistro.
 if(style==45){
  float nearby=clamp(1.7-length(Eye)*.0017,0.,1.);

@@ -541,8 +541,8 @@ function shell() {
       })
       continue
     }
-    // Herringbone where guests arrive and gather, wide plank in the other wood rooms.
-    const herringbone = [0, 1, 2, 17, 18].includes(id),
+    // The Bistro has a tile floor. Herringbone where guests arrive and gather, wide plank in the other wood rooms.
+    const herringbone = [0, 1, 17, 18].includes(id),
       plank = [4, 5, 7, 8, 9, 19, 21, 22, 23, 24].includes(id)
     const cols = Math.ceil(w / 3.5),
       rows = Math.ceil(h / 3.6)
@@ -553,7 +553,7 @@ function shell() {
       w,
       h,
       0.16,
-      herringbone ? material('f2dcb9', 8) : plank ? material('f2dcb9', 32) : material('f8f5ef', 9),
+      id === 2 ? material('f8f5ef', 53) : herringbone ? material('f2dcb9', 8) : plank ? material('f2dcb9', 32) : material('f8f5ef', 9),
       0,
       0,
       0.19,

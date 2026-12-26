@@ -366,6 +366,8 @@ export const layout = [
   py,
   yaw,
   pitch: { 0: 3, 18: -5, 5: -10, 20: -16, 12: -2, 13: -10, 19: -9, 25: -12, 15: -4 }[id] ?? -8,
+  // Where the whole-room view takes the ceiling off, just below its lowest part.
+  cut: { 10: 2.74, 11: 3.02, 15: 4.6, 22: 3.55, 23: 3.35, 24: 3.35 }[id] ?? 3.82,
   description,
 }))
 export const spaces = layout.map((r) => ({
@@ -373,6 +375,10 @@ export const spaces = layout.map((r) => ({
   y: plan(r.y),
   h: plan(r.y + r.h) - plan(r.y),
   py: r.id === 3 ? r.py : plan(r.py),
+})).map((r) => ({
+  ...r,
+  // What the whole-room view shows. The plunge and the ice fountain share one open bay.
+  bay: r.id === 13 || r.id === 14 ? { x: 35.7, y: r.y, w: 4.6, h: r.h } : r,
 }))
 // The two private rooms lie inside the Longevity Studio, so the last match wins.
 export const findRoom = (x, y) =>

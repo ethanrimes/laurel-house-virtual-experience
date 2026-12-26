@@ -18,6 +18,10 @@ Use the owner’s SSH key and the current direct TCP host and port from the RunP
 
 To test an outage safely, serve just the public folder locally. Open the root and `/#scullery`. Both should show the offline cover without a mesh request. On the production domain, click the room name or press M to travel. The fixed map uses the same metre coordinates as the room rectangles in `public/scripts/rooms.js`, with the street at the bottom.
 
+## Whole-room view
+
+The "See the whole room" button (or V) shows the current room from above with its ceiling off. The visitor's browser draws it from the same `house.lh`, so it needs no GPU picture, and a change to it needs no GPU restart. `drawWhole` in `renderer.js` fits the room to the screen. A second copy of the surface shader leaves out the ceiling, other rooms and the walls nearest the camera. In `rooms.js`, `cut` is the height where each ceiling comes off. Check it when a room's ceiling changes. Links such as `/#nail-salon/whole-room` open the view directly.
+
 ## Restore on a fresh GPU host
 
 The verified container image is `ghcr.io/epicgames/unreal-engine:dev-slim-5.9.0`. The original RunPod template alone selects a different image. Check the effective image and registry connection before launch. Use a 150 GB container disk, NVIDIA_DRIVER_CAPABILITIES=all, a single global volume at /workspace, a key-only SSH service on 22/tcp, and 8888/http for frames. The installed CLI 3.2.0 lacks a global mount option on pod creation. Check the [RunPod API schema](https://api.runpod.io/v2/openapi.json) and confirm mounts.global on the pod before restoring. See the private operator prompts for account-specific details.

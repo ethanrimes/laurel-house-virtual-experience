@@ -564,13 +564,13 @@ h3 {
 }
 @media (max-width: 820px) {
   #guide {
-    bottom: calc(var(--bottom) + 154px);
+    bottom: calc(var(--bottom) + 208px);
   }
   #sit {
     /* Above the small floor plan, clear of the arrows. */
     left: auto;
     right: var(--right);
-    bottom: calc(max(var(--bottom), 24px) + 92px);
+    bottom: calc(max(var(--bottom), 24px) + 152px);
     transform: none;
     padding: 0 10px;
     font-size: 13px;
@@ -595,14 +595,15 @@ h3 {
   }
 }
 
-#minimap {
+#here {
   position: absolute;
   right: var(--right);
   bottom: max(var(--bottom), 24px);
-  width: clamp(101px, 13vw, 170px);
-  height: auto;
-  pointer-events: none;
-  background: #102c25cc;
+  width: clamp(124px, 17vw, 236px);
+  padding: 0 0 9px;
+  font: 11px/1.3 var(--body);
+  text-align: center;
+  background: #102c25d9;
   border: 1px solid #fff7;
   border-radius: 13px;
   box-shadow: 0 5px 21px #0a1c172e;
@@ -635,8 +636,8 @@ h3 {
   opacity: 0.88;
 }
 @media (max-width: 360px) {
-  #minimap {
-    width: 80px;
+  #here {
+    width: 104px;
   }
   #guide {
     font-size: 11px;
@@ -646,8 +647,8 @@ h3 {
   #controls {
     top: 4%;
   }
-  #minimap {
-    width: 89px;
+  #here {
+    width: 116px;
   }
   #cover:has(#offline:not([hidden])) .eyebrow,
   #cover:has(#offline:not([hidden])) .intro > p,
@@ -663,5 +664,92 @@ h3 {
 @media (max-height: 490px) and (max-width: 600px) {
   #room {
     top: calc(4% + 52px);
+  }
+}
+#here:hover {
+  background: #18372b;
+}
+#minimap {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#here span {
+  display: block;
+  color: #e9bd6c;
+  letter-spacing: 0.06em;
+}
+#here strong {
+  display: block;
+  padding: 0 6px;
+  font: 17px/1.1 var(--display);
+}
+#room {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+#whole svg,
+.choices svg {
+  width: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+#whole {
+  gap: 9px;
+  background: var(--cream);
+  color: var(--ink);
+}
+#whole:hover {
+  background: #eee0c1;
+}
+/* The GPU pictures belong to the walking view. */
+.whole #remote,
+.whole .render-status {
+  display: none;
+}
+.choices {
+  display: flex;
+  flex: none;
+  gap: 10px;
+}
+.detail #visit-whole {
+  gap: 9px;
+  background: none;
+  color: var(--ink);
+  border: 1px solid var(--ink);
+}
+.detail #visit-whole:hover {
+  background: #e6e2d3;
+}
+@media (max-width: 820px) {
+  #whole {
+    height: 40px;
+    padding: 0 15px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 640px) {
+  #room {
+    flex-direction: column;
+    gap: 7px;
+  }
+  #here strong {
+    font-size: 14px;
+  }
+  .detail {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .choices .primary {
+    flex: 1;
+    white-space: nowrap;
+  }
+}
+@media (max-height: 490px) and (max-width: 820px) {
+  #room {
+    flex-direction: row;
   }
 }

@@ -111,7 +111,7 @@ function unavailable(room, changed = false) {
   enter.textContent = paused ? 'Continue the tour' : changed ? 'Refresh the tour' : 'Try again'
   enter.onclick = changed ? () => location.reload() : startVisit
 }
-async function prepare(room) {
+async function prepare(room, above) {
   enter.onclick = startVisit
   if (!room) sessionStorage.removeItem('visiting')
   const request = ++generation
@@ -150,7 +150,7 @@ async function prepare(room) {
     if (request !== generation) return
     cover.hidden = true
     el('stage').hidden = false
-    walk.visit(room, url)
+    walk.visit(room, url, above)
   } catch (error) {
     initializing = null
     if (request !== generation) return
@@ -163,12 +163,12 @@ async function prepare(room) {
       : 'The model couldn’t load. Please try again.'
   }
 }
-function visit(room) {
+function visit(room, above) {
   map.close()
-  if (cover.hidden) walk.visit(room)
-  else prepare(room)
+  if (cover.hidden) walk.visit(room, undefined, above)
+  else prepare(room, above)
 }
-el('details').onclick = () => {
+el('details').onclick = el('here').onclick = () => {
   selectRoom(walk.current().id)
   map.showModal()
 }
@@ -179,6 +179,10 @@ enter.onclick = startVisit
 el('visit').onclick = () => {
   history.replaceState(null, '', '#' + slugFor(selected))
   visit(selected)
+}
+el('visit-whole').onclick = () => {
+  history.replaceState(null, '', '#' + slugFor(selected) + '/whole-room')
+  visit(selected, true)
 }
 el('home').onclick = () => {
   if (location.hash) history.replaceState(null, '', location.pathname + location.search)
@@ -201,9 +205,9 @@ function slugFor(room) {
     .replace(/[^a-z0-9]+/g, '-')
 }
 function visitLink() {
-  const slug = location.hash.slice(1)
+  const [slug, above] = location.hash.slice(1).split('/')
   const room = spaces.find((r) => slugFor(r) === slug)
-  if (room) visit(room)
+  if (room) visit(room, above === 'whole-room')
   else {
     reset()
     prepare()

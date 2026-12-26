@@ -2,18 +2,29 @@ import { spaces } from './rooms.js'
 
 const canvas = document.getElementById('minimap')
 const ctx = canvas.getContext('2d')
-// Six backing pixels per metre, with space for the arrow at outside walls.
-ctx.translate(27, 26)
-ctx.scale(6, 6)
-export function drawMap({ x, y, yaw }, room) {
+// Twelve backing pixels per metre, with space for the arrow at outside walls.
+ctx.translate(54, 52)
+ctx.scale(12, 12)
+// Without a position, as in the whole-room view, only the room is marked.
+export function drawMap(position, room) {
   ctx.clearRect(-5, -5, 64, 52)
-  ctx.strokeStyle = '#e8e2ccbd'
-  ctx.lineWidth = 0.24
-  for (const r of spaces) {
-    ctx.fillStyle = r === room ? '#dbb573' : r.id === 15 ? '#92c6bf80' : '#ece6d326'
+  const rect = (r) => {
     ctx.fillRect(r.x, r.y, r.w, r.h)
     ctx.strokeRect(r.x, r.y, r.w, r.h)
   }
+  ctx.strokeStyle = '#e8e2cc80'
+  ctx.lineWidth = 0.18
+  for (const r of spaces) {
+    ctx.fillStyle = r.id === 15 ? '#92c6bf66' : '#ece6d324'
+    rect(r)
+  }
+  // Last, so that no neighbor's outline covers it.
+  ctx.fillStyle = '#e9bd6c'
+  ctx.strokeStyle = '#fffaf0'
+  ctx.lineWidth = 0.5
+  rect(room)
+  if (!position) return
+  const { x, y, yaw } = position
   ctx.save()
   ctx.translate(x, y)
   ctx.rotate((yaw * Math.PI) / 180)

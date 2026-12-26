@@ -21,7 +21,23 @@ void main(){
  Tint=color;
  Surface=vec2(style,0.);
 }`
-const fragmentSource = (body, glass) => `#version 300 es
+// The whole-room view looks in from above, so it leaves out the ceiling, the other rooms
+// and whatever stands along the walls nearest the camera. It has a program of its own
+// because discarding points would slow the walking view down.
+const cutaway = `
+uniform vec3 low, high;
+uniform vec2 toward;
+void cut(){
+ vec3 at=Pos*.01;
+ if(any(lessThan(at,low))||any(greaterThan(at,high)))discard;
+ vec2 side=mix(at.xy-low.xy,high.xy-at.xy,step(0.,toward));
+ side=mix(vec2(9.),side,abs(toward));
+ float near=min(side.x,side.y);
+ if((near<.30&&at.z>.12)||(near<.80&&at.z>1.2))discard;
+ // The undersides of vaults and soffits would hide the room below them.
+ if(at.z>2.4&&dot(Norm,Eye)<0.)discard;
+}`
+const fragmentSource = (body, glass, whole) => `#version 300 es
 precision highp float;
 in vec3 Pos, Norm, Tint, Eye;
 in vec2 Surface;
@@ -29,6 +45,7 @@ uniform float Seconds;
 uniform vec2 size;
 uniform sampler2D finishes, pool;
 out vec4 outColor;
+${whole ? cutaway : ''}
 vec3 atlas(vec2 uv){return textureLod(finishes,uv*vec2(.5,.309019),0.).rgb;}
 vec3 decor(vec2 uv){return textureLod(finishes,uv*vec2(.5,.309019)+vec2(.5,0.),0.).rgb;}
 vec3 mural(vec2 uv){return textureLod(finishes,uv,0.).rgb;}
@@ -41,6 +58,7 @@ float opacity(){
  ${glass}
 }
 void main(){
+ ${whole ? 'cut();' : ''}
  vec3 linear=shade();
  outColor=vec4(pow(max(linear,vec3(.0)),vec3(.454545)),int(Surface.x+.5)==22?opacity():1.);
 }`
@@ -211,9 +229,13 @@ export async function createRenderer(canvas) {
   })
   if (!gl) throw Error('Enable WebGL 2 to walk through the house.')
   if (!window.DecompressionStream) throw Error('Please update your phone or browser to walk through the house.')
+  let sources, whole
   // Compile while the model is still arriving.
   const shaders = Promise.all(['/shaders/surface.glsl', '/shaders/glass.glsl'].map((path) => fetch(path).then((r) => r.text()))).then(
-    ([body, glass]) => [compile(gl, [vertexSource, fragmentSource(body, glass)]), compile(gl, probeSource)],
+    ([body, glass]) => {
+      sources = [vertexSource, fragmentSource(body, glass, true)]
+      return [compile(gl, [vertexSource, fragmentSource(body, glass)]), compile(gl, probeSource)]
+    },
   )
   const [house, programs, atlas] = await Promise.all([
     loadHouse(gl),
@@ -297,6 +319,8 @@ export async function createRenderer(canvas) {
     if (canvas.width !== w || canvas.height !== h) {
       canvas.width = w
       canvas.height = h
+    }
+    if (rw !== Math.floor(w * 0.5) || rh !== Math.floor(h * 0.5)) {
       rw = Math.floor(w * 0.5)
       rh = Math.floor(h * 0.5)
       gl.bindTexture(gl.TEXTURE_2D, reflected)
@@ -415,5 +439,107 @@ export async function createRenderer(canvas) {
       gl.depthMask(true)
     }
   }
-  return Object.assign(draw, { meshId })
+  // Get the whole-room program ready in the background, so the first press doesn't wait for it.
+  function prepareWhole() {
+    whole ??= { program: compile(gl, sources) }
+  }
+  // One room from above, turned by yaw and fitted to the free part of the screen.
+  // clear holds the pixels to keep free at the top, right, bottom and left.
+  function drawWhole(room, { yaw, pitch, zoom, lens }, time, quality, clear) {
+    prepareWhole()
+    if (!whole.at) {
+      finish(gl, whole.program)
+      whole.at = {}
+      for (const key of ['camera', 'forward', 'up', 'right', 'lens', 'size', 'Seconds', 'mirrored', 'finishes', 'pool', 'low', 'high', 'toward'])
+        whole.at[key] = gl.getUniformLocation(whole.program, key)
+    }
+    const { at } = whole
+    // Up to twice the screen's own detail, which smooths the edges once the room is still.
+    const ratio = Math.min(devicePixelRatio * 2, Math.sqrt(quality / (innerWidth * innerHeight)))
+    const w = Math.floor(innerWidth * ratio),
+      h = Math.floor(innerHeight * ratio)
+    if (canvas.width !== w || canvas.height !== h) {
+      canvas.width = w
+      canvas.height = h
+    }
+    const { x, y, w: width, h: length } = room.bay
+    const low = [x - 0.08, y - 0.08, -0.2],
+      high = [x + width + 0.08, y + length + 0.08, room.cut]
+    const rad = Math.PI / 180
+    const dx = Math.sin(yaw * rad),
+      dy = -Math.cos(yaw * rad),
+      s = Math.sin(pitch * rad),
+      c = Math.cos(pitch * rad)
+    const right = [-dy, dx, 0],
+      forward = [dx * c, dy * c, s],
+      up = [-dx * s, -dy * s, c]
+    const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+    const aspect = innerWidth / innerHeight
+    const fx = lens * Math.max(1, 1 / aspect),
+      fy = fx * aspect
+    const corners = []
+    for (const px of [low[0], high[0]])
+      for (const py of [low[1], high[1]]) for (const pz of [0, room.cut]) corners.push([px, py, pz])
+    const [top, side, bottom, left] = clear
+    const free = [2 - (2 * (left + side)) / innerWidth, 2 - (2 * (top + bottom)) / innerHeight]
+    const middle = [(left - side) / innerWidth, (bottom - top) / innerHeight]
+    const eye = [x + width / 2, y + length / 2, 1]
+    // Far enough that every corner starts in front of the camera.
+    let back = 60 + Math.max(width, length)
+    // Step the camera until the room's corners just fill the free part of the screen.
+    for (let i = 0; i < 120; i++) {
+      const from = eye.map((v, k) => v - forward[k] * back)
+      let close = Infinity
+      const seen = corners.map((corner) => {
+        const away = corner.map((v, k) => v - from[k])
+        const depth = dot(away, forward)
+        close = Math.min(close, depth)
+        return [(dot(away, right) * fx) / depth, (dot(away, up) * fy) / depth]
+      })
+      const least = [0, 1].map((k) => Math.min(...seen.map((p) => p[k])))
+      const most = [0, 1].map((k) => Math.max(...seen.map((p) => p[k])))
+      const shift = [0, 1].map((k) => ((least[k] + most[k]) / 2 - middle[k]) * close)
+      for (let k = 0; k < 3; k++) eye[k] += (right[k] * shift[0]) / fx + (up[k] * shift[1]) / fy
+      // Never so near that a corner falls behind the camera.
+      const reach = Math.max(...corners.map((corner) => -dot(corner.map((v, k) => v - eye[k]), forward)))
+      back = Math.max(reach + 1, back * Math.max((most[0] - least[0]) / free[0], (most[1] - least[1]) / free[1]) ** 0.4)
+    }
+    const camera = eye.map((v, k) => v - forward[k] * (back / zoom))
+    gl.useProgram(whole.program)
+    gl.uniform1i(at.finishes, 0)
+    gl.uniform1i(at.pool, 1)
+    gl.uniform1i(at.mirrored, 0)
+    gl.uniform1f(at.Seconds, time * 0.001)
+    gl.uniform2f(at.size, w, h)
+    gl.uniform2f(at.lens, fx, fy)
+    gl.uniform3f(at.camera, ...camera)
+    gl.uniform3f(at.forward, ...forward)
+    gl.uniform3f(at.right, ...right)
+    gl.uniform3f(at.up, ...up)
+    gl.uniform3f(at.low, ...low)
+    gl.uniform3f(at.high, ...high)
+    // Walls the camera looks over from behind are left open.
+    gl.uniform2f(at.toward, Math.abs(dx) > 0.2 ? -Math.sign(dx) : 0, Math.abs(dy) > 0.2 ? -Math.sign(dy) : 0)
+    gl.bindTexture(gl.TEXTURE_2D, dummy)
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null)
+    gl.viewport(0, 0, w, h)
+    gl.clearColor(0.118, 0.196, 0.157, 1)
+    gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT)
+    gl.clearColor(0.36, 0.31, 0.22, 1)
+    const inside = groups.filter((g) => [0, 1, 2].every((k) => g.low[k] < high[k] && g.high[k] > low[k]))
+    const show = (group) => {
+      gl.bindVertexArray(group.vao)
+      gl.drawElements(gl.TRIANGLES, group.count, gl.UNSIGNED_SHORT, 0)
+    }
+    inside.filter((g) => !g.glass).forEach(show)
+    gl.enable(gl.BLEND)
+    gl.depthMask(false)
+    inside.filter((g) => g.glass).forEach(show)
+    gl.depthMask(true)
+    gl.disable(gl.BLEND)
+    gl.useProgram(program)
+    // The walking view starts afresh, because nothing is known about what it hides.
+    from = [-99, -99, 0]
+  }
+  return Object.assign(draw, { meshId, prepareWhole, drawWhole })
 }

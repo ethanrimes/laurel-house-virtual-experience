@@ -196,6 +196,7 @@ export async function start(unavailable, careful) {
     settled = false
   // Start at a size any computer can walk with, then sharpen while it keeps up.
   const full = () => Math.min(innerWidth * innerHeight * devicePixelRatio ** 2, careful ? 900000 : touch ? 2000000 : 5200000)
+  const crisp = () => Math.min(innerWidth * innerHeight * devicePixelRatio ** 2 * 4, careful ? 1200000 : touch ? 3000000 : 9000000)
   const base = touch ? 560000 : 1250000
   let detail = base,
     ceiling = Infinity,
@@ -213,6 +214,61 @@ export async function start(unavailable, careful) {
       ceiling = detail
     }
   }
+  // While set, the visitor looks into the whole room from above instead of walking.
+  let whole = null
+  const touches = new Map()
+  // Keeps the room clear of the buttons above it and the arrows and floor plan below.
+  function clearance() {
+    const top = el('room').getBoundingClientRect().bottom + 12
+    const below = innerHeight - Math.min(el('arrows').getBoundingClientRect().top, el('here').getBoundingClientRect().top)
+    // On a wide or low screen the corners beside the room are free, so it can reach further down.
+    return innerWidth > innerHeight && (whole.lens < 2 || room.w < room.h * 2)
+      ? [top, el('here').offsetWidth + innerWidth * 0.05, innerHeight * 0.05, el('arrows').offsetWidth + innerWidth * 0.05]
+      : [top, 14, below + 12, 14]
+  }
+  function look(r, on) {
+    clear()
+    touches.clear()
+    if (!on) {
+      whole = null
+      // Carry on from the same spot, or walk in at the door of a room chosen from above.
+      if (r !== findRoom(pose.x, pose.y)) enterRoom(r)
+    } else {
+      stand()
+      room = r
+      // The street is at the bottom, as on the floor plan. An upright phone turns wide rooms on end.
+      const { w, h } = r.bay
+      const turn = innerWidth < innerHeight && w > h * 1.15 ? 90 : 0
+      if (Math.max(w / h, h / w) > 8)
+        // A gallery is seen down its length, from above one end.
+        whole = { yaw: w > h ? 90 : 0, pitch: -24, zoom: 1, lens: 1.3 }
+      // The fireplaces of the Salon and the Library are on the right, so look toward that side.
+      else whole = { yaw: turn + (w > h * 2.6 ? -8 : r.id === 17 || r.id === 18 ? 24 : -24), pitch: -50, zoom: 1, lens: 3.1 }
+    }
+    el('stage').classList.toggle('whole', !!whole)
+    el('whole-label').textContent = whole ? 'Walk in this room' : 'See the whole room'
+    for (const button of document.querySelectorAll('#arrows button')) {
+      const label = (whole ? { Forward: 'Move closer', Back: 'Move back', Left: 'Turn the room left', Right: 'Turn the room right' } : { Forward: 'Walk forward', Back: 'Walk backward', Left: 'Turn left', Right: 'Turn right' })[button.dataset.go]
+      button.title = label
+      button.setAttribute('aria-label', label)
+    }
+    update()
+    showGuide(true)
+    canvas.focus({ preventScroll: true })
+  }
+  function enterRoom(r) {
+    standing = null
+    Object.assign(pose, { x: r.px, y: r.py, yaw: r.yaw, height: 1.58, pitch: r.pitch, fov: view(r) })
+  }
+  function turnRoom(yaw, pitch) {
+    whole.yaw = angle(whole.yaw + yaw)
+    whole.pitch = clamp(whole.pitch + pitch, -88, -22)
+    update()
+  }
+  function zoomRoom(by) {
+    whole.zoom = clamp(whole.zoom * by, 0.7, 3.2)
+    update()
+  }
   // An upright phone shows a narrow slice of the picture, so it gets a wider lens.
   const view = (r) => (innerWidth < innerHeight ? 112 : r.id === 15 ? 84 : 90)
   const blocked = (x, y) =>
@@ -224,7 +280,11 @@ export async function start(unavailable, careful) {
     document.querySelectorAll('#arrows .held').forEach((b) => b.classList.remove('held'))
   }
   function showGuide(automatic = false) {
-    guide.textContent = touch
+    guide.textContent = whole
+      ? touch
+        ? 'Swipe to turn the room · Pinch to move closer'
+        : 'Drag to turn the room · Scroll to move closer'
+      : touch
       ? 'Hold an arrow to walk or turn · Swipe to look'
       : innerWidth < 520
         ? 'Hold an arrow to walk or turn · Drag to look'
@@ -237,11 +297,11 @@ export async function start(unavailable, careful) {
     dirty = true
     settled = false
     unreal.invalidate()
-    room = findRoom(pose.x, pose.y)
-    drawMap(pose, room)
-    el('sit').hidden = !seats[room.id]
+    if (!whole) room = findRoom(pose.x, pose.y)
+    drawMap(whole ? null : pose, room)
+    el('sit').hidden = !!whole || !seats[room.id]
     el('sit').textContent = standing ? 'Stand up' : 'Take a seat'
-    if (el('room-name').textContent !== room.name) el('room-name').textContent = room.name
+    if (el('room-name').textContent !== room.name) el('room-name').textContent = el('here-name').textContent = room.name
   }
   function stand() {
     if (!standing) return
@@ -269,6 +329,10 @@ export async function start(unavailable, careful) {
     const turn = down('KeyD', 'KeyE', 'ButtonRight') - down('KeyA', 'KeyQ', 'ButtonLeft')
     const tilt = down('KeyW') - down('KeyS')
     if (!forward && !across && !turn && !tilt) return
+    if (whole) {
+      whole.zoom = clamp(whole.zoom * (1 + forward * dt * 0.9), 0.7, 3.2)
+      return turnRoom((turn + across) * dt * 70, -tilt * dt * 40)
+    }
     if (forward || across) stand()
     pose.yaw = angle(pose.yaw + turn * dt * 88)
     pose.pitch = clamp(pose.pitch + tilt * dt * 60, -75, 74)
@@ -293,6 +357,19 @@ export async function start(unavailable, careful) {
     }
     walk(dt)
     taps.clear()
+    if (whole) {
+      const moving = dirty || time - changed < 125
+      if (dirty) changed = time
+      if (dirty || (!moving && !settled)) {
+        if (moving && time - drawn < 100) adapt(dt)
+        else pace = steps = 0
+        draw.drawWhole(room, whole, time, moving ? detail : crisp(), clearance())
+        drawn = time
+        settled = !moving
+        dirty = false
+      }
+      return
+    }
     if (dirty) {
       if (time - drawn < 100) adapt(dt)
       else pace = steps = 0
@@ -313,11 +390,24 @@ export async function start(unavailable, careful) {
     }
   }
   canvas.onpointerdown = (e) => {
+    if (whole) touches.set(e.pointerId, e)
     if (dragging) return
     canvas.setPointerCapture(e.pointerId)
     dragging = { id: e.pointerId, x: e.clientX, y: e.clientY }
   }
   canvas.onpointermove = (e) => {
+    if (whole && touches.has(e.pointerId)) {
+      const apart = () => {
+        const [a, b] = [...touches.values()]
+        return Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY)
+      }
+      const last = touches.get(e.pointerId),
+        pinch = touches.size === 2 && apart()
+      touches.set(e.pointerId, e)
+      if (pinch) zoomRoom(apart() / pinch)
+      else if (touches.size === 1) turnRoom((e.clientX - last.clientX) * 0.32, (last.clientY - e.clientY) * -0.24)
+      return
+    }
     if (dragging?.id !== e.pointerId) return
     const scale = touch ? 0.24 : 0.16
     pose.yaw = angle(pose.yaw + (e.clientX - dragging.x) * scale)
@@ -326,7 +416,20 @@ export async function start(unavailable, careful) {
     dragging.y = e.clientY
     update()
   }
-  canvas.onlostpointercapture = () => (dragging = undefined)
+  canvas.onlostpointercapture = (e) => {
+    touches.delete(e.pointerId)
+    dragging = undefined
+  }
+  canvas.addEventListener(
+    'wheel',
+    (e) => {
+      if (!whole) return
+      e.preventDefault()
+      zoomRoom(Math.exp(clamp(-e.deltaY * (e.deltaMode ? 30 : 1), -120, 120) * 0.0016))
+    },
+    { passive: false },
+  )
+  el('whole').onclick = () => look(room, !whole)
   // On-screen arrows act as held keys. A quick click still takes a full step.
   for (const button of document.querySelectorAll('#arrows button')) {
     const code = 'Button' + button.dataset.go
@@ -369,7 +472,8 @@ export async function start(unavailable, careful) {
     if (!active || el('map').open || e.ctrlKey || e.metaKey || e.altKey) return
     if (e.code.startsWith('Arrow')) e.preventDefault()
     if (e.code === 'KeyM') return el('details').click()
-    if (e.code === 'Escape') return el('home').click()
+    if (e.code === 'KeyV') return el('whole').click()
+    if (e.code === 'Escape') return el(whole ? 'whole' : 'home').click()
     if (!e.repeat) taps.add(e.code)
     pressed.add(e.code)
   })
@@ -392,26 +496,16 @@ export async function start(unavailable, careful) {
   el('expand').onclick = () =>
     document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
   return {
-    visit(r, url) {
-      clear()
-      standing = null
-      Object.assign(pose, {
-        x: r.px,
-        y: r.py,
-        yaw: r.yaw,
-        height: 1.58,
-        pitch: r.pitch,
-        fov: view(r),
-      })
-      update()
-      canvas.focus({ preventScroll: true })
+    visit(r, url, above = false) {
+      enterRoom(r)
+      look(r, above)
       if (!active) {
         const endpoint = new URL(url)
         endpoint.searchParams.set('mesh', draw.meshId)
         unreal.start(endpoint, pose)
         active = true
         requestAnimationFrame(render)
-        showGuide(true)
+        setTimeout(draw.prepareWhole, 4000)
       }
     },
     current: () => room,

@@ -21,6 +21,10 @@
           <button id="details" class="glass" aria-haspopup="dialog" title="Choose a room (M)">
             <span id="room-name"></span><i aria-hidden="true"></i>
           </button>
+          <button id="whole" class="glass" title="Switch between the whole room and walking (V)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20.5 7.5v9L12 21l-8.5-4.5v-9zM3.5 7.5 12 12l8.5-4.5M12 12v9" /></svg>
+            <span id="whole-label">See the whole room</span>
+          </button>
         </div>
         <div id="arrows" role="group" aria-label="Walk and turn">
           <button data-go="Forward" aria-label="Walk forward" title="Walk forward">
@@ -53,12 +57,11 @@
             </svg>
           </button>
         </div>
-        <canvas
-          id="minimap"
-          width="378"
-          height="300"
-          aria-label="Your location and heading in the house"
-        ></canvas>
+        <button id="here" title="Open the floor plan (M)" aria-haspopup="dialog">
+          <canvas id="minimap" width="756" height="600" aria-hidden="true"></canvas>
+          <span>You are here</span>
+          <strong id="here-name"></strong>
+        </button>
         <div class="render-status" id="status"></div>
       </div>
       <section id="cover">
@@ -94,7 +97,13 @@
             <h3></h3>
             <p></p>
           </div>
-          <button id="visit" class="primary">Visit <span>⟶</span></button>
+          <div class="choices">
+            <button id="visit-whole" class="primary">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20.5 7.5v9L12 21l-8.5-4.5v-9zM3.5 7.5 12 12l8.5-4.5M12 12v9" /></svg>
+              Whole room
+            </button>
+            <button id="visit" class="primary">Walk in <span>⟶</span></button>
+          </div>
         </div>
       </dialog>
       <div id="loading" role="status" hidden>Preparing the house…</div>

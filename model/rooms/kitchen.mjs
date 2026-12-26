@@ -19,6 +19,7 @@ const steel = material('d2d0ca', 3),
   block = material('c8b494', 2),
   linen = material('f4ecdf', 6),
   apron = material('6e755d', 6),
+  cabinet = apron,
   peg = material('ab9478', 2),
   glow = material('fff0d4', 4),
   ember = material('f2a659', 4)
@@ -59,6 +60,8 @@ function coldBench() {
   // It stops short of the staff door, which is beside it.
   const wide = 2.75,
     F = fitted(at(50.775, 38.45, -pi / 2), [drawers, fridge, fridge, fridge], { wide })
+  // A painted panel closes the end that faces the door.
+  F.box(wide / 2 - 0.009, 0.325, 0.475, 0.022, 0.65, 0.71, cabinet)
   coldRail(F, -0.66, 1.32)
   // A board of sandwiches under way, bread, and plates waiting.
   F.padded(0.04, 0.49, TOP + 0.014, 0.6, 0.24, 0.028, block, 0, 0.12)

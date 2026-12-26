@@ -1,18 +1,18 @@
-import { createRenderer } from './renderer.js'
+import { createRenderer, light as touch } from './renderer.js'
 import { findRoom, plan } from './rooms.js'
 import { drawMap } from './minimap.js'
 
 const el = (id) => document.getElementById(id)
 const clamp = (v, min, max) => Math.max(min, Math.min(v, max))
 const angle = (y) => ((((y + 540) % 360) + 360) % 360) - 180
-const touch = matchMedia('(pointer:coarse)').matches
 
 // The GPU offers four picture sizes at 16:10. Pick the one that fills this
 // screen, so the still picture is never stretched up from a smaller one.
 const sizes = [1440, 1920, 2560, 2880]
+let largest = touch ? 2560 : 2880
 function stillWidth() {
   const needed = Math.max(innerWidth, innerHeight * 1.6) * devicePixelRatio
-  return sizes.find((w) => w >= needed && !(touch && w > 1920)) ?? (touch ? 1920 : 2880)
+  return sizes.find((w) => w >= needed || w === largest)
 }
 
 // Only one camera request in flight. A late frame never replaces a newer pose.
@@ -116,7 +116,8 @@ function connectUnreal(onFailure) {
     },
     invalidate,
     sample(pose, time) {
-      if (img.classList.contains('live') && ![15, 17, 18].includes(findRoom(pose.x, pose.y).id)) return
+      // Repeating large pictures would use up a phone's data and battery, so it gets one.
+      if (img.classList.contains('live') && (touch || ![15, 17, 18].includes(findRoom(pose.x, pose.y).id))) return
       send(pose, time)
     },
     close() {
@@ -130,7 +131,8 @@ function connectUnreal(onFailure) {
   }
 }
 
-export async function start(unavailable) {
+export async function start(unavailable, careful) {
+  if (careful) largest = touch ? 1440 : 1920
   const canvas = el('local'),
     guide = el('guide')
   const [draw, obstacles] = await Promise.all([
@@ -179,7 +181,7 @@ export async function start(unavailable) {
     guideTimer,
     settled = false
   // Start at a size any computer can walk with, then sharpen while it keeps up.
-  const full = () => Math.min(innerWidth * innerHeight * devicePixelRatio ** 2, touch ? 2000000 : 5200000)
+  const full = () => Math.min(innerWidth * innerHeight * devicePixelRatio ** 2, careful ? 900000 : touch ? 2000000 : 5200000)
   const base = touch ? 560000 : 1250000
   let detail = base,
     ceiling = Infinity,
@@ -197,6 +199,8 @@ export async function start(unavailable) {
       ceiling = detail
     }
   }
+  // An upright phone shows a narrow slice of the picture, so it gets a wider lens.
+  const view = (r) => (innerWidth < innerHeight ? 112 : r.id === 15 ? 84 : 90)
   const blocked = (x, y) =>
     obstacles.some(([l, t, r, b]) => x > l - 0.215 && x < r + 0.215 && y > t - 0.215 && y < b + 0.215)
   function clear() {
@@ -287,7 +291,7 @@ export async function start(unavailable) {
         !settled ||
         ([15, 17, 18].includes(room.id) && time - drawn > 400 && !el('remote').classList.contains('live'))
       ) {
-        draw(pose, time, full(), true)
+        draw(pose, time, full(), !touch)
         settled = true
         drawn = time
       }
@@ -358,7 +362,13 @@ export async function start(unavailable) {
   window.addEventListener('keyup', (e) => pressed.delete(e.code))
   window.addEventListener('blur', clear)
   window.addEventListener('resize', () => {
-    if (active) update()
+    if (!active) return
+    if (!standing) pose.fov = view(room)
+    update()
+  })
+  // A phone can take back the graphics memory, for example after a call. Offer to carry on.
+  canvas.addEventListener('webglcontextlost', () => {
+    if (active) unavailable(room, 'paused')
   })
   el('help').onclick = () => {
     if (guide.hidden) showGuide()
@@ -377,7 +387,7 @@ export async function start(unavailable) {
         yaw: r.yaw,
         height: 1.58,
         pitch: r.pitch,
-        fov: r.id === 15 ? 84 : 90,
+        fov: view(r),
       })
       update()
       canvas.focus({ preventScroll: true })

@@ -1,18 +1,19 @@
 // Packs a baked house.bin for the browser and keeps an exact copy for the GPU.
-//   node model/pack.mjs house.bin                    writes public/house.lh, public/house.json and unreal/house.pack
+//   node model/pack.mjs house.bin                    writes public/house.lh, public/phone.lh, public/house.json
+//                                                    and unreal/house.pack
 //   node model/pack.mjs --restore house.bin          rebuilds the exact house.bin from unreal/house.pack
-// house.lh is split into small spatial groups with 16-bit indices, ready to upload.
+// house.lh and phone.lh are split into small spatial groups with 16-bit indices, ready to upload.
 // Neighbouring values are stored as differences, which gzip shrinks far better.
 import fs from 'node:fs'
 import zlib from 'node:zlib'
 import { promisify } from 'node:util'
 import { createHash } from 'node:crypto'
+import { lighten } from './lighten.mjs'
 const gzip = promisify(zlib.gzip)
 const zig = (d) => ((d << 1) ^ (d >> 31)) >>> 0
 const zag = (z) => (z >>> 1) ^ -(z & 1)
 const sha = (b) => createHash('sha256').update(b).digest('hex')
 
-// Every byte plane becomes its own gzip member, so the browser can inflate them side by side.
 async function planes(list) {
   return Promise.all(list.map((p) => gzip(p, { level: 9 })))
 }
@@ -92,62 +93,75 @@ const rec = bin.subarray(8, 8 + 13 * count)
 const index = new Uint32Array(bin.buffer.slice(bin.byteOffset + 8 + 13 * count, bin.byteOffset + bin.length))
 
 // Sort triangles into 3.5 m cells. Clear glass stays separate because it is drawn last.
-const cells = new Map()
-for (let i = 0; i < indices; i += 3) {
-  const o = index[i] * 13
-  const x = Math.floor((rec.readInt16LE(o) + 27000) / 3500)
-  const y = Math.floor((rec.readInt16LE(o + 2) + 20000) / 3500)
-  const key = (x + 4) * 32 + y + 4 + (rec[o + 12] === 22 ? 32768 : 0)
-  if (!cells.has(key)) cells.set(key, [])
-  cells.get(key).push(i)
-}
-const groups = []
-const vertices = Buffer.alloc(13 * (count + (count >> 1)))
-const elements = new Uint16Array(indices)
-const local = new Int32Array(count).fill(-1)
-let v = 0,
-  e = 0
-// Keep the model's own vertex order inside a group, so its grids still compress well.
-function close(triangles, used, glass) {
-  if (!triangles.length) return
-  const box = [32767, 32767, 32767, -32768, -32768, -32768]
-  used = Uint32Array.from(used).sort()
-  used.forEach((from, i) => {
-    local[from] = i
-    rec.copy(vertices, 13 * v++, from * 13, from * 13 + 13)
-    for (let a = 0; a < 3; a++) {
-      const c = rec.readInt16LE(from * 13 + a * 2)
-      box[a] = Math.min(box[a], c)
-      box[a + 3] = Math.max(box[a + 3], c)
-    }
-  })
-  for (const t of triangles) for (let k = 0; k < 3; k++) elements[e++] = local[index[t + k]]
-  for (const from of used) local[from] = -1
-  groups.push({ glass, verts: used.length, count: triangles.length * 3, box })
-}
-for (const [key, triangles] of cells) {
-  const glass = key >= 32768 ? 1 : 0
-  let used = [],
-    first = 0
-  triangles.forEach((t, i) => {
-    if (used.length > 65530) {
-      close(triangles.slice(first, i), used, glass)
-      used = []
-      first = i
-    }
-    for (let k = 0; k < 3; k++) {
-      const from = index[t + k]
-      if (local[from] === -1) {
-        local[from] = -2
-        used.push(from)
+// Each group is compressed by itself, so a browser only ever unpacks one small piece at a time.
+async function pack(index) {
+  const cells = new Map()
+  for (let i = 0; i < index.length; i += 3) {
+    const o = index[i] * 13
+    const x = Math.floor((rec.readInt16LE(o) + 27000) / 3500)
+    const y = Math.floor((rec.readInt16LE(o + 2) + 20000) / 3500)
+    const key = (x + 4) * 32 + y + 4 + (rec[o + 12] === 22 ? 32768 : 0)
+    if (!cells.has(key)) cells.set(key, [])
+    cells.get(key).push(i)
+  }
+  const groups = []
+  const pieces = []
+  const local = new Int32Array(count).fill(-1)
+  // Keep the model's own vertex order inside a group, so its grids still compress well.
+  function close(triangles, used, glass) {
+    if (!triangles.length) return
+    const box = [32767, 32767, 32767, -32768, -32768, -32768]
+    const vertices = Buffer.alloc(13 * used.length)
+    const elements = new Uint16Array(triangles.length * 3)
+    used = Uint32Array.from(used).sort()
+    used.forEach((from, i) => {
+      local[from] = i
+      rec.copy(vertices, 13 * i, from * 13, from * 13 + 13)
+      for (let a = 0; a < 3; a++) {
+        const c = rec.readInt16LE(from * 13 + a * 2)
+        box[a] = Math.min(box[a], c)
+        box[a + 3] = Math.max(box[a + 3], c)
       }
-    }
-  })
-  close(triangles.slice(first), used, glass)
+    })
+    let e = 0
+    for (const t of triangles) for (let k = 0; k < 3; k++) elements[e++] = local[index[t + k]]
+    for (const from of used) local[from] = -1
+    groups.push({ glass, verts: used.length, count: elements.length, box })
+    pieces.push(gzip(Buffer.concat([...vertexPlanes(vertices, used.length), ...indexPlanes(elements, 3)]), { level: 9 }))
+  }
+  for (const [key, triangles] of cells) {
+    const glass = key >= 32768 ? 1 : 0
+    let used = [],
+      first = 0
+    triangles.forEach((t, i) => {
+      if (used.length > 65530) {
+        close(triangles.slice(first, i), used, glass)
+        used = []
+        first = i
+      }
+      for (let k = 0; k < 3; k++) {
+        const from = index[t + k]
+        if (local[from] === -1) {
+          local[from] = -2
+          used.push(from)
+        }
+      }
+    })
+    close(triangles.slice(first), used, glass)
+  }
+  const file = container({ hash, groups }, await Promise.all(pieces))
+  const verts = groups.reduce((n, g) => n + g.verts, 0)
+  console.log(`  ${groups.length} groups, ${(index.length / 3e6).toFixed(2)}M triangles, ${(verts / 1e6).toFixed(2)}M points, ${(file.length / 1e6).toFixed(1)} MB`)
+  return file
 }
-const web = container({ hash, verts: v, indices: e, groups }, await planes([...vertexPlanes(vertices, v), ...indexPlanes(elements, 3)]))
+console.log(hash.slice(0, 16))
+const web = await pack(index)
+// Phones have far less memory for a page, so they get a lighter copy of the same house.
+const phone = await pack(lighten(rec, index))
 const exact = container({ hash, count, indices }, await planes([...vertexPlanes(rec, count), ...indexPlanes(index, 4)]))
 fs.writeFileSync('public/house.lh', web)
-fs.writeFileSync('public/house.json', JSON.stringify({ hash, bytes: web.length }) + '\n')
+fs.writeFileSync('public/phone.lh', phone)
+// A change to the packing alone also needs a new address, or browsers would keep the old file.
+const version = (file) => sha(file).slice(0, 16)
+fs.writeFileSync('public/house.json', JSON.stringify({ hash, house: version(web), phone: version(phone) }) + '\n')
 fs.writeFileSync('unreal/house.pack', exact)
-console.log(`${hash.slice(0, 16)}: ${groups.length} groups, ${v} of ${count} vertices, web ${(web.length / 1e6).toFixed(1)} MB, exact ${(exact.length / 1e6).toFixed(1)} MB`)

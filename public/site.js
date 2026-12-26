@@ -32,6 +32,7 @@ const map = el('map')
 let selected
 function selectRoom(id) {
   selected = spaces[id]
+  el('rooms').value = id
   for (const button of el('drawing').children) button.setAttribute('aria-pressed', button.value == id)
   map.querySelector('h3').textContent = selected.name
   map.querySelector('p').textContent = selected.description
@@ -65,13 +66,22 @@ for (const r of spaces) {
     paddingBottom: r.id === 7 ? '3.2%' : '',
   })
   button.onclick = () => selectRoom(r.id)
+  // Too small for a readable name on a phone, where the list above the plan has every room.
+  if ((r.w < 5.6 || r.h < 2.3) && !button.classList.contains('hall')) button.classList.add('small')
   el('drawing').append(button)
 }
+for (const r of [...spaces].sort((a, b) => a.name.replace('The ', '').localeCompare(b.name.replace('The ', ''))))
+  el('rooms').append(new Option(r.name, r.id))
+el('rooms').onchange = (e) => selectRoom(+e.target.value)
 const enter = el('enter')
 const cover = el('cover')
 const offline = el('offline')
 const loading = el('loading')
 let walk, initializing, retryRoom
+// The mark stays behind only if the browser closed the page in the middle of a visit,
+// as phones do when a page uses too much memory. The next visit then goes easier on it.
+const careful = sessionStorage.getItem('visiting') !== null
+window.addEventListener('pagehide', () => sessionStorage.removeItem('visiting'))
 let generation = 0
 function reset() {
   generation++
@@ -85,19 +95,25 @@ function unavailable(room, changed = false) {
   reset()
   if (room) history.replaceState(null, '', '#' + slugFor(room))
   retryRoom = room
-  offline.querySelector('h2').textContent = changed
+  const paused = changed === 'paused'
+  offline.querySelector('h2').textContent = paused
+    ? 'Your visit is paused'
+    : changed
     ? 'The house has been updated'
     : 'The walkthrough is offline'
-  offline.querySelector('p').textContent = changed
+  offline.querySelector('p').textContent = paused
+    ? 'Your browser needed the memory for something else. Continue in the room you were in.'
+    : changed
     ? 'Refresh to load the latest rooms and continue your visit.'
     : 'The GPU renderer is unavailable, so the live 3D tour is paused. Please try again in a few minutes.'
   offline.hidden = false
   enter.disabled = false
-  enter.textContent = changed ? 'Refresh the tour' : 'Try again'
+  enter.textContent = paused ? 'Continue the tour' : changed ? 'Refresh the tour' : 'Try again'
   enter.onclick = changed ? () => location.reload() : startVisit
 }
 async function prepare(room) {
   enter.onclick = startVisit
+  if (!room) sessionStorage.removeItem('visiting')
   const request = ++generation
   enter.disabled = true
   loading.hidden = true
@@ -122,13 +138,14 @@ async function prepare(room) {
   enter.disabled = false
   if (!room) {
     // The house arrives while the visitor reads the cover, unless they asked to save data.
-    if (!navigator.connection?.saveData) import('./renderer.js').then((m) => m.preload()).catch(() => {})
+    if (!careful && !navigator.connection?.saveData) import('./renderer.js').then((m) => m.preload()).catch(() => {})
     return
   }
   enter.disabled = true
   enter.textContent = 'Preparing the house…'
+  sessionStorage.setItem('visiting', '1')
   try {
-    initializing ??= import('./walk.js').then((m) => m.start(unavailable))
+    initializing ??= import('./walk.js').then((m) => m.start(unavailable, careful))
     walk = await initializing
     if (request !== generation) return
     cover.hidden = true
@@ -141,7 +158,7 @@ async function prepare(room) {
     enter.disabled = false
     enter.textContent = 'Try again'
     loading.hidden = false
-    loading.textContent = error.message.includes('WebGL 2')
+    loading.textContent = /WebGL 2|update your phone/.test(error.message)
       ? error.message
       : 'The model couldn’t load. Please try again.'
   }
@@ -203,4 +220,6 @@ function refreshCover() {
 document.addEventListener('visibilitychange', refreshCover)
 setInterval(refreshCover, 30000)
 window.addEventListener('hashchange', visitLink)
-visitLink()
+// After such a crash, wait on the cover instead of loading, and perhaps failing, again and again.
+if (careful) prepare()
+else visitLink()

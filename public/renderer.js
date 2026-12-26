@@ -1,15 +1,15 @@
 const vertexSource = `#version 300 es
-layout(location=0) in vec3 point;
+layout(location=0) in vec4 place;
 layout(location=1) in vec3 normal;
 layout(location=2) in vec3 color;
-layout(location=3) in float style;
 uniform vec3 camera, forward, right, up;
 uniform vec2 lens;
 uniform bool mirrored;
 out vec3 Pos, Norm, Tint, Eye;
 out vec2 Surface;
 void main(){
- vec3 world=point*.001+vec3(27.,20.,0.);
+ float style=place.w;
+ vec3 world=place.xyz*.001+vec3(27.,20.,0.);
  vec3 delta=world-camera;
  float depth=dot(delta,forward);
  gl_Position=vec4(dot(delta,right)*lens.x,dot(delta,up)*lens.y,depth*1.001-.10,depth);
@@ -44,91 +44,98 @@ void main(){
  outColor=vec4(pow(max(linear,vec3(.0)),vec3(.454545)),int(Surface.x+.5)==22?opacity():1.);
 }`
 
-// The house comes from model/pack.mjs: spatial groups whose byte planes are gzip members.
+// Phones and tablets load a lighter copy of the same house.
+export const light = matchMedia('(pointer:coarse)').matches
+// The house comes from model/pack.mjs as small groups, each compressed by itself.
 // The small manifest is always fresh. The large file is kept by the browser until it changes.
 let download
 export function preload() {
   download ??= (async () => {
     const manifest = await fetch('/house.json', { cache: 'no-store' })
     if (!manifest.ok) throw Error('Model unavailable')
-    const { hash } = await manifest.json()
+    const { hash, house, phone } = await manifest.json()
+    const path = light ? '/phone.lh?v=' + phone : '/house.lh?v=' + house
     const get = async (options) => {
-      const file = await fetch('/house.lh?v=' + hash.slice(0, 16), options)
+      const file = await fetch(path, options)
       if (!file.ok) throw Error('Model unavailable')
       const bytes = await file.arrayBuffer()
       const size = new DataView(bytes).getUint32(4, true)
       return { bytes, header: JSON.parse(new TextDecoder().decode(new Uint8Array(bytes, 8, size))), at: 8 + size }
     }
-    let house = await get()
+    let model = await get()
     // Never keep a stored copy that is not the house this release expects.
-    if (house.header.hash !== hash) house = await get({ cache: 'reload' })
-    if (house.header.hash !== hash) throw Error('Incomplete model')
-    return house
+    if (model.header.hash !== hash) model = await get({ cache: 'reload' })
+    if (model.header.hash !== hash) throw Error('Incomplete model')
+    return model
   })()
   download.catch(() => (download = null))
   return download
 }
 const inflate = async (bytes) =>
   new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
-async function model() {
-  let { bytes, header, at } = await preload()
-  // The unpacked copy lives on the graphics card from here on.
-  download = null
-  const parts = await Promise.all(header.parts.map((n) => inflate(new Uint8Array(bytes, (at += n) - n, n))))
-  const { verts, indices } = header
-  if (parts.length !== 16 || parts[0].length !== verts || parts[13].length !== indices) throw Error('Incomplete model')
-  const records = new Uint8Array(verts * 14)
-  const positions = new Int16Array(records.buffer)
+// Points take 16 bytes in steps of 4. Phone graphics chips read that directly; anything
+// else is copied into a larger form first, which can use up all the memory of a page.
+function unpack(planes, { verts, count }) {
+  if (planes.length !== verts * 13 + count * 3) throw Error('Incomplete model')
+  const records = new Uint8Array(verts * 16)
+  const words = new Int16Array(records.buffer)
   for (let k = 0; k < 3; k++) {
-    const low = parts[k * 2],
-      high = parts[k * 2 + 1]
-    for (let i = 0, o = k, v = 0; i < verts; i++, o += 7) {
-      const z = low[i] | (high[i] << 8)
-      positions[o] = v += (z >>> 1) ^ -(z & 1)
+    const low = verts * k * 2,
+      high = low + verts
+    for (let i = 0, v = 0; i < verts; i++) {
+      const z = planes[low + i] | (planes[high + i] << 8)
+      words[i * 8 + k] = v += (z >>> 1) ^ -(z & 1)
     }
   }
-  for (let k = 6; k < 13; k++) {
-    const plane = parts[k]
-    for (let i = 0, o = k, v = 0; i < verts; i++, o += 14) records[o] = v += plane[i]
-  }
-  const elements = new Uint16Array(indices)
-  const [low, high, top] = parts.slice(13)
-  for (let i = 0; i < indices; i++) {
-    const z = low[i] | (high[i] << 8) | (top[i] << 16)
+  // Normal, color, then the finish, which travels as the fourth part of the position.
+  for (const [plane, to] of [[6, 8], [7, 9], [8, 10], [9, 12], [10, 13], [11, 14], [12, 6]])
+    for (let i = 0, from = verts * plane, v = 0; i < verts; i++) records[i * 16 + to] = v += planes[from + i]
+  const elements = new Uint16Array(count)
+  const start = verts * 13
+  for (let i = 0; i < count; i++) {
+    const z = planes[start + i] | (planes[start + count + i] << 8) | (planes[start + count * 2 + i] << 16)
     elements[i] = ((z >>> 1) ^ -(z & 1)) + (i < 6 ? 0 : elements[i - 6])
   }
-  return { header, records, elements }
+  return { records, elements }
 }
-function upload(gl, { header, records, elements }) {
-  const vertices = gl.createBuffer(),
-    order = gl.createBuffer()
-  gl.bindBuffer(gl.ARRAY_BUFFER, vertices)
+function upload(gl, { records, elements }, { count, box, glass }) {
+  const vao = gl.createVertexArray()
+  gl.bindVertexArray(vao)
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer())
   gl.bufferData(gl.ARRAY_BUFFER, records, gl.STATIC_DRAW)
-  let base = 0,
-    offset = 0
-  const groups = header.groups.map(({ verts, count, box, glass }) => {
-    const vao = gl.createVertexArray()
-    gl.bindVertexArray(vao)
-    for (const [id, components, type, norm, start] of [
-      [0, 3, gl.SHORT, false, 0],
-      [1, 3, gl.BYTE, true, 6],
-      [2, 3, gl.UNSIGNED_BYTE, true, 9],
-      [3, 1, gl.UNSIGNED_BYTE, false, 12],
-    ]) {
-      gl.enableVertexAttribArray(id)
-      gl.vertexAttribPointer(id, components, type, norm, 14, base * 14 + start)
-    }
-    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, order)
-    const low = [box[0] / 1000 + 27, box[1] / 1000 + 20, box[2] / 1000]
-    const high = [box[3] / 1000 + 27, box[4] / 1000 + 20, box[5] / 1000]
-    const group = { vao, count, offset: offset * 2, glass, low, high, views: [{ seen: -9 }, { seen: -9 }] }
-    base += verts
-    offset += count
-    return group
-  })
+  for (const [id, type, norm, start] of [
+    [0, gl.SHORT, false, 0],
+    [1, gl.BYTE, true, 8],
+    [2, gl.UNSIGNED_BYTE, true, 12],
+  ]) {
+    gl.enableVertexAttribArray(id)
+    gl.vertexAttribPointer(id, 4, type, norm, 16, start)
+  }
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer())
   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, elements, gl.STATIC_DRAW)
   gl.bindVertexArray(null)
-  return groups
+  const low = [box[0] / 1000 + 27, box[1] / 1000 + 20, box[2] / 1000]
+  const high = [box[3] / 1000 + 27, box[4] / 1000 + 20, box[5] / 1000]
+  return { vao, count, glass, low, high, views: [{ seen: -9 }, { seen: -9 }] }
+}
+// Unpack a few groups at a time and hand each to the graphics card before starting the next.
+async function loadHouse(gl) {
+  const { bytes, header, at } = await preload()
+  download = null
+  const starts = []
+  header.parts.reduce((from, n) => (starts.push(from), from + n), at)
+  const groups = []
+  let next = 0
+  async function work() {
+    while (next < starts.length) {
+      const i = next++
+      const planes = await inflate(new Uint8Array(bytes, starts[i], header.parts[i]))
+      groups[i] = upload(gl, unpack(planes, header.groups[i]), header.groups[i])
+    }
+  }
+  await Promise.all([work(), work(), light ? null : work(), light ? null : work()])
+  if (gl.isContextLost()) throw Error('Out of memory')
+  return { groups, meshId: header.hash }
 }
 // Plain boxes that ask the graphics card which groups are hidden behind walls.
 const probeSource = [
@@ -173,19 +180,20 @@ export async function createRenderer(canvas) {
     powerPreference: 'high-performance',
   })
   if (!gl) throw Error('Enable WebGL 2 to walk through the house.')
+  if (!window.DecompressionStream) throw Error('Please update your phone or browser to walk through the house.')
   // Compile while the model is still arriving.
   const shaders = Promise.all(['/surface.glsl', '/glass.glsl'].map((path) => fetch(path).then((r) => r.text()))).then(
     ([body, glass]) => [compile(gl, [vertexSource, fragmentSource(body, glass)]), compile(gl, probeSource)],
   )
   const [house, programs, atlas] = await Promise.all([
-    model(),
+    loadHouse(gl),
     shaders,
     fetch('/estate.jpg')
       .then((r) => r.blob())
       .then((blob) => createImageBitmap(blob)),
   ])
   // The identity of the mesh the GPU must also have loaded.
-  const meshId = house.header.hash
+  const { groups, meshId } = house
   const [program, probe] = programs.map((p) => finish(gl, p))
   const probes = {}
   for (const key of ['low', 'high', 'camera', 'forward', 'right', 'up', 'lens']) probes[key] = gl.getUniformLocation(probe, key)
@@ -204,7 +212,6 @@ export async function createRenderer(canvas) {
     'pool',
   ])
     uniform[key] = gl.getUniformLocation(program, key)
-  const groups = upload(gl, house)
   const empty = gl.createVertexArray()
   gl.enable(gl.DEPTH_TEST)
   gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA)
@@ -223,6 +230,7 @@ export async function createRenderer(canvas) {
   }
   texture(0)
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas)
+  atlas.close()
   const reflected = texture(1)
   const target = gl.createFramebuffer()
   const depth = gl.createRenderbuffer()
@@ -322,7 +330,7 @@ export async function createRenderer(canvas) {
       const show = (group) => {
         if (group.views[pass].hidden && !complete) return
         gl.bindVertexArray(group.vao)
-        gl.drawElements(gl.TRIANGLES, group.count, gl.UNSIGNED_SHORT, group.offset)
+        gl.drawElements(gl.TRIANGLES, group.count, gl.UNSIGNED_SHORT, 0)
       }
       solid.forEach(show)
       if (panes.length) {

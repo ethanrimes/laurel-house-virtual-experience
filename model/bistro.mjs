@@ -3,7 +3,7 @@ import { at, times, sides, vary, smooth, scaled, plate, bowl, hydrangeas, garden
 import { softDamask, joinery } from './millwork.mjs'
 import { feature, hiddenDoor } from './millwork.mjs'
 import { tubChair, tubStool, bench, greenVelvet, creamVelvet, leafPrint } from './tearoom.mjs'
-import { clad, gameChair, chandelier } from './parlors.mjs'
+import { clad, gameChair } from './parlors.mjs'
 import { haloArch, pictureLight } from './layers.mjs'
 
 // The Bistro, dressed from its design images: a marble pastry counter with
@@ -1411,6 +1411,59 @@ function domePendant(x, y, z = 2.45, r = 0.29) {
   F.ball(0, 0, z + r * 0.35, 0.05, 0.05, 0.055, glow, 12)
   F.light(0, 0, z - 0.03, 5.6, 6)
 }
+// A large pendant for the raised ceiling: a white knife-pleated shade, lit from inside, under a brass
+// collar and a brass dome, on a chain. z is the bottom of the shade and top is the ceiling.
+function pleatedPendant(x, y, z, top, k = 1.04) {
+  const F = at(x, y),
+    [R, r, h, folds, bands] = [0.31 * k, 0.188 * k, 0.46 * k, 84, 5]
+  // Every fold shows a wide lit face and a narrow one in shade. The glow is strongest at the middle.
+  const mix = (a, b, t) => material(a.map((p, i) => Math.round(p + (b[i] - p) * t).toString(16).padStart(2, '0')).join(''), 4)
+  times(bands, (m) => {
+    const t = 1 - Math.abs((m + 0.5) / bands - 0.45) * 1.7
+    const faces = [[0, 0.7, 1.012, 0.994, mix([240, 233, 220], [250, 241, 224], t)], [0.7, 1, 0.994, 1.012, mix([226, 217, 201], [239, 226, 204], t)]]
+    times(folds, (i0) => {
+      for (const [p, q, m0, m1, col] of faces) F.sheet(1, 1, (i, j) => {
+        const a = ((i0 + p + (q - p) * i) / folds) * TAU,
+          w = (m + j) / bands,
+          s = (R + (r - R) * w) * (m0 + (m1 - m0) * i)
+        return [Math.cos(a) * s, Math.sin(a) * s, z + h * w]
+      }, col, () => [Math.cos(((i0 + 0.5) / folds) * TAU), Math.sin(((i0 + 0.5) / folds) * TAU), 0.3])
+    })
+  })
+  // A narrow hem, and a pale diffuser held by a small brass knob.
+  const hem = material('f1eadc', 4)
+  F.lathe(0, 0, z - 0.004, [[R * 0.98, -0.002], [R * 1.022, -0.002], [R * 1.026, 0.012], [R * 1.012, 0.027]], hem, 72)
+  ;['f6e9d0', 'f3e5cc', 'eedfc6', 'e8d8bf', 'e0d0b8'].forEach((c, i) => F.lathe(0, 0, z + 0.014, [[(i / 5) * R * 0.99, 0], [((i + 1) / 5) * R * 0.99, 0]], material(c, 4), 48))
+  F.ball(0, 0, z + 0.01, 0.017, 0.017, 0.015, brass, 12)
+  // The rolled collar, the fluted lamp housing and the dome above it.
+  const c = z + h + 0.012 * k,
+    ringR = r * 1.06,
+    t = 0.021 * k
+  F.lathe(0, 0, c, Array.from({ length: 13 }, (_, i) => [ringR + t * Math.cos(-pi / 2 + (i / 12) * TAU), t * Math.sin(-pi / 2 + (i / 12) * TAU)]), brass, 48)
+  F.lathe(0, 0, c + 0.004, [[ringR, 0], [0, 0.004]], brass, 40)
+  times(20, (i) => F.cord([[Math.cos((i / 20) * TAU) * 0.052 * k, Math.sin((i / 20) * TAU) * 0.052 * k, c], [Math.cos((i / 20) * TAU) * 0.052 * k, Math.sin((i / 20) * TAU) * 0.052 * k, c + 0.085 * k]], 0.0085 * k, brass, 6))
+  const D = 0.153 * k,
+    d0 = c + 0.036 * k,
+    H = 0.142 * k,
+    arc = Array.from({ length: 11 }, (_, i) => [Math.cos((i / 10) * (pi / 2) * 0.97) * D, Math.sin((i / 10) * (pi / 2) * 0.97) * H])
+  F.lathe(0, 0, d0, arc, brass, 48)
+  F.lathe(0, 0, d0, arc.map(([a, b]) => [a * 0.97, b * 0.97]).reverse(), brass, 48)
+  F.lathe(0, 0, d0 + H - 0.006, [[0.034 * k, 0], [0.034 * k, 0.01], [0.012, 0.018], [0.01, 0.026], [0, 0.026]], brass, 24)
+  // A flat brass ring, then the chain up to its ceiling plate.
+  const loop = (z0, a, b, thick, across) => F.cord(Array.from({ length: 11 }, (_, i) => {
+    const q = (i / 10) * TAU,
+      s = Math.sin(q) * a
+    return [across ? 0 : s, across ? s : 0, z0 + Math.cos(q) * b]
+  }), thick, brass, 5)
+  const e = d0 + H + 0.014 + 0.042 * k
+  loop(e, 0.036 * k, 0.042 * k, 0.0075 * k, false)
+  const link = 0.05,
+    from = e + 0.042 * k + 0.012,
+    n = Math.max(1, Math.round((top - 0.05 - from) / link)),
+    step = (top - 0.05 - from) / n
+  times(n, (i) => loop(from + (i + 0.5) * step, 0.0135, step * 0.62, 0.0042, i % 2 === 0))
+  F.lathe(0, 0, top - 0.052, [[0, 0], [0.02, 0], [0.022, 0.02], [0.075, 0.026], [0.088, 0.034], [0.092, 0.05]], brass, 36)
+}
 // A small knife-pleated shade in the leaf print, bound in green, with the lamp glowing inside.
 const folded = material('8d9270', 6)
 function pleatedShade(F, u, v, z) {
@@ -1491,7 +1544,7 @@ export function bistro({ daylight }) {
   windowBench(dark)
   windowBar(dark)
   for (const x of [33.3, 37.4, 41.5]) {
-    chandelier(at(x, 38.45), 0, 0, 2.6, 4.34)
+    pleatedPendant(x, 38.45, 2.66, 4.34)
     at(x, 38.45).light(0, 0, 2.62, 4.6, 6.4)
   }
   for (const y of [37.16, 39.78]) cylinder(44.5, y)

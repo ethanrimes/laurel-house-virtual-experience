@@ -725,7 +725,7 @@ if(style==21){
  r+=vec3(.0004,.0004,.0004);
  bool studio=p.y<7.2&&p.x>14.&&p.x<35.7;
  // The restrooms are small, with green walls above white panelling.
- bool bath=(p.x>36.9&&p.x<40.4&&p.y>29.6&&p.y<33.1)||(p.x>38.6&&p.x<42.2&&p.y<7.25)||(p.x>47.3&&p.x<50.8&&p.y>36.9&&p.y<40.);
+ bool bath=(p.x>36.9&&p.x<40.4&&p.y>29.6&&p.y<33.1)||(p.x>38.6&&p.x<42.2&&p.y<7.25)||(p.x>51.8&&p.y>5.&&p.y<7.25)||(p.x>47.3&&p.x<50.8&&p.y>36.9&&p.y<40.);
  float reach=bath?1.7:3.1;
  float x0=studio?(p.x<25.7?14.08:25.78):p.x-reach;
  float x1=studio?(p.x<25.7?25.62:35.62):p.x+reach;

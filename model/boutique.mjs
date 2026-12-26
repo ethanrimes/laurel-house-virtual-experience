@@ -739,11 +739,14 @@ function dresser(F, w, bays, { base = 0.88, top = 2.7 } = {}) {
   F.box(0, 0.268, base - 0.015, w + 0.02, 0.555, 0.02, shade(paint, 1.04))
   F.box(0, 0.278, base + 0.014, w + 0.05, 0.6, 0.038, shade(paint, 1.08))
   const floor = base + 0.033,
-    height = top - floor
+    height = top - floor,
+    // The cabinets under a transom stay low enough to show its sill, and their shelves close up to suit.
+    rail = top < 2.6 ? 0.11 : 0.15,
+    lower = (z) => (top < 2.6 ? floor + ((z - floor) * (top - rail - floor)) / (2.47 - floor) : z)
   // Thick enough to cover the wall mouldings behind it.
   F.box(0, 0.045, floor + height / 2, w - 0.01, 0.086, height, shade(paint, 0.9))
   for (const s of sides) F.box(s * (w / 2 - 0.022), depth / 2, floor + height / 2, 0.044, depth, height, paint)
-  F.box(0, depth / 2, top - 0.075, w - 0.05, depth - 0.02, 0.15, paint)
+  F.box(0, depth / 2, top - rail / 2, w - 0.05, depth - 0.02, rail, paint)
   for (const [z, d, h] of [
     [top + 0.012, 0.45, 0.035],
     [top + 0.052, 0.485, 0.05],
@@ -762,7 +765,7 @@ function dresser(F, w, bays, { base = 0.88, top = 2.7 } = {}) {
       if (Math.abs(edge) < w / 2 - 0.01) F.box(edge, depth / 2, floor + height / 2, 0.036, depth - 0.01, height, paint)
       F.box(inner, depth + 0.006, floor + height / 2, 0.068, 0.022, height, shade(paint, 1.04))
       F.box(inner, depth + 0.011, floor + 0.045, 0.082, 0.032, 0.09, shade(paint, 1.07))
-      F.box(inner, depth + 0.011, top - 0.17, 0.082, 0.032, 0.04, shade(paint, 1.07))
+      F.box(inner, depth + 0.011, top - rail - 0.02, 0.082, 0.032, 0.04, shade(paint, 1.07))
     }
     // Drawers across the top of the base, panelled doors beneath.
     const front = (u, z, pw, ph) => {
@@ -793,7 +796,8 @@ function dresser(F, w, bays, { base = 0.88, top = 2.7 } = {}) {
       b = u1 - 0.045
     F.light(mid, 0.33, top - 0.2, 1.05, 2.3)
     if (bay.rows)
-      bay.rows.forEach(([z, names], k) => {
+      bay.rows.forEach(([shelf, names], k) => {
+        const z = lower(shelf)
         if (k) {
           F.box(mid, depth / 2 + 0.03, z - 0.014, bw - 0.03, depth - 0.12, 0.026, paint)
           F.box(mid, depth - 0.022, z - 0.014, bw - 0.03, 0.014, 0.036, shade(paint, 1.12))
@@ -801,7 +805,7 @@ function dresser(F, w, bays, { base = 0.88, top = 2.7 } = {}) {
         arrange(F, a, b, k ? 0.245 : 0.27, k ? z : floor, names)
       })
     if (bay.robes) {
-      const rail = bay.rail ?? 1.98
+      const rail = lower(bay.rail ?? 1.98)
       F.cord([[a - 0.02, 0.255, rail], [mid, 0.255, rail], [b + 0.02, 0.255, rail]], 0.011, brass, 10)
       const n = bay.robes.length
       bay.robes.forEach((col, i) =>
@@ -993,7 +997,7 @@ export function boutique() {
     { w: 1, rows: [[0, ['throws', 'ribboned']], [1.36, ['boxes', 'topiary']], [1.76, ['ribboned', 'candles']], [2.14, ['books', 'vase']]] },
     { w: 1.05, rows: [[0, ['flacons', 'print']], [1.42, ['tallBoxes', 'creams']], [1.86, ['plate', 'topiary']], [2.2, ['boxes', 'candles']]] },
     { w: 1, rows: [[0, ['basket', 'candles']], [1.36, ['books', 'creams']], [1.76, ['topiary', 'tallBoxes']], [2.14, ['throws', 'pitcher']]] },
-  ], { top: 2.62 })
+  ], { top: 2.46 })
   {
     // Robes on a brass rail with tall branches rising behind them.
     const F = at(18.98, wall)
@@ -1008,17 +1012,17 @@ export function boutique() {
   dresser(at(16.95, wall), 1.75, [
     { w: 1, rows: [[0, ['boxes', 'candles']], [1.36, ['flacons', 'topiary']], [1.78, ['print', 'creams']], [2.16, ['ribboned', 'topiary']]] },
     { w: 1, rows: [[0, ['topiary', 'books']], [1.36, ['tallBoxes', 'candles']], [1.78, ['flacons', 'creams']], [2.16, ['boxes', 'pitcher']]] },
-  ], { top: 2.62 })
+  ], { top: 2.46 })
   dresser(at(14.35, wall), 2.35, [
     { w: 0.9, rows: [[0, ['crockery', 'pitcher']], [1.34, ['plate', 'plate']], [1.76, ['bowls', 'topiary']], [2.14, ['basket', 'vase']]] },
     { w: 1.25, rows: [[0, ['books', 'crockery', 'print']], [1.44, ['plate', 'plate', 'plate']], [1.9, ['bowls', 'pitcher', 'ribboned']]] },
     { w: 0.9, rows: [[0, ['pitcher', 'crockery']], [1.34, ['plate', 'plate']], [1.76, ['vase', 'bowls']], [2.14, ['topiary', 'basket']]] },
-  ], { top: 2.62 })
+  ], { top: 2.46 })
   dresser(at(9.35, wall), 2.95, [
     { w: 0.8, rows: [[0.4, ['towels']], [0.88, ['throws', 'topiary']], [1.32, ['towels', 'creams']], [1.74, ['basket', 'candles']], [2.12, ['boxes', 'vase']]] },
     { w: 1.35, robes, rows: [[0.4, []], [2.14, ['basket', 'ribboned', 'topiary']]] },
     { w: 0.8, rows: [[0.4, ['basket']], [0.88, ['towels', 'candles']], [1.32, ['print', 'topiary']], [1.74, ['throws', 'creams']], [2.12, ['ribboned', 'pitcher']]] },
-  ], { base: 0.44, top: 2.62 })
+  ], { base: 0.44, top: 2.46 })
   {
     const F = at(7, wall)
     F.lathe(0, 0.32, 0, [[0.2, 0], [0.2, 0.05], [0.12, 0.09], [0.1, 0.72], [0.17, 0.78], [0.2, 0.785], [0.2, 0.82], [0, 0.82]], walnut, 28)
@@ -1028,7 +1032,7 @@ export function boutique() {
   dresser(at(5.1, wall), 2.2, [
     { w: 1, rows: [[0, ['flacons', 'candles']], [1.36, ['creams', 'topiary']], [1.76, ['boxes', 'candles']], [2.14, ['tallBoxes', 'vase']]] },
     { w: 1, rows: [[0, ['basket', 'topiary']], [1.36, ['flacons', 'print']], [1.76, ['throws', 'creams']], [2.14, ['books', 'topiary']]] },
-  ], { top: 2.62 })
+  ], { top: 2.46 })
   // The far wall closes the view with a full wardrobe.
   dresser(at(0.105, 38.3, -pi / 2), 4.4, [
     { w: 0.8, rows: [[0.4, ['towels']], [0.88, ['basket', 'topiary']], [1.32, ['towels', 'candles']], [1.74, ['boxes', 'creams']], [2.14, ['basket', 'vase']]] },

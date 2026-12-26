@@ -331,7 +331,7 @@ export const layout = [
     39.4,
     6.75,
     48,
-    'A private restroom opens from the Rear Gallery, a few steps from the three studios.',
+    'A private restroom for studio guests, off the Rear Gallery and a few steps from the three studios. The team has its own, inside the Back of House.',
   ],
   [
     'Public Restrooms',

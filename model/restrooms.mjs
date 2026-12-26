@@ -107,15 +107,15 @@ function tiled(x0, x1, y0, y1) {
   F.box(0, 0, 0.002, w - 0.36, d - 0.36, 0.01, brass)
   F.box(0, 0, 0.004, w - 0.384, d - 0.384, 0.01, floor)
 }
-function basin(F, c, w = 1.62) {
+function basin(F, c, w = 1.62, plain = false) {
   // Oak cabinet, marble top and a brass arched mirror between two sconces.
   const u = (x) => c + x,
     b = u(counter(F, u, -w / 2, w / 2, FACE + 0.02, 0.5, oak))
   archMirror(F, b, FACE + 0.04, { half: 0.36, base: 1.1, spring: 1.86 })
   for (const s of sides) drumSconce(F, b + s * 0.58, FACE + 0.035, 1.7, 0.85)
-  glassVase(F, c + w / 2 - 0.2, FACE + 0.25, 0.897, 0.55, 6)
+  if (!plain) glassVase(F, c + w / 2 - 0.2, FACE + 0.25, 0.897, 0.55, 6)
   folded(F, c - w / 2 + 0.2, FACE + 0.27, 0.897, 4, { w: 0.24, d: 0.17, cols: [sheet, linen] })
-  votive(F, c + w / 2 - 0.42, FACE + 0.36, 0.897, 0.9)
+  if (!plain) votive(F, c + w / 2 - 0.42, FACE + 0.36, 0.897, 0.9)
 }
 // ---- Two powder rooms, side by side, opening from the Welcome Gallery ----
 const [W, M, E, S, N] = [36.95, 38.6, 40.3, 30.5, 33.9]
@@ -163,6 +163,32 @@ function studioRestroom() {
   towelRail(at(0, y1, pi), -41.2)
   drum(at(0, 0), 40.42, 6.15, 2.95, 0.34, 0.24, 3.2)
   recessed([38.9, 41.94, 5.25, 7], 3, 2, 0.4, 3.876)
+}
+// ---- The team's own restroom, inside the Back of House ----
+export const STAFF = { x0: 51.86, x1: 54, y0: 5.05, y1: 7.2, door: 52.47 }
+function staffRestroom() {
+  const { x0, x1, y0, y1, door } = STAFF
+  tiled(x0 + 0.075, x1 - 0.075, y0 + 0.04, y1 - 0.075)
+  clad('south', y0, x0 + 0.08, x1 - 0.08, [[door, 0.95, 'square']], powderPaper)
+  const [B] = clad('north', y1, x0 + 0.08, x1 - 0.08, [], powderPaper)
+  const [A, a] = clad('west', x0, y0 + 0.08, y1 - 0.08, [], powderPaper)
+  const [D, d] = clad('east', x1, y0 + 0.08, y1 - 0.08, [], powderPaper)
+  leaf(x0 + 0.17, y0 + 0.12, 0.93, pi / 2)
+  const c = -52.72
+  toilet(B, c, FACE + 0.02)
+  stack(B, c, FACE + 0.002, { z: 1.52, lamps: false })
+  grabBar(B, c - 0.4, c + 0.4, 0.9)
+  roll(A, a(6.62), FACE)
+  basin(D, d(6.08), 1.24, true)
+  drum(at(0, 0), 52.93, 6.1, 2.95, 0.3, 0.22, 3.2)
+  recessed([52.06, 53.8, 5.25, 7], 2, 2, 0.4, 3.876)
+  // Its name beside the door, on the receiving side.
+  const N = at(door + 0.92, y0 - 0.082, pi)
+  N.box(0, 0.008, 1.53, 0.34, 0.014, 0.1, brass)
+  N.box(0, 0.014, 1.53, 0.324, 0.012, 0.084, plateGreen)
+  N.print(0, 0.0215, 1.53, 1, letterQuads('Staff', 0.034), ink)
+  // The doors from the Rear Gallery into the staff rooms.
+  for (const x of [36.5, 37.9]) leaf(x, 7.06, 0.72, -pi / 2)
 }
 // ---- Private toilet rooms in the Dressing Suite, behind panelled doors like the lockers ----
 export function cabins(F, a, widths) {
@@ -273,4 +299,5 @@ export function restrooms() {
   for (const s of sides) publicRoom(s)
   lobby()
   studioRestroom()
+  staffRestroom()
 }

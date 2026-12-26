@@ -1,5 +1,5 @@
 import { layout } from '../public/rooms.js'
-import { restrooms, POWDER, REST, PUBLIC } from './restrooms.mjs'
+import { restrooms, POWDER, REST, STAFF, PUBLIC } from './restrooms.mjs'
 import { fitOut } from './interiors.mjs'
 import { bistro } from './bistro.mjs'
 import { shadedWindow } from './tearoom.mjs'
@@ -253,9 +253,9 @@ function interiorWindow(x, y, width) {
   F.sheet(16, 1, (i, j) => [(i - 0.5) * width, 0, spring + j * (top((Math.min(1, Math.max(0, i)) - 0.5) * width) - spring)], clear, () => [0, 1, 0])
 }
 // Transoms above the Boutique's cabinets pass its daylight on to the Welcome Gallery.
-// Pairs are the middle of each cabinet and the width of the glass.
-const transoms = [[5.1, 1.96], [9.35, 2.66], [14.35, 2.1], [16.95, 1.52], [21.45, 2.46]],
-  TRANSOM = [2.92, 3.3]
+// Pairs are the middle of each cabinet and the width of the glass, two thirds of the cabinet's.
+const transoms = [[5.1, 1.467], [9.35, 1.967], [14.35, 1.567], [16.95, 1.167], [21.45, 1.833]],
+  TRANSOM = [2.98, 3.3]
 function transom(x, y, w) {
   const [z0, z1] = TRANSOM,
     mid = (z0 + z1) / 2,
@@ -578,7 +578,7 @@ function shell() {
           if (j) light(cx, 39.6, 3.1, 1.5, 4.6)
           else if (i) crystalRound(27, 37.4, 2.78, 1.1)
         } else if (id === 1) return // Recessed lights in every coffer. See coffers.mjs.
-        else if (id === 25 && cx > REST.x0 && cx < REST.x1 && cy > REST.y0) return // Inside the Studio Restroom.
+        else if (id === 25 && cy > REST.y0 && ((cx > REST.x0 && cx < REST.x1) || cx > STAFF.x0)) return // Inside the two restrooms.
         else if (id === 26 || id === 27) return // Recessed lights, drawn with the rooms.
         else if (id === 2) return // Lit with the tables, the kitchen and the restrooms.
         else if ([2, 9, 16, 17, 19].includes(id)) pendant(cx, cy, 2.92, 3.88, id === 17 ? 0.54 : 0.31)
@@ -844,6 +844,8 @@ function movement() {
   for (const x of [36.95, 38.6]) east(x, 30.5, 33.9, [], whitePaint)
   north(REST.y0, REST.x0, REST.x1, [], cream)
   east(REST.x0, REST.y0, REST.y1, [], cream)
+  north(STAFF.y0, STAFF.x0, STAFF.x1, [[STAFF.door, 0.95, 'square']], cream)
+  east(STAFF.x0, STAFF.y0, STAFF.y1, [], cream)
   apart(restrooms)
 }
 

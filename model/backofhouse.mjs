@@ -314,7 +314,7 @@ export function backOfHouse({ daylight }) {
   hamper(46.5, 0.95, pi / 2)
   dockDoor(51.4, daylight)
   flatbed(49.0, 1.7, 1.35)
-  shelving(N, -53.75, -47.45, ['baskets', 'towels', 'robes', 'robes', 'sheets'])
+  shelving(N, -51.7, -47.45, ['baskets', 'towels', 'robes', 'robes', 'sheets'])
   shelving(at(47.1, 0, -pi / 2), -3.75, -0.45, ['towels', 'sheets'])
-  shelving(at(54, 0, pi / 2), 2.5, 6.3, ['blankets', 'robes', 'towels'])
+  shelving(at(54, 0, pi / 2), 1.3, 4.35, ['blankets', 'robes', 'towels'])
 }

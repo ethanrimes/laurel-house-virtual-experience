@@ -90,12 +90,12 @@ export function bins(F, u, w) {
   F.box(u, FRONT + 0.022, 0.5, 0.16, 0.006, 0.05, brass)
 }
 function plates(F, u, v, z, n, r = 0.13) {
-  times(n, (i) => F.lathe(u + vary(-0.003, 0.003), v, z + i * 0.0125, plate(r), porcelain, 26))
-  F.lathe(u, v, z + n * 0.0125 + 0.011, [[r * 0.985, 0], [r * 1.0, 0.002]], brass, 26)
+  times(n, (i) => F.lathe(u + vary(-0.003, 0.003), v, z + i * 0.0125, plate(r), porcelain, 18))
+  F.lathe(u, v, z + n * 0.0125 + 0.011, [[r * 0.985, 0], [r * 1.0, 0.002]], brass, 18)
 }
 const tumbler = (F, u, v, z) => {
-  F.lathe(u, v, z, [[0.034, 0], [0.036, 0.004], [0.028, 0.095], [0.026, 0.1], [0, 0.1]], clear, 16)
-  F.lathe(u, v, z, [[0.0345, 0], [0.037, 0.003], [0.0365, 0.006]], porcelain, 16)
+  F.lathe(u, v, z, [[0.034, 0], [0.036, 0.004], [0.028, 0.095], [0.026, 0.1], [0, 0.1]], clear, 12)
+  F.lathe(u, v, z, [[0.0345, 0], [0.037, 0.003], [0.0365, 0.006]], porcelain, 12)
 }
 export function shelf(F, z, from = -WIDE / 2, to = WIDE / 2, d = 0.34) {
   F.box((from + to) / 2, 0.08 + d / 2, z, to - from, d, 0.042, oak)

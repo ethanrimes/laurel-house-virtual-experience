@@ -594,7 +594,7 @@ if(style==7){
 }
 if(style==10){
  // The pictures are 2 m wide and sit on even marks, except over the Concierge desk and in the Longevity Studio.
- float along=q.x+((p.y>35.5&&p.x>25.9&&p.x<28.1)?1.:(p.x>7.4&&p.x<8.4&&p.y>12.9&&p.y<16.)?-.44:(p.y>35.&&p.x>45.&&p.x<47.6)?-.25:0.);
+ float along=q.x+((p.y>35.5&&p.x>25.9&&p.x<28.1)?1.:(p.x>7.4&&p.x<8.4&&p.y>12.9&&p.y<16.)?-.44:(p.y>35.&&p.x>45.&&p.x<47.6)?-.25:(p.y>23.2&&p.y<23.5&&p.x>21.&&p.x<24.1)?1.41:0.);
  float2 art=float2(.506+.485*clamp((along-2.*floor((along+1.)*.5))*.5+.5,0.,1.),.99-.48*clamp((p.z-1.55)/1.49,0.,1.));
  if(p.x>15.3&&p.x<17.4&&p.y<34.){
   // Upright pictures down the Spa Gallery: the oak or the river, each shown both ways round.

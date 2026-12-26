@@ -1426,6 +1426,48 @@ function posy(F, u, v, z, k = 1) {
   glassVase(F, u, v, z, 0.55 * k, 3, { bare: true })
   gardenRoses(F, u, v, z + 0.14 * k, 0.13 * k, { blooms: 6, buds: 4 })
 }
+// A built-in corner banquette in the shelves' sage paint, upholstered in cream linen. The first leg
+// runs along wall A and fills the corner. The second turns along wall F.
+const BENCH = 0.66
+function cornerBanquette(A, F, [a0, a1], [f0, f1]) {
+  const paint = nailSage,
+    reach = FACE + BENCH,
+    leg = (W, from, to, open, inner) => {
+      const w = to - from,
+        mid = (from + to) / 2
+      W.solid(mid, reach / 2, w, reach)
+      W.box(mid, reach - 0.09, 0.045, w, 0.06, 0.09, shade(paint, 0.9))
+      W.box(mid, FACE + BENCH / 2, 0.2, w, BENCH - 0.05, 0.25, paint)
+      W.box(mid, FACE + BENCH / 2 + 0.005, 0.342, w, BENCH + 0.01, 0.034, shade(paint, 1.03))
+      // Framed panels along the base, clear of the corner where the two legs meet.
+      const [p0, p1] = [Math.max(from, inner ?? from), to].map((k, i) => k + (i && open < 0 && inner === undefined ? -BENCH : 0)),
+        n = Math.max(1, Math.round((p1 - p0) / 0.75))
+      times(n, (i) => panel(W, p0 + ((i + 0.5) * (p1 - p0)) / n, (p1 - p0) / n, reach - 0.022))
+      // The back rises to the chair rail and ends in a slim painted ledge.
+      const [s0, s1] = [inner === undefined ? from : f0, to]
+      W.box((s0 + s1) / 2, FACE + 0.035, 0.64, s1 - s0, 0.07, 0.58, paint)
+      W.box((s0 + s1) / 2, FACE + 0.055, 0.945, s1 - s0, 0.13, 0.03, shade(paint, 1.03))
+      // A low arm closes the open end.
+      const end = open < 0 ? from + 0.025 : to - 0.025
+      W.box(end, FACE + BENCH / 2, 0.315, 0.05, BENCH + 0.012, 0.63, paint)
+      W.box(end, FACE + BENCH / 2, 0.64, 0.07, BENCH + 0.02, 0.025, shade(paint, 1.03))
+    },
+    panel = (W, u, w, v) => front(W, u, 0.21, w, 0.225, v, paint, { pull: '' }),
+    soft = (W, from, to, n, back, m) => {
+      const each = (to - from) / n
+      times(n, (i) => W.padded(from + (i + 0.5) * each, FACE + 0.07 + (BENCH - 0.075) / 2, 0.415, each - 0.005, BENCH - 0.075, 0.12, creamLinen, 0, 0.14))
+      const [b0, b1] = back
+      times(m, (i) => W.padded(b0 + ((i + 0.5) * (b1 - b0)) / m, FACE + 0.13, 0.69, (b1 - b0) / m - 0.004, 0.14, 0.46, shade(creamLinen, 1.02), 0, 0.2))
+    }
+  leg(A, a0, a1, -1)
+  leg(F, f0 + reach - FACE, f1, 1, f0 + reach - FACE)
+  soft(A, a0 + 0.05, a1, 4, [a0 + 0.05, a1], 4)
+  soft(F, f0 + BENCH, f1 - 0.05, 1, [f0 + 0.2, f1 - 0.05], 2)
+  for (const [W, u, size, c, turn] of [
+    [A, a0 + 0.3, 0.44, velvet, 0.2], [A, a0 + 0.58, 0.35, sprigPrint, 0.08], [A, a0 + 1.62, 0.4, damask, -0.06],
+    [A, a1 - 0.44, 0.44, sprigPrint, -0.5], [F, f1 - 0.28, 0.44, velvet, -0.2], [F, f1 - 0.55, 0.35, damask, -0.08],
+  ]) cushion(W, u, FACE + 0.27, 0.47, size, c, turn, 0.3)
+}
 function nailSalon() {
   const [W, E, S, N] = [17.3, 24.24, 23.2, 33.9],
     mid = (W + E) / 2,
@@ -1462,11 +1504,16 @@ function nailSalon() {
     barrel(E - 1.87, y, -pi / 2, creamLinen, chairOak)
     stool(E - 0.8, y)
   })
-  // Two armchairs for guests who are waiting, by the shelves of polishes and towels.
-  for (const y of [23.8, 24.84]) barrel(E - 0.72, y, pi / 2, creamLinen, chairOak)
-  perch(F, f(24.32), 0.6, true)
-  shelving(A, mid + 0.35, 2.6, 2, salonShelf, { col: nailSage, depth: 0.3, lit: true, rows: 4 })
-  for (const s of sides) grandSconce(A, mid + 0.35 + s * 1.68, FACE, 1.92, 1)
+  // Guests wait on a built-in banquette in the corner, with a coffee table in front of it. It stops
+  // short of the first manicure table, so the technicians can reach their aisle.
+  const [left, right] = [21.1, E - FACE]
+  cornerBanquette(A, F, [left, right], [S + FACE, 24.99])
+  coffeeTable(O, 22.4, 24.75, 1.15, 0.6, chairOak)
+  perch(A, left - 0.35, 0.42, true)
+  portrait(A, (left + right) / 2, 2.06, 1.4, 0.88)
+  for (const s of sides) grandSconce(A, (left + right) / 2 + s * 1.12, FACE, 1.92, 1)
+  // The shelves of polishes and towels fill the rest of that wall.
+  shelving(A, 19.02, 2.6, 2, salonShelf, { col: nailSage, depth: 0.3, lit: true, rows: 4 })
   portrait(B, b(mid + 0.15), 2.1, 0.8, 1.16)
   for (const s of sides) grandSconce(B, b(mid + 0.15) + s * 0.72, FACE, 1.92, 0.9)
   oliveTree(O, mid + 0.15, N - 0.55, 0.9)

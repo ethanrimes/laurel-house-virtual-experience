@@ -622,8 +622,15 @@ if(style==10){
   float part=.2625*floor(fract(seat/3.+.01)*3.);
   art=vec2(.506+.485*(part+.475*side),.99-.48*clamp((p.z-1.57)/.98,0.,1.));
  }
- c=atlas(art);
- c=mix(vec3(1.,1.,1.)*dot(c,vec3(.33,.5,.17)),c,.72)*vec3(.95,1.02,.97);
+ if(p.x>19.7&&p.x<28.4&&p.y>30.&&p.y<31.4){
+  // One wide landscape across three panels above the pedicure chairs.
+  float across=clamp((p.x-19.84)/8.42,0.,.99999)*2.;
+  float down=.21+.57*clamp((2.77-p.z)/1.3,0.,1.);
+  c=mural(vec2(.0006+.9988*fract(across),.309019+.345490*(floor(across)+.002+.996*down)))*vec3(1.09,1.075,1.01);
+ }else{
+  c=atlas(art);
+  c=mix(vec3(1.,1.,1.)*dot(c,vec3(.33,.5,.17)),c,.72)*vec3(.95,1.02,.97);
+ }
 }
 if(style==11){
  // The Library and Salon fires match, each on a raised hearth.

@@ -1,6 +1,6 @@
 import { material, shade, padded, pi } from '../building/mesh.mjs'
 import { layout } from '../../public/scripts/rooms.js'
-import { run as panelled, crown, cover, feature, hiddenDoor, runner, nailSage, salonMill, salonPaper } from '../building/millwork.mjs'
+import { run as panelled, crown, cover, feature, hiddenDoor, runner, nailSage, salonMill, salonPaper, softDamask, whiteTrim } from '../building/millwork.mjs'
 import { archWindow } from '../building/windows.mjs'
 import { at, here, times, sides, vary, smooth, plate, hydrangeas, gardenRoses, branches, books, candle, folded, flacon, dinnerware, tray } from './boutique.mjs'
 import { glassVase, cushion, cafeChair, teacup, teapot, scone, gardenArch } from './bistro.mjs'
@@ -1394,7 +1394,8 @@ function portrait(F, u, z = 2.06, w = 0.62, h = 0.98, lamp = false) {
 function nailSalon() {
   const [W, E, S, N] = [17.3, 36.95, 30.5, 33.9],
     M = 30.3
-  const col = nailSage
+  // Wallpaper above white wainscot, as in the Ritual Suites.
+  const col = softDamask
   const [F] = clad('south', S, W + 0.08, E - 0.08, [], col)
   const [G, g] = clad('north', N, W + 0.08, E - 0.08, [[28.8, 1.65]], col)
   clad('west', W, S + 0.08, N - 0.08, [[32.2, 1.5]], col)
@@ -1407,21 +1408,22 @@ function nailSalon() {
   for (const [p, q] of [[S + 0.08, lo], [hi, N - 0.08]]) {
     const X = at(M, (p + q) / 2)
     X.box(0, 0, 1.45, 0.2, q - p, 2.9, col)
+    X.box(0, 0, 0.5, 0.212, q - p, 0.96, whiteTrim)
+    X.box(0, 0, 0.98, 0.25, q - p, 0.05, whiteTrim)
     X.solid(0, 0, 0.2, q - p)
   }
   at(M, S + 1.7).box(0, 0, 3.4, 0.2, 3.24, 1, col)
   for (const s of sides) {
     const X = at(M, 0, (s * pi) / 2),
       k = (y) => s * y
-    for (const y of [lo - 0.07, hi + 0.07]) X.box(k(y), 0.115, 1.45, 0.14, 0.04, 2.9, col)
-    X.box(k((lo + hi) / 2), 0.115, 2.98, hi - lo + 0.28, 0.04, 0.16, col)
-    X.box(k((lo + hi) / 2), 0.125, 3.08, hi - lo + 0.36, 0.07, 0.05, col)
+    for (const y of [lo - 0.07, hi + 0.07]) X.box(k(y), 0.115, 1.45, 0.14, 0.04, 2.9, whiteTrim)
+    X.box(k((lo + hi) / 2), 0.115, 2.98, hi - lo + 0.28, 0.04, 0.16, whiteTrim)
+    X.box(k((lo + hi) / 2), 0.125, 3.08, hi - lo + 0.36, 0.07, 0.05, whiteTrim)
     crown(X, k(S + 0.08), k(N - 0.08), 0.1, col, { own: true })
   }
-  at(M, (lo + hi) / 2).box(0, 0, 2.89, 0.24, hi - lo, 0.03, col)
-  for (const y of [lo + 0.01, hi - 0.01]) at(M, y).box(0, 0, 1.45, 0.24, 0.03, 2.9, col)
-  // Six matching stations, evenly spaced. Each has a cream armchair and a white basin on an oak step, and a wall
-  // panel of its own, with a narrow landscape between a pair of grand brass sconces.
+  at(M, (lo + hi) / 2).box(0, 0, 2.89, 0.24, hi - lo, 0.03, whiteTrim)
+  for (const y of [lo + 0.01, hi - 0.01]) at(M, y).box(0, 0, 1.45, 0.24, 0.03, 2.9, whiteTrim)
+  // Six matching stations, evenly spaced. Each has a cream armchair and a white basin on an oak step.
   times(6, (i) => {
     const x = 19.3 + i * 1.9
     oakStep(F, x)
@@ -1429,13 +1431,14 @@ function nailSalon() {
     basin(F, x, STEP.front + 0.03)
     F.light(x, 1.5, 1.15, 0.5, 1.6)
     F.light(x, 2.5, 0.75, 0.3, 1.3)
-    portrait(F, x)
     if (i) perch(F, x - 0.95, 0.66, i % 2 === 1)
   })
-  times(7, (i) => grandSconce(F, 18.35 + i * 1.9, FACE, 1.92, 1.1))
+  // One landscape in three panels fills two thirds of the wall above them, between two sconces.
+  for (const i of [-1, 0, 1]) portrait(F, 24.05 + i * 2.86, 2.12, 2.7, 1.3, true)
+  for (const s of sides) grandSconce(F, 24.05 + s * 4.98, FACE, 1.92, 1.1)
   oliveTree(F, 17.86, 0.6, 1)
   // Built-in shelves face the chairs, as in the image.
-  shelving(G, g(22), 2.6, 2, salonShelf, { col, depth: 0.28, lit: true, rows: 4 })
+  shelving(G, g(22), 2.6, 2, salonShelf, { col: nailSage, depth: 0.28, lit: true, rows: 4 })
   for (const x of [19.35, 25.2]) picture(G, g(x), FACE + 0.03, 2.2, 0.8, 1.16)
   for (const x of [18.45, 20.25, 24.1, 26.3]) grandSconce(G, g(x), FACE, 1.92, 1)
   // One rug carries every chair and step, with an even border of oak floor around it.
@@ -1451,8 +1454,8 @@ function nailSalon() {
     barrel(x + 0.5, S + 1.16, pi / 2, creamLinen, chairOak)
     stool(x - 0.44, S + 1.16)
   })
-  for (const s of sides) shelving(F, mid + s * 2.3, 1.75, 2, salonShelf, { col, depth: 0.3, lit: true })
-  haloArch(F, mid, FACE + 0.04, { half: 0.6, base: 1.08, spring: 2.2, rise: 0.6, fill: mirror, trim: col, power: 1.2 })
+  for (const s of sides) shelving(F, mid + s * 2.3, 1.75, 2, salonShelf, { col: nailSage, depth: 0.3, lit: true })
+  haloArch(F, mid, FACE + 0.04, { half: 0.6, base: 1.08, spring: 2.2, rise: 0.6, fill: mirror, trim: whiteTrim, power: 1.2 })
   glassVase(F, mid, FACE + 0.14, 1.08, 0.72, 8)
   for (const s of sides) {
     votive(F, mid + s * 0.42, FACE + 0.13, 1.08, 1.2)

@@ -111,7 +111,7 @@ export const layout = [
     27.1,
     33.05,
     -72,
-    'Six deep cream armchairs sit along sage green walls, panelled from the baseboard to the crown, beneath landscapes in slim gold frames. Each has its own fluted white footbath on a low oak step, with a handwoven oatmeal rug along the wide plank floor. Through a wide cased opening, a second sitting room holds four oak manicure tables.',
+    'Six deep cream armchairs sit against sage damask wallpaper and white wainscoting, beneath one landscape painted across three gold-framed panels. Each has its own fluted white footbath on a low oak step, with a handwoven oatmeal rug along the wide plank floor. Through a wide cased opening, a second sitting room holds four oak manicure tables.',
   ],
   [
     'Hinoki Sauna',

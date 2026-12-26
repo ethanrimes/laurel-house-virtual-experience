@@ -40,16 +40,16 @@ const whiteTrim = material('f0eee4', 16),
 // The green above the white wainscot in every treatment suite.
 const suiteGreen = material('b2bc9a', 6)
 const inSuite = (x, y) => x < 15.4 && ((y > 22.32 && y < 27.3) || (y > 28.98 && y < 33.88))
-export { softDamask, suiteGreen }
+export { softDamask, suiteGreen, whiteTrim }
 // The Salon's wallpaper: a small sage floral on ivory.
 export const salonPaper = material('f5eddf', 44)
-// The Nail Salon's walls: painted sage all over, in tall picture-frame panels from baseboard to crown.
+// Painted sage, for the Nail Salon's built-in shelves.
 export const nailSage = material('a1ab98', 6)
 // The restrooms: walls painted the green of the glass dots in their floor tile.
 export const powderPaper = material('6f7c55', 6)
 export const joinery = whiteTrim
 export const taupe = material('ddd1c0', 6)
-const warm = new Set([taupe, material('c9c5bb', 6), material('f3ebdc', 6), material('f8f4ec', 6), material('dccfbb', 6), material('e0d1b6', 6), material('e8ddc9', 6), material('e8dbc6', 16), salonPaper, powderPaper, suiteGreen])
+const warm = new Set([taupe, material('c9c5bb', 6), material('f3ebdc', 6), material('f8f4ec', 6), material('dccfbb', 6), material('e0d1b6', 6), material('e8ddc9', 6), material('e8dbc6', 16), salonPaper, powderPaper, suiteGreen, softDamask])
 export const trimOf = (col) => (warm.has(col) ? whiteTrim : col)
 const same = (r, s) => Math.cos(r - s) > 0.9
 // Plan position measured in another wall's own frame.
@@ -415,7 +415,7 @@ export function trimWalls() {
       for (const f of tall) low = low.flatMap(([m, n], _, __, half = (f.low ?? f.w) / 2) => (f.u + half <= m || f.u - half >= n ? [[m, n]] : [[m, f.u - half], [f.u + half, n]].filter(([p, q]) => q - p > 0.03)))
       const bare = r.bare || b - a < 0.5,
         [cx, cy] = F.spot((a + b) / 2, 0.6),
-        papered = col === salonPaper || col === powderPaper || (!r.own && !r.paper && !hall && col === taupe && inFront(cx, cy) && !(cx > 30)) || ((col === taupe || col === cream) && onFeature(...F.spot((a + b) / 2, face + 0.15), 0, 0, Math.sin(F.turn))),
+        papered = col === salonPaper || col === powderPaper || col === softDamask || (!r.own && !r.paper && !hall && col === taupe && inFront(cx, cy) && !(cx > 30)) || ((col === taupe || col === cream) && onFeature(...F.spot((a + b) / 2, face + 0.15), 0, 0, Math.sin(F.turn))),
         white = !papered && !r.paper && !r.scene && paint !== col
       whitened.push({ F, a, b, face, col, white })
       if (white && !hall && ((inFront(cx, cy) && [a, b].some((u) => Math.abs(F.spot(u, 0)[0] - 30) < 0.3)) || shared(cx, cy))) skin(F, a, b, face, whiteTrim)

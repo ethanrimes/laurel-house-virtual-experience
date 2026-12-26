@@ -22,8 +22,7 @@ const steel = material('d2d0ca', 3),
   peg = material('ab9478', 2),
   glow = material('fff0d4', 4),
   ember = material('f2a659', 4)
-const TOP = 0.9,
-  WIDE = 4.12
+const TOP = 0.9
 const ripe = material('a83a2c', 50),
   stalk = material('5f7a3c')
 function tomato(F, u, v, z, r = 0.036, col = ripe) {
@@ -57,24 +56,36 @@ function coldRail(F, from, to) {
   })
 }
 function coldBench() {
-  const F = fitted(at(50.775, 37.8, -pi / 2), [drawers, fridge, fridge, fridge, cupboard, drawers])
-  coldRail(F, -1.32, 0.72)
+  // It stops short of the staff door, which is beside it.
+  const wide = 2.75,
+    F = fitted(at(50.775, 38.45, -pi / 2), [drawers, fridge, fridge, fridge], { wide })
+  coldRail(F, -0.66, 1.32)
   // A board of sandwiches under way, bread, and plates waiting.
-  F.padded(-0.62, 0.49, TOP + 0.014, 0.6, 0.24, 0.028, block, 0, 0.12)
-  loaf(F, -0.74, 0.49, TOP + 0.028, 0, 0.27)
-  for (const [u, v] of [[-0.47, 0.52], [-0.41, 0.45], [-0.49, 0.44]]) tomato(F, u, v, TOP + 0.028)
-  breadBasket(F, 1.12, 0.36, TOP)
-  plates(F, 1.62, 0.36, TOP, 12, 0.135)
-  bowls(F, 1.92, 0.36, TOP, 5, 0.1)
-  boards(F, -1.72, TOP)
-  for (const z of [1.64, 2.06]) shelf(F, z)
-  F.box(0, 0.36, 1.614, WIDE - 0.1, 0.02, 0.012, glow)
-  for (const u of [-1.4, -0.47, 0.47, 1.4]) F.light(u, 0.4, 1.54, 0.6, 1.5)
-  times(5, (i) => plates(F, -1.75 + i * 0.32, 0.25, 1.661, 8 + (i % 3) * 3, i % 2 ? 0.105 : 0.135))
-  times(4, (i) => bowls(F, 0.0 + i * 0.27, 0.25, 1.661, 5, 0.1))
-  jug(F, 1.2, 0.25, 1.661, 0.85)
-  herbPot(F, 1.6, 0.25, 1.661, 1, 1.1)
-  times(5, (i) => basket(F, -1.6 + i * 0.8, 0.27, 2.081, 0.5, 0.28, 0.2, i % 2 === 0))
+  F.padded(0.04, 0.49, TOP + 0.014, 0.6, 0.24, 0.028, block, 0, 0.12)
+  loaf(F, -0.08, 0.49, TOP + 0.028, 0, 0.27)
+  for (const [u, v] of [[0.19, 0.52], [0.25, 0.45], [0.17, 0.44]]) tomato(F, u, v, TOP + 0.028)
+  boards(F, -1.03, TOP)
+  for (const z of [1.64, 2.06]) shelf(F, z, -wide / 2, wide / 2)
+  F.box(0, 0.36, 1.614, wide - 0.1, 0.02, 0.012, glow)
+  for (const u of [-0.93, 0, 0.93]) F.light(u, 0.4, 1.54, 0.7, 1.5)
+  times(5, (i) => plates(F, -1.1 + i * 0.32, 0.25, 1.661, 8 + (i % 3) * 3, i % 2 ? 0.105 : 0.135))
+  times(2, (i) => bowls(F, 0.55 + i * 0.27, 0.25, 1.661, 5, 0.1))
+  jug(F, 1.15, 0.25, 1.661, 0.85)
+  times(3, (i) => basket(F, -0.85 + i * 0.85, 0.27, 2.081, 0.5, 0.28, 0.2, i % 2 === 0))
+}
+// The rest of the cupboards fill the far end of the room, behind the Bistro's menu wall.
+function pantryBench() {
+  const wide = 1.24,
+    F = fitted(at(47.415, 40.6, -pi / 2), [cupboard, drawers], { wide })
+  breadBasket(F, -0.3, 0.36, TOP)
+  plates(F, 0.16, 0.36, TOP, 12, 0.135)
+  bowls(F, 0.45, 0.36, TOP, 5, 0.1)
+  for (const z of [1.64, 2.06]) shelf(F, z, -wide / 2, wide / 2)
+  F.box(0, 0.36, 1.614, wide - 0.1, 0.02, 0.012, glow)
+  F.light(0, 0.4, 1.54, 0.8, 1.6)
+  times(2, (i) => bowls(F, -0.4 + i * 0.27, 0.25, 1.661, 5, 0.1))
+  herbPot(F, 0.35, 0.25, 1.661, 1, 1.1)
+  times(2, (i) => basket(F, -0.31 + i * 0.62, 0.27, 2.081, 0.5, 0.28, 0.2, !i))
 }
 function hotBench() {
   const F = fitted(at(53.925, 39.1, pi / 2), [cupboard, bins, warmer, drawers, drawers, cupboard], { sink: -1.4 })
@@ -130,7 +141,7 @@ function refrigerator() {
   F.box(0, 0.32, 0.03, w - 0.04, 0.56, 0.06, smoked)
 }
 function passage() {
-  // From the counter: a door held open against the street wall, and aprons on oak pegs.
+  // Aprons on oak pegs.
   const F = at(49.15, 39.9)
   feature(F, 'gap', 0, 0.075, 1.7, 0.9, 1.9)
   F.box(0, 0.088, 1.76, 1.6, 0.026, 0.09, oak)
@@ -145,6 +156,7 @@ function passage() {
 }
 export function kitchen() {
   coldBench()
+  pantryBench()
   hotBench()
   refrigerator()
   passage()

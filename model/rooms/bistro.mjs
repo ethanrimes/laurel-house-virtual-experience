@@ -1241,13 +1241,12 @@ function mural(F, c, half, v) {
 function backBar() {
   // The end wall, after the inspiration room: one piece of green joinery with three arches. The
   // large one in the center holds the menu, on a mural of climbing leaves, and a smaller arch of
-  // lit shelves stands on each side. The restrooms and the kitchen are reached through plain
-  // paneled doors in the white wall beyond, so nothing competes with the three.
+  // lit shelves stands on each side. The restrooms and the kitchen are reached through one plain
+  // paneled door in the white wall to the left, so nothing competes with the three.
   const [W, q] = clad('east', 47.34, 35.68, 41.22, [], joinery)
-  for (const [y, w, swing] of [[36.24, 0.92, 1], [40.66, 0.84, -1]]) {
-    const guests = y < 38
-    hiddenDoor(W, q(y), 0.163, { w, field: joinery, pull: !guests })
-    if (guests) {
+  for (const [y, w, swing] of [[36.24, 0.92, 1]]) {
+    hiddenDoor(W, q(y), 0.163, { w, field: joinery })
+    {
       // A tall brass handle, so guests find the door at once.
       const u = q(y) - w / 2 + 0.056
       W.tube(u, 0.252, 1.16, 0.0155, 0.78, brass, 0.0155, 20)
@@ -1257,7 +1256,7 @@ function backBar() {
         W.ball(u, 0.174, 1.16 + s * 0.29, 0.027, 0.014, 0.027, brass, 18)
       }
     }
-    // The other side of each door, seen from the passage and the kitchen.
+    // The other side of the door, seen from the passage.
     const B = at(47.34, y, -pi / 2)
     B.box(0, 0.05, 1.94, w, 0.05, 3.86, joinery)
     for (const [z, h] of [[0.62, 0.8], [2.1, 1.7]])
@@ -1267,6 +1266,7 @@ function backBar() {
       }
     B.cord([[swing * (w / 2 - 0.07), 0.08, 1.08], [swing * (w / 2 - 0.07), 0.12, 1.1], [swing * (w / 2 - 0.07), 0.12, 1.26], [swing * (w / 2 - 0.07), 0.08, 1.28]], 0.007, brass, 8)
   }
+  feature(W, 'art', q(40.66), 0.163, 0.66, 1.2, 2.46)
   // A little more light on the white wall at each end.
   for (const s of sides) W.light(q(38.45 + s * 2.2), 1.2, 3.0, 1.0, 2.6)
   const F = at(47.18, 38.47, pi / 2),
@@ -1375,7 +1375,7 @@ function backBar() {
   times(5, (i) => F.box(0.66, 0.32, z + 0.012 + i * 0.022, 0.3, 0.22, 0.02, i % 2 ? linen : sage))
   // Small brass letters on the restroom door.
   for (const k of [0, 1]) at(47.34, 36.24, pi / 2).print(0, 0.174 + k * 0.004, 1.72, 1, letterQuads('Restrooms', 0.058), agedBrass)
-  // A small framed motto hangs on the kitchen door, so it reads as part of the wall.
+  // A small framed motto hangs on the wall by the window.
   const S = at(47.171, 40.66, pi / 2),
     [w, low, side, bow] = [0.27, 1.3, 2.3, 0.07],
     head = (q) => side + bow * Math.sqrt(Math.max(0, 1 - q * q)),

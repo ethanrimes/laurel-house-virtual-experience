@@ -1,5 +1,5 @@
 import { layout } from '../public/scripts/rooms.js'
-import { restrooms, POWDER, REST, STAFF, PUBLIC } from './rooms/restrooms.mjs'
+import { restrooms, POWDER, REST, STAFF, PUBLIC, KITCHEN_DOOR } from './rooms/restrooms.mjs'
 import { fitOut } from './rooms/interiors.mjs'
 import { bistro } from './rooms/bistro.mjs'
 import { shadedWindow } from './rooms/tearoom.mjs'
@@ -763,10 +763,10 @@ function arrival() {
   // Members reach the Bistro from the Welcome Gallery through the same door as at the desk.
   apart(() => membersDoor(37, 1, true))
   reseed(1541844536)
-  // Behind the counter: the public restrooms through the arch, and a small kitchen that opens
-  // to the staff side of the counter at one end and to the Scullery at the other.
-  east(47.34, 35.6, 41.3, [[36.24, 0.92, 'members'], [40.66, 0.84, 'members']], cream)
-  east(50.7, 35.6, 39.9, [], cream)
+  // One door, to the left of the counter, leads to a short passage. The public restrooms open off
+  // it, and a staff door at its far end leads to the kitchen, which opens to the Scullery.
+  east(47.34, 35.6, 41.3, [[36.24, 0.92, 'members']], cream)
+  east(50.7, 35.6, 39.9, [[KITCHEN_DOOR, 0.9, 'members']], cream)
   north(39.9, 47.34, 50.7, [], cream)
   north(PUBLIC.y0, 47.34, 50.7, PUBLIC.doors.map((x) => [x, 0.95, 'square']), whitePaint)
   east(PUBLIC.mid, PUBLIC.y0, 39.9, [], whitePaint)

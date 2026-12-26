@@ -342,7 +342,7 @@ export const layout = [
     50.0,
     37.25,
     -172,
-    'A men’s restroom and a family restroom with a changing table, reached through the paneled door at the back of the Bistro. Bistro and Boutique guests never pass the biometric doors.',
+    'A men’s restroom and a family restroom with a changing table, reached through the paneled door to the left of the Bistro counter. Bistro and Boutique guests never pass the biometric doors.',
   ],
   [
     'Quiet Lounge',
@@ -364,7 +364,7 @@ export const layout = [
     53.0,
     36.2,
     -150,
-    'The Bistro’s own kitchen, a separate staff room of about 250 square feet behind the menu wall. A chilled bench for salads and sandwiches faces a prep sink, a countertop oven and two induction rings under a steel hood, so there is no cooking range. A door leads to the staff side of the Bistro counter, and a framed opening leads to the Scullery.',
+    'The Bistro’s own kitchen, a separate staff room of about 250 square feet behind the menu wall. A chilled bench for salads and sandwiches faces a prep sink, a countertop oven and two induction rings under a steel hood, so there is no cooking range. Staff come in from the left of the Bistro counter, through a closed door at the end of the restroom passage, and a framed opening leads to the Scullery.',
   ],
 ].map(([name, x, y, w, h, px, py, yaw, description], id) => ({
   id,

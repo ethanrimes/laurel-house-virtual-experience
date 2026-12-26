@@ -108,22 +108,22 @@ export function shelf(F, z, from = -WIDE / 2, to = WIDE / 2, d = 0.34) {
 }
 // Counter, cupboards and glazed taupe tile for one stretch of the wall.
 const run = (y, units, options) => fitted(at(53.925, y, pi / 2), units, options)
-export function fitted(F, units, { sink } = {}) {
-  const w = WIDE / units.length
-  F.solid(0, 0.33, WIDE, 0.68)
-  F.box(0, 0.3, 0.06, WIDE - 0.02, 0.5, 0.12, bronze)
+export function fitted(F, units, { sink, wide = WIDE } = {}) {
+  const w = wide / units.length
+  F.solid(0, 0.33, wide, 0.68)
+  F.box(0, 0.3, 0.06, wide - 0.02, 0.5, 0.12, bronze)
   units.forEach((unit, i) => {
     const u = (i - (units.length - 1) / 2) * w
     if (unit !== fridge) F.box(u, 0.33, 0.46, w - 0.002, FRONT - 0.09, 0.7, unit === dishwasher || unit === warmer ? brushed : shade(sage, 0.96))
     unit(F, u, w)
   })
   const v = [0.02, 0.665]
-  if (sink === undefined) F.box(0, (v[0] + v[1]) / 2, 0.862, WIDE, v[1] - v[0], 0.07, top)
+  if (sink === undefined) F.box(0, (v[0] + v[1]) / 2, 0.862, wide, v[1] - v[0], 0.07, top)
   else {
     // The stone is cut round one deep double sink.
     const [a, b] = [sink - 0.48, sink + 0.48]
-    F.box((a - WIDE / 2) / 2, (v[0] + v[1]) / 2, 0.862, a + WIDE / 2, v[1] - v[0], 0.07, top)
-    F.box((b + WIDE / 2) / 2, (v[0] + v[1]) / 2, 0.862, WIDE / 2 - b, v[1] - v[0], 0.07, top)
+    F.box((a - wide / 2) / 2, (v[0] + v[1]) / 2, 0.862, a + wide / 2, v[1] - v[0], 0.07, top)
+    F.box((b + wide / 2) / 2, (v[0] + v[1]) / 2, 0.862, wide / 2 - b, v[1] - v[0], 0.07, top)
     F.box(sink, 0.09, 0.862, 0.96, 0.14, 0.07, top)
     F.box(sink, 0.62, 0.862, 0.96, 0.09, 0.07, top)
     F.box(sink, 0.367, 0.58, 0.96, 0.42, 0.02, brushed)
@@ -135,16 +135,16 @@ export function fitted(F, units, { sink } = {}) {
     F.box(sink, 0.367, 0.71, 0.03, 0.4, 0.26, steel)
   }
   // Wipeable glazed tile from the counter to the first shelf, capped in brass.
-  const [across, up] = [28, 9]
-  F.box(0, 0.084, 1.24, WIDE, 0.012, 0.69, shade(dado, 0.86))
+  const [across, up] = [Math.round((28 * wide) / WIDE), 9]
+  F.box(0, 0.084, 1.24, wide, 0.012, 0.69, shade(dado, 0.86))
   times(up, (j) =>
     times(across, (i) => {
-      const tw = WIDE / across,
+      const tw = wide / across,
         th = 0.69 / up
       F.box((i - (across - 1) / 2) * tw, 0.092, 0.895 + (j + 0.5) * th, tw - 0.005, 0.012, th - 0.005, shade(glaze[(i * 7 + j * 5) % 3], vary(0.96, 1.03)))
     }),
   )
-  F.box(0, 0.094, 1.592, WIDE, 0.022, 0.014, brass)
+  F.box(0, 0.094, 1.592, wide, 0.022, 0.014, brass)
   return F
 }
 const under = (F, z, power = 0.6) => {

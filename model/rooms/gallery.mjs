@@ -25,7 +25,7 @@ const white = material('f0eee4', 16),
   porcelain = material('f8f5ee')
 
 // Slim oak console with a marble top, brass feet and an open lower shelf.
-function console_(x, kind) {
+function console_(x, kind, below = false) {
   const F = at(x, NORTH),
     w = 1.45,
     top = 0.86
@@ -42,9 +42,12 @@ function console_(x, kind) {
   }
   const m = kind % 2 ? -1 : 1
   hydrangeas(F, m * 0.36, 0.22, top, 0.72, 9)
-  // White porcelain lamp, with two framed prints and brass sconces above.
-  stack(F, 0, 0.002, { z: 1.5, reach: 0.72 })
-  porcelainLamp(F, m * -0.44, 0.22, top)
+  // White porcelain lamp, with two framed prints and brass sconces above. Under a window
+  // the console stays low.
+  if (!below) {
+    stack(F, 0, 0.002, { z: 1.5, reach: 0.72 })
+    porcelainLamp(F, m * -0.44, 0.22, top)
+  }
   const z = books(F, m * -0.08, 0.23, top, 2, { rot: 0.08, w: 0.26 }) ?? top + 0.07
   candle(F, m * -0.08, 0.23, z, 0.032, 0.09)
   F.lathe(0, 0.22, 0.215, bowl(0.17), porcelain, 28)
@@ -187,7 +190,7 @@ export function gallery({ daylight }) {
   for (const x of [7.03, 18.95, 27, 33.35]) bench(x)
   bench(46.25, 1.9)
   const north = at(27, NORTH)
-  for (const x of [13.4, 19.2, 31.2]) twinSconce(north, x - 27)
+  for (const x of [13.4, 19.2, 32]) twinSconce(north, x - 27)
   const south = at(27, SOUTH, pi)
   plate(at(27, NORTH - 0.08), (POWDER[0] + POWDER[1]) / 2 - 27, 'Powder Room')
   for (const x of [4.6, 9.4, 39.2, 50]) twinSconce(south, 27 - x)

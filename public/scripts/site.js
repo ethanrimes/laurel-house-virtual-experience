@@ -48,7 +48,7 @@ for (const r of spaces) {
       ? 'front'
       : r.id === 15
         ? 'water pool'
-        : r.id >= 10 && r.id <= 16
+        : (r.id >= 10 && r.id <= 16) || r.id === 31
           ? 'water'
           : r.id === 8 || r.id === 20
             ? 'hall vertical'

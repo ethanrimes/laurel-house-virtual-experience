@@ -1,6 +1,7 @@
 import { material, shade, padded, vault, box, solid, light, pi } from '../building/mesh.mjs'
 import { at, times, sides, vary, smooth, hydrangeas, branches, folded, robe } from './boutique.mjs'
 import { glassVase, cushion, teapot, teacup, teaStand } from './bistro.mjs'
+import { whiteTrim } from '../building/millwork.mjs'
 import { sideTable, votive, downlight, curtain } from './suites.mjs'
 import { oliveTree } from './parlors.mjs'
 import { pull } from './concierge.mjs'
@@ -31,6 +32,7 @@ const travertine = material('f4f0e9', 15),
   rock = material('77736d'),
   bronze = material('5e4b36', 3),
   upright = material('ffd8b0', 24),
+  sagePaint = material('a3aa97', 6),
   iron = material('8c734b', 3),
   brass = material('cbb584', 3),
   agedBrass = material('a58c60', 3),
@@ -55,15 +57,19 @@ const walls = {
   west: (x) => [at(x, 0, -pi / 2), (y) => -y],
   east: (x) => [at(x, 0, pi / 2), (y) => y],
 }
-// Smooth stone or timber from floor to crown, following the arched doors.
+// Glass onto the water starts here, about four feet up, level with the cap of the tile.
+export const SILL = 1.25
+// Smooth stone or timber from floor to crown, following the arched doors. Openings may have
+// a sill.
 function face(side, fixed, from, to, doors, col, top = TOP) {
   const [F, q] = walls[side](fixed)
   const run = (a, b) => F.box(q((a + b) / 2), (FACE + 0.08) / 2, top / 2, b - a, FACE - 0.08, top, col)
   let last = from
-  for (const [c, width = 1.5, square] of doors) {
+  for (const [c, width = 1.5, square, sill] of doors) {
     if (square) {
       run(last, c - width / 2)
       F.box(q(c), (FACE + 0.08) / 2, (top + 3.1) / 2, width, FACE - 0.08, top - 3.1, col)
+      if (sill) F.box(q(c), (FACE + 0.08) / 2, sill / 2, width, FACE - 0.08, sill, col)
       last = c + width / 2
       continue
     }
@@ -75,6 +81,7 @@ function face(side, fixed, from, to, doors, col, top = TOP) {
         z = 2.24 + rise * Math.sin(a)
       return [q(c) + R * Math.cos(a), FACE, z + (top - z) * j]
     }, col, () => [0, 1, 0])
+    if (sill) F.box(q(c), (FACE + 0.08) / 2, sill / 2, 2 * R, FACE - 0.08, sill, col)
     last = c + R
   }
   if (to > last + 0.03) run(last, to)
@@ -291,9 +298,9 @@ function teaService(F, u, v, z) {
   teapot(F, u + 0.0, v - 0.02, b, 0.4)
   for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) teacup(F, u + 0.2 + i * 0.17, v - 0.085 + j * 0.165, b, 0.5, false)
 }
-function brassDrum(F, u, v, h = 0.5) {
-  F.solid(u, v, 0.38, 0.38)
-  F.lathe(u, v, 0, [[0.185, 0], [0.185, h - 0.012], [0.19, h - 0.01], [0.19, h], [0, h]], polished, 36)
+function brassDrum(F, u, v, h = 0.5, r = 0.19) {
+  F.solid(u, v, 2 * r, 2 * r)
+  F.lathe(u, v, 0, [[r - 0.005, 0], [r - 0.005, h - 0.012], [r, h - 0.01], [r, h], [0, h]], polished, 36)
 }
 function streams(F, u, v, z0, z1, r, n, ring = 0) {
   times(n, (i) => {
@@ -302,11 +309,11 @@ function streams(F, u, v, z0, z1, r, n, ring = 0) {
     F.cord([[u + Math.cos(a) * d, v + Math.sin(a) * d, z0], [u + Math.cos(a) * d, v + Math.sin(a) * d, z1]], vary(0.0008, 0.0016), stream, 4)
   })
 }
-function splash(F, u, v, z, r, n = 70) {
+function splash(F, u, v, z, r, n = 70, col = foam, k = 1) {
   times(n, () => {
     const a = vary(0, 2 * pi),
       d = r * vary(0.7, 1.12) ** 0.5
-    F.ball(u + Math.cos(a) * d, v + Math.sin(a) * d, z, vary(0.03, 0.09), vary(0.03, 0.09), 0.012, foam, 5)
+    F.ball(u + Math.cos(a) * d, v + Math.sin(a) * d, z, vary(0.03, 0.09) * k, vary(0.03, 0.09) * k, 0.012, col, 5)
   })
 }
 function linearDrain(F, u, v, w = 1.2) {
@@ -332,170 +339,185 @@ function robeHook(F, u, z = 1.92) {
 }
 
 // ---- The Caldarium ----
-const cx = 28.8,
-  cy = 19.9
+// A tall room on the axis of the Concierge doors, with the shower at its far end.
+const W = 24.24,
+  E = 35.7,
+  cx = (W + E) / 2,
+  // Piers divide the long walls into six bays.
+  piers = [9.24, 12.2, 16.8, 21.4, 26, 30.6, 33.56]
 export function caldarium() {
-  const [W, E, S, N] = [17.3, 40.3, 13.2, 26.6]
+  const [S, N] = [8.9, 33.9],
+    cy = (S + N) / 2,
+    G = at(0, 0)
   // A lower, broader vault than a public bath: grand, but close enough to feel held.
-  vault(cx, cy, 4.18, 23.2, 2.3, 6.61, 0.3, travertine)
-  for (const x of [W, E]) box(x, cy, 5.6, 0.16, 13.4, 2.9, travertine)
-  const [A] = face('south', S, W + 0.08, E - 0.08, [[19], [38.4]], travertine, 4.2)
-  const [B, b] = face('north', N, W + 0.08, E - 0.08, times5.map((i) => [19.6 + i * 4.6, 1.82]), travertine, 4.2)
-  const [C, c] = face('west', W, S + 0.08, N - 0.08, [[16.2, 1.9], [24, 1.9]], travertine, 4.2)
-  const [D, d] = face('east', E, S + 0.08, N - 0.08, [], travertine, 4.2)
+  vault(cx, cy, 4.18, 24.84, 2.3, 5.64, 0.3, travertine, false)
+  for (const y of [S, N]) box(cx, y, 5.6, E - W, 0.16, 2.9, travertine)
+  const [A, a] = face('west', W, S + 0.08, N - 0.08, [[19.1, 1.9], [28.3, 2.6, false, SILL], [32.07, 1.9, false, SILL]], travertine, 4.2)
+  const [D, d] = face('east', E, S + 0.08, N - 0.08, [[10.5, 2], [14.5, 1.9], [19.1, 1.82], [23.7, 1.82], [28.3, 2.1]], travertine, 4.2)
+  const [B, b] = face('north', N, W + 0.08, E - 0.08, [[cx, 2.8]], travertine, 4.2)
+  const [C] = face('south', S, W + 0.08, E - 0.08, [], travertine, 4.2)
+  // The Nail Salon looks onto the water, and glass doors open from the Welcome Gallery.
+  for (const [y, w] of [[28.3, 2.6], [32.07, 1.9]]) viewWindow(at(W, y, -pi / 2), w / 2)
+  archedDoors(cx, N, pi, 1.4, true)
+  // The same arched glass doors close the ways in from the Dressing Suite and the Quiet Lounge.
+  archedDoors(W, 19.1, pi / 2, 0.95)
+  archedDoors(E, 14.5, -pi / 2, 0.95)
   // Stone ribs cross the vault from pier to pier, so it reads as a series of bays.
-  times(6, (i) => vault(17.65 + i * 4.46, cy, 4.18, 0.46, 2.3 - 0.13, 6.61 - 0.13, 0.13, travertine))
-  // Green glazed tile lines the lower wall behind the daybeds, under a stone cap.
-  for (const [p, q] of [[17.4, 18.44], ...[0, 1, 2, 3].map((i) => [20.76 + i * 4.6, 23.04 + i * 4.6]), [39.16, 40.2]]) {
-    B.box(b((p + q) / 2), FACE + 0.012, 0.6, q - p, 0.024, 1.2, tile)
-    B.box(b((p + q) / 2), FACE + 0.025, 1.225, q - p, 0.06, 0.05, travertine)
+  for (const y of piers) vault(cx, y, 4.18, 0.46, 2.3 - 0.13, 5.64 - 0.13, 0.13, travertine, false)
+  // Green glazed tile lines the lower wall below the windows, under a stone cap.
+  for (const [p, q] of [[26.34, 30.26], [30.94, 33.22]]) {
+    A.box(a((p + q) / 2), FACE + 0.012, 0.6, q - p, 0.024, 1.2, tile)
+    A.box(a((p + q) / 2), FACE + 0.025, 1.225, q - p, 0.06, 0.05, travertine)
   }
   // Piers and arcades down both sides, with sconces and a cove at the spring of the vault.
-  for (let i = 0; i <= 5; i++) {
-    const x = 17.65 + i * 4.46
+  piers.forEach((y, i) => {
     for (const s of sides) {
-      const y = cy + s * 6.36,
-        P = at(x, y - s * 0.42, s > 0 ? pi : 0)
-      box(x, y, 2.1, 0.65, 0.84, 4.2, travertine)
-      for (const [z, w, h] of [[3.12, 0.72, 0.05], [3.2, 0.8, 0.09], [3.31, 0.9, 0.08]]) box(x, y, z, w, 0.88 + w * 0.09, h, travertine)
-      for (const [z, w, h] of [[0.17, 0.76, 0.34], [0.38, 0.72, 0.07]]) box(x, y, z, w, 0.92, h, deep)
+      const x = cx + s * 5.39,
+        P = at(x - s * 0.42, y, (s * pi) / 2)
+      box(x, y, 2.1, 0.84, 0.65, 4.2, travertine)
+      for (const [z, w, h] of [[3.12, 0.72, 0.05], [3.2, 0.8, 0.09], [3.31, 0.9, 0.08]]) box(x, y, z, 0.88 + w * 0.09, w, h, travertine)
+      for (const [z, w, h] of [[0.17, 0.76, 0.34], [0.38, 0.72, 0.07]]) box(x, y, z, 0.92, w, h, deep)
       P.box(0, 0.012, 2.4, 0.09, 0.024, 0.5, brass)
       for (const t of sides) P.lathe(0, 0.1, 2.4 + t * 0.2 - 0.015, [[0, 0], [0.066, 0], [0.066, 0.03], [0, 0.03]], brass, 26)
       P.lathe(0, 0.1, 2.215, [[0.056, 0], [0.056, 0.37]], glow, 26)
-      light(x, y - s * 0.78, 2.4, 1.6, 3)
-      light(x, y - s * 0.7, 4.55, 1, 3.4)
+      // The end piers stand against a wall, so their light is softer and set further in.
+      const end = i % 6 === 0,
+        inward = i === 0 ? 0.45 : i === 6 ? -0.45 : 0
+      light(x - s * 0.78, y + inward, 2.4, end ? 0.8 : 1.6, 3)
+      light(x - s * 0.7, y + inward, 4.55, end ? 0.35 : 1, 3.4)
+      box(cx + s * 5.35, y, 4.68, 0.56, i % 6 ? 1.1 : 0.65, 0.96, shade(travertine, 0.86))
+      if (i < 6) {
+        const half = (piers[i + 1] - y) / 2
+        vault(cx + s * 5.26, y + half, 3.22, 0.48, 1.68, half - 0.28, 0.22, travertine)
+      }
     }
-    for (const s of sides) box(x, cy + s * 6.32, 4.68, 1.1, 0.56, 0.96, shade(travertine, 0.62))
-    if (i < 5) for (const s of sides) vault(x + 2.23, cy + s * 6.23, 3.22, 0.48, 1.68, 1.95, 0.22, travertine, false)
-  }
+  })
   // Light washes up the vault from the top of the arcade. Nothing crosses in front of the arches.
   for (const s of sides) {
-    times(9, (i) => light(cx + (i - 4) * 2.48, cy + s * 5.72, 4.42, 0.6, 3))
+    times(10, (i) => light(cx + s * 4.75, cy + (i - 4.5) * 2.44, 4.42, 0.6, 3))
   }
-  times(4, (i) => light(20.6 + i * 5.46, cy, 4.7, 1.7, 6.4))
+  times(4, (i) => light(cx, 12.2 + i * 6.1, 4.7, 1.7, 6.4))
 
-  // Three great two-tier candle chandeliers hang down the middle of the room.
-  const H = at(0, cy)
-  for (const x of [28.4, 32.9, 37.4]) candleRings(H, x, 0, 3.3)
-  // A border of green penny rounds edged in brass frames the pool like a rug.
+  // Three great two-tier candle chandeliers hang down the middle of the room, high enough
+  // to keep the view from the Concierge to the shower clear.
+  for (const y of [18.6, 23.7, 28.8]) candleRings(G, cx, y, 3.95)
+  // The pool runs away from the door. A border of green penny rounds edged in brass frames it like a rug.
+  const [w, l, py] = [4.23, 17.6, 19.8]
   for (const s of sides) {
-    box(cx, cy + s * 2.93, -0.001, 15.12, 0.28, 0.012, penny)
-    box(cx + s * 7.42, cy, -0.001, 0.28, 5.58, 0.012, penny)
+    box(cx + s * 2.93, py, -0.001, 0.28, l + 1.92, 0.012, penny)
+    box(cx, py + s * (l / 2 + 0.82), -0.001, 5.58, 0.28, 0.012, penny)
     for (const k of [-0.147, 0.147]) {
-      box(cx, cy + s * (2.93 + k), 0, 15.12 + 2 * k, 0.014, 0.013, brass)
-      box(cx + s * (7.42 + k), cy, 0, 0.014, 5.86 + 2 * k, 0.013, brass)
+      box(cx + s * (2.93 + k), py, 0, 0.014, l + 1.64 + 2 * k, 0.013, brass)
+      box(cx, py + s * (l / 2 + 0.82 + k), 0, 5.86 + 2 * k, 0.014, 0.013, brass)
     }
   }
-  // The pool, with a line of light below its coping.
-  box(cx, cy, 0.03, 13.2, 4.23, 0.05, water, 0, 0, 0.16)
-  solid(cx, cy, 13.2, 4.23)
+  // The water, with a line of light below its coping.
+  box(cx, py, 0.03, w, l, 0.05, water, 0, 0, 0.18)
+  solid(cx, py, w, l)
   for (const s of sides) {
-    box(cx, cy + s * 2.25, 0.047, 13.76, 0.28, 0.102, travertine)
-    box(cx + s * 6.74, cy, 0.047, 0.28, 4.24, 0.102, travertine)
-    box(cx, cy + s * 2.105, 0.066, 13.2, 0.012, 0.018, ember)
-    box(cx + s * 6.595, cy, 0.066, 0.012, 4.2, 0.018, ember)
-    times(6, (i) => light(cx + (i - 2.5) * 2.3, cy + s * 1.9, 0.2, 0.34, 1.7))
+    box(cx + s * 2.25, py, 0.047, 0.28, l + 0.56, 0.102, travertine)
+    box(cx, py + s * (l / 2 + 0.14), 0.047, 4.24, 0.28, 0.102, travertine)
+    box(cx + s * 2.105, py, 0.066, 0.012, l, 0.018, ember)
+    box(cx, py + s * (l / 2 - 0.005), 0.066, 4.2, 0.012, 0.018, ember)
+    times(8, (i) => light(cx + s * 1.9, py + (i - 3.5) * 2.2, 0.2, 0.34, 1.7))
   }
-  // The ceiling rain shower: a lit stone ring with a curtain of water into the pool.
-  const R = at(24.3, cy),
-    z0 = 3.62
-  R.lathe(0, 0, z0, [[0.86, 0], [1.06, 0], [1.08, 0.03], [1.08, 0.3], [1.04, 0.34], [0.86, 0.34], [0.86, 0]], travertine, 64)
-  R.lathe(0, 0, z0 + 0.12, [[0, 0], [0.86, 0]], glow, 48)
-  R.lathe(0, 0, z0 - 0.012, [[0.9, 0], [1.02, 0], [1.02, 0.014], [0.9, 0.014]], brass, 60)
-  times(3, (i) => {
-    const a = (i * 2 * pi) / 3
-    R.cord([[Math.cos(a) * 0.97, Math.sin(a) * 0.97, z0 + 0.32], [Math.cos(a) * 0.97, Math.sin(a) * 0.97, 6.4]], 0.014, brass, 10)
+  // The great shower: a lit stone ring hung from the vault, with a curtain of water falling
+  // into the far end of the pool.
+  const R = at(cx, 12.75),
+    z0 = 3.6
+  R.lathe(0, 0, z0, [[1.2, 0], [1.44, 0], [1.47, 0.035], [1.47, 0.34], [1.42, 0.39], [1.2, 0.39], [1.2, 0]], travertine, 80)
+  R.lathe(0, 0, z0 + 0.13, [[0, 0], [1.2, 0]], glow, 56)
+  R.lathe(0, 0, z0 - 0.012, [[1.25, 0], [1.39, 0], [1.39, 0.014], [1.25, 0.014]], brass, 72)
+  times(4, (i) => {
+    const t = pi / 4 + (i * pi) / 2
+    R.cord([[Math.cos(t) * 1.33, Math.sin(t) * 1.33, z0 + 0.37], [Math.cos(t) * 1.33, Math.sin(t) * 1.33, 6.35]], 0.014, brass, 10)
   })
-  R.light(0, 0, z0 - 0.1, 3, 4.6)
-  streams(R, 0, 0, z0, 0.06, 0.95, 330, 0.62)
-  splash(R, 0, 0, 0.062, 0.9, 120)
+  R.light(0, 0, z0 - 0.1, 3.4, 5)
+  for (const s of sides) R.light(s * 0.8, 0.8, 0.6, 0.6, 2)
+  streams(R, 0, 0, z0, 0.06, 1.32, 700, 0.98)
+  splash(R, 0, 0, 0.056, 1.24, 420, stream, 0.36)
 
-  // Heated loungers under lit arches on the quiet side of the pool.
-  for (const x of [24.34, cx, 33.26]) {
-    haloArch(A, x, FACE, { half: 1.32, base: 0.86, spring: 1.95, rise: 1.12, fill: tile, trim: travertine, ring: 0.12, proud: 0.12, power: 1.3 })
+  // Behind it, a tall lit arch of green tile holds a great urn of hydrangeas and olive.
+  haloArch(C, cx, FACE, { half: 1.66, base: 0.05, spring: 2.2, rise: 1.62, fill: tile, trim: travertine, ring: 0.26, proud: 0.42, sill: false, power: 2.4 })
+  C.solid(cx, 0.85, 1.5, 0.9)
+  C.padded(cx, 0.85, 0.09, 1.5, 0.9, 0.18, travertine, 0, 0.06)
+  C.lathe(cx, 0.85, 0.18, smooth([[0.19, 0], [0.19, 0.05], [0.1, 0.1], [0.08, 0.17], [0.2, 0.24], [0.29, 0.38], [0.31, 0.55], [0.35, 0.62], [0.36, 0.64], [0.3, 0.64], [0.26, 0.55]], 4), glazed, 44)
+  hydrangeas(C, cx, 0.9, 0.34, 2.05, 15, { vase: false, tones: creamTones, core: 0.96, full: 1.14 })
+  branches(C, cx, 0.8, 0.78, 1.25, false)
+  C.light(cx, 1.7, 2.6, 1.2, 3)
+  for (const s of sides) {
+    planter(C, cx + s * 2.5, 0.62, 1.42)
+    lantern(C, cx + s * 1.36, 0.78, 0, 1.35, true)
+    wallLight(C, cx + s * 2.5, 2.2, 0.9)
+    lantern(C, cx + s * 3.4, 0.55, 0, 1.2, true)
+  }
+
+  // Heated loungers under lit arches, facing the water.
+  for (const y of [14.5, 23.7]) {
+    const u = a(y)
+    haloArch(A, u, FACE, { half: 1.32, base: 0.86, spring: 1.95, rise: 1.12, fill: tile, trim: travertine, ring: 0.12, proud: 0.12, power: 1.3 })
     for (const s of sides) {
-      lounger(A, x + s * 0.68, 0.38)
+      lounger(A, u + s * 1.03, 0.38)
       // Full linen drapes soften each bay, tied to a brass rod.
-      curtain(A, x + s * 1.69 - 0.2, x + s * 1.69 + 0.2, FACE + 0.12, drapery, 3.2)
+      curtain(A, u + s * 1.69 - 0.2, u + s * 1.69 + 0.2, FACE + 0.12, drapery, 3.2)
     }
-    A.cord([[x - 1.95, FACE + 0.12, 3.24], [x + 1.95, FACE + 0.12, 3.24]], 0.014, brass, 10)
-    // A warm pool of light over each pair.
-    A.light(x, 1.5, 3.1, 1.5, 3.6)
-    for (const s of sides) A.light(x + s * 1.6, 0.75, 1.9, 0.5, 1.8)
-    brassDrum(A, x, 0.78)
-    glassVase(A, x + 0.02, 0.72, 0.5, 0.72, 8)
-    votive(A, x - 0.09, 0.89, 0.5, 1.1)
+    A.cord([[u - 1.95, FACE + 0.12, 3.24], [u + 1.95, FACE + 0.12, 3.24]], 0.014, brass, 10)
+    lounger(A, u, 0.38)
+    // A warm pool of light over each group of three.
+    A.light(u, 1.5, 3.1, 1.5, 3.6)
+    for (const s of sides) A.light(u + s * 1.6, 0.75, 1.9, 0.5, 1.8)
+    for (const s of sides) brassDrum(A, u + s * 0.515, 0.78, 0.5, 0.135)
+    glassVase(A, u - 0.515, 0.75, 0.5, 0.6, 6)
+    votive(A, u + 0.515, 0.78, 0.5, 1.1)
   }
-  // Olive trees in wood planters stand before the piers between them.
-  for (const x of [22.11, 26.57, 31.03, 35.49]) planter(at(0, 0), x, cy - 5.42, 1.12, 1.15)
-  // Double chaises between the doors to the heat rooms, facing the pool, each with a table
-  // of flowers and a lantern on the floor.
-  for (const [i, x] of [21.9, 26.5, 31.1, 35.7].entries()) {
-    const F = at(x, 26.42, pi),
-      s = i % 2 ? -1 : 1
-    chaise(F, 0, 0)
-    lantern(F, s * 1.04, 1.5, 0, 1.45, true)
-    const T = at(x + s * 1.0, 25.95)
-    T.solid(0, 0, 0.34, 0.34)
-    T.lathe(0, 0, 0, [[0.12, 0], [0.12, 0.012], [0.014, 0.02], [0.014, 0.5], [0.175, 0.505], [0.18, 0.51], [0.18, 0.522], [0, 0.522]], polished, 30)
-    glassVase(T, 0, 0, 0.522, 0.66, 7)
-  }
-  // At the end of the pool, four armchairs gather round a tea table on one side of the room. On the
-  // other, a pair looks down the water with a table of flowers between them.
-  teaGroup(37.95, cy + 2.35)
-  {
-    const y = cy - 2.05
-    for (const t of sides) poolChair(37.72, y + t * 0.72, pi / 2 + t * 0.12)
-    const T = at(37.8, y)
+  // Olive trees in cream planters stand before the piers, with lanterns on the floor beside the
+  // seats. The pool's edge stays clear.
+  const between = [16.8, 21.4, 26]
+  for (const y of piers.slice(1, -1)) for (const s of sides) if (s < 0 || (!between.includes(y) && y < 30)) planter(G, cx + s * 4.45, y, 1.12, 1.15)
+  // Pairs of armchairs sit between the doors of the heat rooms, facing the water.
+  for (const y of between) {
+    for (const t of sides) poolChair(cx + 4.45, y + t * 0.7, pi / 2 + t * 0.06)
+    const T = at(cx + 4.5, y)
     T.solid(0, 0, 0.34, 0.34)
     T.lathe(0, 0, 0, [[0.12, 0], [0.12, 0.012], [0.014, 0.02], [0.014, 0.5], [0.175, 0.505], [0.18, 0.51], [0.18, 0.522], [0, 0.522]], polished, 30)
     glassVase(T, 0, 0, 0.522, 0.66, 7)
     T.light(-0.3, 0, 2.3, 0.7, 2.4)
   }
-  const G = at(0, 0)
-  // Lanterns stand on the floor between the pairs of loungers. The pool's edge stays clear.
-  for (const x of [22.11, 26.57, 31.03, 35.49]) lantern(G, x, 15.35, 0, 1.45, true)
-  // The same arched glass doors close the ways in from the Spa Gallery and the Dressing Suite.
-  for (const y of [16.2, 24]) archedDoors(17.3, y, -pi / 2, 0.95)
-  for (const x of [19, 38.4]) archedDoors(x, 13.2, 0, 0.75)
+  // Lanterns stand back against the wall beside the planters, so the way round the pool stays clear.
+  for (const y of piers.slice(1, -1)) if (y < 30) lantern(G, cx - 4.8, y + 0.68, 0, 1.45, true)
+  // Tea is served by the way in: four armchairs round a marble table, with the urn and cups ready
+  // on a stone ledge under the arch.
+  teaGroup(33.44, 31.3)
+  ledge(D, d(32.25), FACE + 0.3, 2.1, 0.6, 0.45)
+  teaService(D, d(32.25), FACE + 0.31, 0.45)
+  // Double chaises face the pool beneath the Nail Salon windows.
+  haloArch(D, d(32.25), FACE, { half: 1.16, base: 0.86, spring: 1.95, rise: 1.0, fill: tile, trim: travertine, ring: 0.12, proud: 0.12, power: 1.3 })
+  for (const [x, y, turn, s] of [[W + 0.18, 28.3, -pi / 2, 1], [W + 0.18, 32.05, -pi / 2, 1]]) {
+    const F = at(x, y, turn)
+    chaise(F, 0, 0)
+    lantern(F, -s * 1.06, 0.34, 0, 1.45, true)
+    const T = at(...F.spot(s * 1.0, 0.65))
+    T.solid(0, 0, 0.34, 0.34)
+    T.lathe(0, 0, 0, [[0.12, 0], [0.12, 0.012], [0.014, 0.02], [0.014, 0.5], [0.175, 0.505], [0.18, 0.51], [0.18, 0.522], [0, 0.522]], polished, 30)
+    glassVase(T, 0, 0, 0.522, 0.66, 7)
+  }
 
-  // West end: a deep lit niche with a great urn of hydrangeas and olive.
-  const u = c(cy)
-  haloArch(C, u, FACE, { half: 1.32, base: 0.05, spring: 2.05, rise: 1.28, fill: tile, trim: travertine, ring: 0.26, proud: 0.42, sill: false, power: 1.8 })
-  C.solid(u, 0.85, 1.5, 0.9)
-  C.padded(u, 0.85, 0.09, 1.5, 0.9, 0.18, travertine, 0, 0.06)
-  C.lathe(u, 0.85, 0.18, smooth([[0.19, 0], [0.19, 0.05], [0.1, 0.1], [0.08, 0.17], [0.2, 0.24], [0.29, 0.38], [0.31, 0.55], [0.35, 0.62], [0.36, 0.64], [0.3, 0.64], [0.26, 0.55]], 4), glazed, 44)
-  hydrangeas(C, u, 0.9, 0.34, 2.05, 15, { vase: false, tones: creamTones, core: 0.96, full: 1.14 })
-  branches(C, u, 0.8, 0.78, 1.25, false)
-  C.light(u, 1.7, 2.6, 1.2, 3)
-  for (const s of sides) {
-    planter(C, u + s * 2.12, 0.62, 1.42)
-    lantern(C, u + s * 1.2, 1.25, 0, 1.35, true)
-    wallLight(C, u + s * 2.12, 2.2, 0.9)
+  // Beside the shower, a stone ledge for robes and fresh towels.
+  for (const [F, u] of [[A, a(10.72)]]) {
+    ledge(F, u, FACE + 0.3, 2.1, 0.6, 0.45)
+    haloArch(F, u, FACE, { half: 0.42, base: 0.92, spring: 1.85, fill: tile, trim: travertine, ring: 0.08, proud: 0.12, power: 0.8 })
+    glassVase(F, u, FACE + 0.09, 0.92, 0.85, 9)
+    for (const s of sides) robeHook(F, u + s * 0.82)
+    lantern(F, u - 0.82, FACE + 0.33, 0.45, 1)
+    towelStack(F, u + 0.06, FACE + 0.3, 0.45)
+    F_basket(F, u + 0.72, FACE + 0.3, 0.45)
   }
-  // East end: a long stone ledge, three small niches, robes and fresh towels.
-  const v = d(cy)
-  // Tall tiled arches with olive trees stand on either side.
-  for (const y of [15.5, 24.3]) {
-    haloArch(D, d(y), FACE, { half: 0.82, base: 0.05, spring: 2.05, rise: 0.82, fill: tile, trim: travertine, ring: 0.14, proud: 0.12, sill: false, power: 1.1 })
-    planter(D, d(y), 0.62, 1.42)
+  // Tall tiled arches with olive trees stand on either side of the way in.
+  for (const x of [26.7, 2 * cx - 26.7]) {
+    haloArch(B, b(x), FACE, { half: 0.78, base: 0.05, spring: 2.05, rise: 0.78, fill: tile, trim: travertine, ring: 0.14, proud: 0.12, sill: false, power: 1.1 })
+    planter(B, b(x), 0.62, 1.42)
   }
-  ledge(D, v, FACE + 0.3, 5, 0.6, 0.45)
-  for (const [k, s] of [[0, -1.62], [1, 0], [2, 1.62]]) {
-    haloArch(D, v + s, FACE, { half: 0.4, base: 0.92, spring: 1.85, fill: tile, trim: travertine, ring: 0.08, proud: 0.12, power: 0.8 })
-    if (k === 1) glassVase(D, v + s, FACE + 0.09, 0.92, 0.85, 9)
-    else for (const t of sides) votive(D, v + s + t * 0.12, FACE + 0.09, 0.92, 1.4 + t * 0.35)
-  }
-  for (const s of sides) robeHook(D, v + s * 0.81)
-  lantern(D, v - 1.62, FACE + 0.33, 0.45, 1)
-  lantern(D, v + 2.12, FACE + 0.33, 0.45, 1.15)
-  towelStack(D, v - 0.35, FACE + 0.3, 0.45)
-  // Tea is served from the ledge, beside the table.
-  teaService(D, v + 1.2, FACE + 0.31, 0.45)
-  F_basket(D, v - 2.2, FACE + 0.3, 0.45)
-  planter(at(0, 0), 18.1, 14.3, 1.2, 1.2)
 }
-const times5 = [0, 1, 2, 3, 4]
 function F_basket(F, u, v, z) {
   F.lathe(u, v, z, [[0.12, 0], [0.15, 0.02], [0.16, 0.13], [0.15, 0.135], [0.14, 0.03], [0, 0.03]], agedBrass, 28)
   for (const s of sides) towelRoll(F, u + s * 0.055, v, z + 0.04, 0.24, 0.05)
@@ -503,18 +525,19 @@ function F_basket(F, u, v, z) {
 
 // ---- The heat and water rooms ----
 // v runs from the back wall towards the door, u across the room.
-function shell(x, col) {
-  face('west', x - 2.3, 26.68, 30.42, [], col)
-  face('east', x + 2.3, 26.68, 30.42, [], col)
-  face('south', 26.6, x - 2.22, x + 2.22, [[x, 1.82]], col)
-  archedDoors(x, 26.6, 0, 0.91)
-  face('north', 30.5, x - 2.22, x + 2.22, [], col)
-  return at(x, 30.5, pi)
+const BACK = 40.3
+function shell(y, col) {
+  face('south', y - 2.3, E + 0.08, BACK - 0.08, [], col)
+  face('north', y + 2.3, E + 0.08, BACK - 0.08, [], col)
+  face('west', E, y - 2.22, y + 2.22, [[y, 1.82]], col)
+  archedDoors(E, y, -pi / 2, 0.91)
+  face('east', BACK, y - 2.22, y + 2.22, [], col)
+  return at(BACK, y, pi / 2)
 }
 // A pair of arched glass doors in slim bronze, inside a stone arch. One leaf stands open,
 // towards +v. Every way out of the Caldarium has the same pair.
 const doorBronze = material('7b5d40', 3)
-function archedDoors(x, y, turn, half) {
+function archedDoors(x, y, turn, half, both = false) {
   const F = at(x, y, turn),
     rise = Math.min(0.77, half) - 0.012,
     span = half - 0.012
@@ -526,8 +549,10 @@ function archedDoors(x, y, turn, half) {
   F.cord(Array.from({ length: 41 }, (_, i) => { const a = (i / 40) * pi; return [-Math.cos(a) * span, 0, 2.24 + Math.sin(a) * rise] }), 0.019, doorBronze, 10)
   // q runs from the hinge to the meeting stile, along the closed or the opened leaf.
   const w = span - 0.03
-  for (const open of [false, true]) {
-    const P = open ? (q, d = 0) => [span - 0.035 + d, 0.03 + q] : (q, d = 0) => [-span + 0.025 + q, d],
+  for (const second of [false, true]) {
+    const open = second || both,
+      m = second ? 1 : -1
+    const P = open ? (q, d = 0) => [m * (span - 0.035) + d, 0.03 + q] : (q, d = 0) => [-span + 0.025 + q, d],
       top = (q) => h(q + 0.025) - 0.045,
       bar = (list, r) => F.cord(list.map(([q, z]) => [...P(q), z]), r, doorBronze, 8)
     const curve = (a, b, n = 24) => Array.from({ length: n + 1 }, (_, i) => { const q = a + ((b - a) * i) / n; return [q, top(q)] })
@@ -545,8 +570,24 @@ function archedDoors(x, y, turn, half) {
       for (const k of sides) F.cord([[...P(w - 0.05, 0), 1.14 + k * 0.28], [a, b, 1.14 + k * 0.28]], 0.006, brass, 8)
     }
   }
-  F.solid(-half / 2, 0, half, 0.08)
+  if (both) F.solid(0.035 - span, 0.03 + w / 2, 0.06, w)
+  else F.solid(-half / 2, 0, half, 0.08)
   F.solid(span - 0.035, 0.03 + w / 2, 0.06, w)
+}
+// A wide arched window in the same slim aged brass, looking onto the water.
+function viewWindow(F, half) {
+  const span = half - 0.012,
+    rise = Math.min(0.77, half) - 0.012,
+    h = (u) => 2.24 + rise * Math.sqrt(Math.max(0, 1 - (u / span) ** 2)),
+    bays = Math.round((2 * half) / 0.46),
+    bar = (list, r) => F.cord(list, r, agedBrass, 8)
+  F.box(0, 0, SILL - 0.012, 2 * half + 0.1, 0.42, 0.04, travertine)
+  for (const s of sides) bar([[s * span, 0, SILL], [s * span, 0, 2.24]], 0.019)
+  bar(Array.from({ length: 49 }, (_, i) => { const a = (i / 48) * pi; return [-Math.cos(a) * span, 0, 2.24 + Math.sin(a) * rise] }), 0.019)
+  bar([[-span, 0, SILL + 0.03], [span, 0, SILL + 0.03]], 0.019)
+  for (let i = 1; i < bays; i++) { const u = span * ((2 * i) / bays - 1); bar([[u, 0, SILL + 0.03], [u, 0, h(u)]], 0.0085) }
+  for (const z of [1.75, 2.24]) bar([[-span, 0, z], [span, 0, z]], 0.0085)
+  F.sheet(24, 6, (i, j) => { const u = span * (Math.min(1, Math.max(0, i)) * 2 - 1) * 0.999; return [u, 0, SILL + (h(u) - SILL) * j] }, clear, () => [0, 1, 0])
 }
 // Far-infrared emitter: a dark bronze honeycomb with the element glowing behind it,
 // set in a timber frame.
@@ -566,8 +607,8 @@ function sauna(x) {
   const F = shell(x, cedar),
     ceiling = 2.78,
     B = FACE + 0.055
-  F.box(0, 1.72, ceiling + 0.025, 4.28, 3.1, 0.05, cedar)
-  F.box(0, 3.25, 2.95, 4.28, 0.05, 0.4, cedar)
+  F.box(0, 1.99, ceiling + 0.025, 4.28, 3.64, 0.05, cedar)
+  F.box(0, 3.79, 2.95, 4.28, 0.05, 0.4, cedar)
   // Corner posts and a slim timber cornice.
   for (const s of sides) F.box(s * 2.1, FACE + 0.03, ceiling / 2, 0.06, 0.06, ceiling, bench)
   // Two deep benches. Each has a thick front rail, wide slats and an amber line of
@@ -647,11 +688,11 @@ function eucalyptus(F, u, v, z, k = 1) {
 function steam(x) {
   const F = shell(x, travertine)
   // Barrel vault springing from a line of light.
-  F.sheet(30, 14, (i, j) => [Math.cos(i * pi) * 2.12, FACE + 3.56 * j, 2.16 + Math.sin(i * pi) * 1.18], travertine, (i) => [-Math.cos(i * pi), 0, -Math.sin(i * pi)])
+  F.sheet(30, 14, (i, j) => [Math.cos(i * pi) * 2.12, FACE + 4.26 * j, 2.16 + Math.sin(i * pi) * 1.18], travertine, (i) => [-Math.cos(i * pi), 0, -Math.sin(i * pi)])
   for (const s of sides) {
-    F.box(s * 2.07, 1.95, 2.13, 0.09, 3.56, 0.04, travertine)
-    F.box(s * 2.08, 1.95, 2.155, 0.03, 3.5, 0.012, ember)
-    times(3, (i) => F.light(s * 1.9, 0.7 + i * 1.25, 2.32, 0.6, 2.3))
+    F.box(s * 2.07, 2.3, 2.13, 0.09, 4.26, 0.04, travertine)
+    F.box(s * 2.08, 2.3, 2.155, 0.03, 4.2, 0.012, ember)
+    times(4, (i) => F.light(s * 1.9, 0.6 + i * 1.12, 2.32, 0.6, 2.3))
   }
   haloArch(F, 0, FACE, { half: 0.92, base: 0.62, spring: 1.75, rise: 0.92, fill: tile, trim: travertine, ring: 0.1, proud: 0.09, sill: false, power: 1.1 })
   // One rounded stone bench around three sides.
@@ -677,10 +718,18 @@ function steam(x) {
   eucalyptus(F, -1.72, 3.42, 0.8, 1.05)
   F.light(0, 2, 2.5, 0.9, 3)
 }
-function rain(x) {
-  const F = shell(x, travertine)
-  haloArch(F, 0, FACE, { half: 1.28, base: 0.06, spring: 1.98, rise: 1.05, fill: tile, trim: travertine, ring: 0.13, proud: 0.16, sill: false, power: 1.6 })
-  const v = 1.35
+// The rain shower is an open stone alcove off the pool walk.
+function rain() {
+  const [y, X] = [10.5, 38.44],
+    F = at(X, y, pi / 2)
+  const [L, l] = face('south', y - 1.2, E + 0.08, X - 0.08, [], travertine)
+  const [Q, q] = face('north', y + 1.2, E + 0.08, X - 0.08, [], travertine)
+  face('east', X, y - 1.12, y + 1.12, [], travertine)
+  robeHook(L, l(36.59), 1.98)
+  robeHook(Q, q(36.59), 1.98)
+  downlight(at(0, 0), 36.54, y, 1.1)
+  haloArch(F, 0, FACE, { half: 0.8, base: 0.06, spring: 2.05, rise: 0.8, fill: tile, trim: travertine, ring: 0.13, proud: 0.16, sill: false, power: 1.6 })
+  const v = 0.98
   F.lathe(0, v, 2.86, [[0, 0], [0.42, 0], [0.43, 0.01], [0.43, 0.04], [0.06, 0.055], [0.024, 0.09], [0.024, 1]], brass, 48)
   times(60, (i) => {
     const a = i * 2.4,
@@ -700,66 +749,49 @@ function rain(x) {
     F.cord([[s * 0.13, FACE + 0.05, 1.12], [s * 0.13, FACE + 0.12, 1.12]], 0.026, brass, 18)
     F.cord([[s * 0.13, FACE + 0.105, 1.12], [s * 0.13, FACE + 0.105, 1.185]], 0.006, brass, 8)
   }
-  linearDrain(F, 0, 2.05, 1.5)
-  for (const s of sides) wallLight(F, s * 1.82, 2.1)
-  // Ledge with towels and a lantern, a robe, and a jar with an olive tree.
-  const [L, l] = walls.east(x + 2.3)
-  ledge(L, l(28.9), FACE + 0.23, 2, 0.46, 0.46)
-  towelStack(L, l(29.3), FACE + 0.23, 0.46)
-  lantern(L, l(28.4), FACE + 0.23, 0.46, 1.05)
-  robeHook(L, l(29.45), 1.98)
-  haloArch(L, l(28.4), FACE, { half: 0.3, base: 1.24, spring: 1.95, fill: deep, trim: travertine, ring: 0.07, proud: 0.1, power: 0.6 })
-  for (const s of sides) votive(L, l(28.4) + s * 0.09, FACE + 0.08, 1.24, 1.2 + s * 0.25)
-  jarTree(F, 1.7, 2.75, 0.85, 1.15)
-  lantern(F, 1.62, 1.5, 0, 1.2, true)
-  downlight(F, 0, 2.9, 1.1)
+  linearDrain(F, 0, 1.52, 1.5)
 }
-function plunge(x) {
-  const F = shell(x, travertine)
+function plunge(y) {
+  const F = at(40.3, y, pi / 2)
   haloArch(F, 0, FACE, { half: 1.02, base: 0.8, spring: 1.95, rise: 0.92, fill: tile, trim: travertine, ring: 0.12, proud: 0.12, power: 1.4 })
   // The plunge: raised stone sides, and two wide steps.
-  const [w, d, v] = [3.3, 1.95, 1.24]
+  const [w, d, v] = [2.94, 1.95, 1.24]
   F.solid(0, v, w, d)
   F.box(0, v, 0.655, w - 0.3, d - 0.3, 0.034, water, 0)
   for (const s of sides) {
     F.box(0, v + s * (d / 2 - 0.1), 0.32, w, 0.2, 0.64, deep)
     F.box(s * (w / 2 - 0.1), v, 0.32, 0.2, d, 0.64, deep)
-    F.padded(0, v + s * (d / 2 - 0.1), 0.7, w + 0.04, 0.26, 0.09, travertine, 0, 0.12)
-    F.padded(s * (w / 2 - 0.1), v, 0.7, 0.26, d + 0.04, 0.09, travertine, 0, 0.12)
+    F.box(0, v + s * (d / 2 - 0.105), 0.7, w + 0.04, 0.25, 0.088, travertine)
+    F.box(s * (w / 2 - 0.105), v, 0.7, 0.25, d - 0.46, 0.088, travertine)
     F.box(0, v + s * (d / 2 - 0.232), 0.682, w - 0.46, 0.01, 0.014, ember)
     F.box(s * (w / 2 - 0.232), v, 0.682, 0.01, d - 0.46, 0.014, ember)
     times(3, (i) => F.light((i - 1) * 0.95, v + s * 0.6, 0.82, 0.3, 1.2))
   }
-  F.solid(0, 2.47, 1.16, 0.56)
+  const E = 0.8
+  F.solid(E, 2.47, 1.16, 0.56)
   for (const [y, h, e] of [[2.34, 0.42, 0.28], [2.6, 0.21, 0.3]]) {
-    F.box(0, y, h / 2, 1.12, e, h, deep)
-    F.padded(0, y, h - 0.012, 1.16, e + 0.03, 0.045, travertine, 0, 0.1)
-    underglow(F, 0, y + e / 2 + 0.012, h - 0.045, 1.04, { power: 0.22 })
+    F.box(E, y, h / 2, 1.12, e, h, deep)
+    F.padded(E, y, h - 0.012, 1.16, e + 0.03, 0.045, travertine, 0, 0.1)
+    underglow(F, E, y + e / 2 + 0.012, h - 0.045, 1.04, { power: 0.22 })
   }
-  underglow(F, -1.15, v + d / 2 + 0.004, 0.03, 0.9, { power: 0.25 })
-  underglow(F, 1.15, v + d / 2 + 0.004, 0.03, 0.9, { power: 0.25 })
-  // A brass blade of cold water falls from the arch.
+  underglow(F, -0.65, v + d / 2 + 0.004, 0.03, 1.9, { power: 0.35 })
+  // A brass blade of cold water falls from the tiled arch.
   F.box(0, FACE + 0.14, 1.36, 0.72, 0.26, 0.035, brass)
   times(76, (i) => {
     const u = -0.33 + (i * 0.66) / 75
-    F.cord([[u, FACE + 0.26, 1.355], [u, FACE + 0.31, 1.2], [u + vary(-0.004, 0.004), FACE + 0.35, 0.67]], vary(0.0011, 0.0022), stream, 4)
+    F.cord([[u, FACE + 0.26, 1.355], [u, FACE + 0.31, 1.13], [u + vary(-0.004, 0.004), FACE + 0.35, 0.67]], vary(0.0011, 0.0022), stream, 4)
   })
-  times(64, () => F.ball(vary(-0.38, 0.38), FACE + 0.36 + vary(-0.05, 0.08), 0.672, vary(0.008, 0.022), vary(0.008, 0.02), 0.008, stream, 5))
-  lantern(F, -1.42, 0.42, 0.745, 0.95)
-  lantern(F, 1.42, 2.08, 0.745, 0.8)
-  towelStack(F, -1.4, 2.06, 0.745, 0.24)
-  for (const s of sides) wallLight(F, s * 1.68, 2.1)
-  const [L, l] = walls.west(x - 2.3)
-  robeHook(L, l(27.75), 1.98)
-  robeHook(L, l(28.25), 1.98)
-  jarTree(F, 1.76, 2.95, 0.8, 1.05)
-  downlight(F, 0, 2.7, 1.1)
+  times(26, () => F.ball(vary(-0.36, 0.36), FACE + 0.36 + vary(-0.05, 0.07), 0.675, 0.05, 0.04, 0.012, foam, 5))
+  lantern(F, -1.26, 0.42, 0.745, 0.95)
+  lantern(F, 1.26, 0.42, 0.745, 0.8)
+  towelStack(F, -1.24, 2.06, 0.745, 0.24)
+  for (const s of sides) wallLight(F, s * 1.36, 2.1)
 }
 // Flake ice falls from a chute into a drained stone basin. Guests come straight from
 // the heat, take a handful, smooth it over arms and legs, and move on within a minute,
 // so there is room to stand, a drain underfoot and somewhere to hang a robe.
-function iceRoom(x) {
-  const F = shell(x, travertine),
+function iceFountain() {
+  const F = at(36.98, 26.65),
     v = 0.98,
     frost = material('f4f9f9', 43)
   // One piece of crushed ice: a small block with every corner knocked out of true.
@@ -781,7 +813,7 @@ function iceRoom(x) {
       F.sheet(1, 1, (i, j) => [0, 1, 2].map((k) => (p[k] * (1 - i) + q[k] * i) * (1 - j) + (r[k] * (1 - i) + t[k] * i) * j), frost, () => out)
     }
   }
-  haloArch(F, 0, FACE, { half: 1.12, base: 0.06, spring: 2, rise: 0.98, fill: tile, trim: travertine, ring: 0.13, proud: 0.16, sill: false, power: 1.7 })
+  haloArch(F, 0, FACE, { half: 0.94, base: 0.06, spring: 2, rise: 0.94, fill: tile, trim: travertine, ring: 0.13, proud: 0.16, sill: false, power: 1.7 })
   // Basin: a broad limestone bowl on a turned pedestal, with a line of cool light under the rim.
   F.solid(0, v, 1.24, 1.24)
   F.lathe(0, v, 0, smooth([[0.4, 0], [0.4, 0.05], [0.33, 0.1], [0.3, 0.3], [0.33, 0.46], [0.5, 0.6], [0.6, 0.74], [0.62, 0.84], [0.62, 0.88]], 5), travertine, 72)
@@ -846,28 +878,39 @@ function iceRoom(x) {
     const a = (i / 72) * 2 * pi
     F.box(Math.cos(a) * 0.77, v + Math.sin(a) * 0.77, 0.0095, 0.04, 0.012, 0.003, iron, a)
   })
-  // A short ledge with bowls and towels on one side, robes on the other.
-  const [K, k] = walls.west(x - 2.3),
-    [E, e] = walls.east(x + 2.3)
-  ledge(K, k(28.9), FACE + 0.2, 1.5, 0.4, 0.86)
-  times(4, (i) => K.lathe(k(28.9) - 0.42, FACE + 0.2, 0.86 + i * 0.022, [[0.04, 0], [0.075, 0.03], [0.09, 0.06], [0.086, 0.06], [0.07, 0.032], [0, 0.012]], polished, 28))
-  towelStack(K, k(28.9) + 0.36, FACE + 0.2, 0.86)
-  haloArch(K, k(28.9), FACE, { half: 0.4, base: 1.2, spring: 1.95, fill: deep, trim: travertine, ring: 0.08, proud: 0.1, power: 0.7 })
-  glassVase(K, k(28.9), FACE + 0.1, 1.2, 0.62, 7)
-  for (const y of [28.55, 29.25]) robeHook(E, e(y), 1.98)
-  // The planter and lantern are the same warm brass as the scoop and bowls.
-  jarTree(F, -1.72, 0.62, 0.8, 1.05, polished)
-  lantern(F, 1.7, 0.6, 0, 1.2, true)
+  wallLight(F, 1.4, 2.1)
+  lantern(F, 1.42, 0.42, 0, 1.2, true)
   // A soft light in front of it, so the carved stone reads.
-  F.light(1.35, 1.35, 1.15, 0.5, 1.5)
-  for (const s of sides) wallLight(F, s * 1.72, 2.1)
-  downlight(F, 0, 2.6, 1.3)
+  F.light(1.07, 1.17, 1.15, 0.5, 1.5)
+}
+// The ice and the plunge share one small bay, open to the pool through an arch. Guests stay a
+// minute at most.
+function coldBay() {
+  const col = travertine,
+    [S, N] = [26.65, 29.95],
+    G = at(0, 0)
+  face('south', S, E + 0.08, 40.22, [], col)
+  const [B, b] = face('north', N, E + 0.08, 40.22, [], col)
+  face('west', E, S + 0.08, N - 0.08, [[28.3, 2.1]], col)
+  face('east', 40.3, S + 0.08, N - 0.08, [], col)
+  // Robes, fresh towels and a lantern on a stone ledge, below a lit arch of green tile.
+  const u = b(36.75)
+  ledge(B, u, FACE + 0.26, 1.5, 0.52, 0.45)
+  haloArch(B, u, FACE, { half: 0.42, base: 0.92, spring: 1.85, fill: tile, trim: travertine, ring: 0.08, proud: 0.12, power: 0.8 })
+  glassVase(B, u, FACE + 0.09, 0.92, 0.85, 9)
+  towelStack(B, u + 0.2, FACE + 0.26, 0.45)
+  lantern(B, u - 0.5, FACE + 0.28, 0.45, 0.9)
+  for (const s of sides) robeHook(B, u + s * 0.86)
+  iceFountain()
+  plunge(28.3)
+  downlight(G, 36.4, 28.95, 1)
+  downlight(G, 37.6, 28.45, 1.1)
+  downlight(G, 39, 28.3, 1)
 }
 export function springs() {
   caldarium()
-  sauna(19.6)
-  steam(24.2)
-  rain(28.8)
-  plunge(33.4)
-  iceRoom(38)
+  sauna(23.7)
+  steam(19.1)
+  rain()
+  coldBay()
 }

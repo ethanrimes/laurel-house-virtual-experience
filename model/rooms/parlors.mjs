@@ -5,7 +5,8 @@ import { archWindow } from '../building/windows.mjs'
 import { at, here, times, sides, vary, smooth, plate, hydrangeas, gardenRoses, branches, books, candle, folded, flacon, dinnerware, tray } from './boutique.mjs'
 import { glassVase, cushion, cafeChair, teacup, teapot, scone, gardenArch } from './bistro.mjs'
 import { haloArch, cove, pictureLight } from '../building/layers.mjs'
-import { curtain, cloth, across, lining, front, tap, archMirror, drumSconce, grandSconce, grandPull, votive, picture, woodTray, downlight } from './suites.mjs'
+import { SILL } from './springs.mjs'
+import { curtain, cloth, across, lining, front, tap, archMirror, drumSconce, grandSconce, grandPull, sideTable, votive, picture, woodTray, downlight } from './suites.mjs'
 
 // The Nail Salon, the Library and the Salon, dressed from their design images:
 // olive panelling, linen and olive velvet, stone fireplaces, brass and hydrangeas.
@@ -251,7 +252,7 @@ function slopeChair(x, y, turn, col = linen, accent = material('a3937f', 6), { w
   const F = at(x, y, turn),
     P = lift(x, y, turn)
   F.solid(0, 0, w + 0.04, 0.86)
-  for (const s of sides) for (const t of sides) F.lathe(s * (w / 2 - 0.08), t * 0.33, 0, [[0.013, 0], [0.026, 0.2]], espresso, 10)
+  for (const s of sides) for (const t of sides) F.lathe(s * (w / 2 - 0.08), t * 0.33, 0, [[0.013, 0], [0.026, 0.2]], oak, 10)
   cloth(F, 0, 0.02, w - 0.11, 0.74, 0.17, 0.34, col, { r: 0.15, edge: 0.02 })
   // The shell runs from one arm, round the back, to the other.
   const [half, front_, back, r] = [w / 2 - 0.05, 0.39, -0.33, 0.17],
@@ -1391,84 +1392,123 @@ function portrait(F, u, z = 2.06, w = 0.62, h = 0.98, lamp = false) {
   if (lamp) pictureLight(F, u, FACE + 0.05, z + h / 2 + 0.09, Math.min(0.5, w * 0.62))
   F.light(u, FACE + 0.6, z + 0.4, 0.4, 1.8)
 }
+// Panelled wall with wide arched windows onto the water, which are drawn in springs.mjs. The
+// wainscot and chair rail run on beneath the glass.
+function cladView(side, fixed, from, to, windows, col) {
+  const [F, q] = walls[side](fixed)
+  const run = (a, b, lining) => panelled(F, q(a), q(b), FACE, col, { own: true, lining })
+  cover(F, q(from), q(to))
+  let last = from
+  for (const [c, w] of windows) {
+    const R = w / 2 + 0.215,
+      rise = Math.min(0.77, w / 2) + 0.215
+    run(last, c - R, TOP)
+    feature(F, 'gap', q(c), FACE, 2 * R, SILL - 0.05, 3.2)
+    run(c - R, c + R, SILL)
+    // Under a papered window the white wainscot carries on up to the sill.
+    if (col === softDamask) F.sheet(Math.ceil((2 * R) / 0.08), 3, (i, j) => [q(c) + (i - 0.5) * 2 * R, FACE + 0.012, 0.98 + (SILL - 1.02) * j], whiteTrim, () => [0, 1, 0])
+    F.sheet(40, 3, (i, j) => {
+      const a = pi * Math.min(1, Math.max(0, i)),
+        z = 2.24 + rise * Math.sin(a)
+      return [q(c) + R * Math.cos(a), FACE, z + (TOP - z) * j]
+    }, col, () => [0, 1, 0])
+    F.box(q(c), FACE + 0.03, SILL - 0.02, 2 * R + 0.06, 0.1, 0.04, marble)
+    last = c + R
+  }
+  run(last, to, TOP)
+  crown(F, q(from), q(to), FACE, col, { own: true })
+  return [F, q]
+}
+// Garden roses and eucalyptus in clear glass, or in a stone jar.
+function posy(F, u, v, z, k = 1) {
+  glassVase(F, u, v, z, 0.55 * k, 3, { bare: true })
+  gardenRoses(F, u, v, z + 0.14 * k, 0.13 * k, { blooms: 6, buds: 4 })
+}
 function nailSalon() {
-  const [W, E, S, N] = [17.3, 36.95, 30.5, 33.9],
-    M = 30.3
-  // Wallpaper above white wainscot, as in the Ritual Suites.
-  const col = softDamask
-  const [F] = clad('south', S, W + 0.08, E - 0.08, [], col)
-  const [G, g] = clad('north', N, W + 0.08, E - 0.08, [[28.8, 1.65]], col)
-  clad('west', W, S + 0.08, N - 0.08, [[32.2, 1.5]], col)
-  const [B, b] = clad('east', E, S + 0.08, N - 0.08, [], col)
-  // A landscape closes the view at the far end.
-  portrait(B, b(32.2), 2.2, 0.92, 1.28)
-  for (const s of sides) grandSconce(B, b(32.2) + s * 0.9, FACE, 1.92, 1)
-  // A wide cased opening makes two sitting rooms out of one long one.
-  const [lo, hi] = [S + 0.92, S + 3.06]
-  for (const [p, q] of [[S + 0.08, lo], [hi, N - 0.08]]) {
-    const X = at(M, (p + q) / 2)
-    X.box(0, 0, 1.45, 0.2, q - p, 2.9, col)
-    X.box(0, 0, 0.5, 0.212, q - p, 0.96, whiteTrim)
-    X.box(0, 0, 0.98, 0.25, q - p, 0.05, whiteTrim)
-    X.solid(0, 0, 0.2, q - p)
-  }
-  at(M, S + 1.7).box(0, 0, 3.4, 0.2, 3.24, 1, col)
-  for (const s of sides) {
-    const X = at(M, 0, (s * pi) / 2),
-      k = (y) => s * y
-    for (const y of [lo - 0.07, hi + 0.07]) X.box(k(y), 0.115, 1.45, 0.14, 0.04, 2.9, whiteTrim)
-    X.box(k((lo + hi) / 2), 0.115, 2.98, hi - lo + 0.28, 0.04, 0.16, whiteTrim)
-    X.box(k((lo + hi) / 2), 0.125, 3.08, hi - lo + 0.36, 0.07, 0.05, whiteTrim)
-    crown(X, k(S + 0.08), k(N - 0.08), 0.1, col, { own: true })
-  }
-  at(M, (lo + hi) / 2).box(0, 0, 2.89, 0.24, hi - lo, 0.03, whiteTrim)
-  for (const y of [lo + 0.01, hi - 0.01]) at(M, y).box(0, 0, 1.45, 0.24, 0.03, 2.9, whiteTrim)
+  const [W, E, S, N] = [17.3, 24.24, 23.2, 33.9],
+    mid = (W + E) / 2,
+    // Wallpaper above white wainscot, as in the Ritual Suites.
+    col = softDamask,
+    O = at(0, 0)
+  // Two windows look onto the pool. The pedicure chairs face them across the room.
+  const windows = [[28.3, 2.6], [32.07, 1.9]]
+  const [F, f] = cladView('east', E, S + 0.08, N - 0.08, windows, col)
+  const [G, g] = clad('west', W, S + 0.08, N - 0.08, [[24.5, 1.5]], col)
+  const [A] = clad('south', S, W + 0.08, E - 0.08, [], col)
+  const [B, b] = clad('north', N, W + 0.08, E - 0.08, [], col)
   // Six matching stations, evenly spaced. Each has a cream armchair and a white basin on an oak step.
+  const station = (i) => 26.24 + i * 1.378
   times(6, (i) => {
-    const x = 19.3 + i * 1.9
-    oakStep(F, x)
-    loungeChair(x, S + 0.68, 0, i % 2 ? 1 : -1, creamLinen, STEP.high)
-    basin(F, x, STEP.front + 0.03)
-    F.light(x, 1.5, 1.15, 0.5, 1.6)
-    F.light(x, 2.5, 0.75, 0.3, 1.3)
-    if (i) perch(F, x - 0.95, 0.66, i % 2 === 1)
+    const y = station(i)
+    oakStep(G, g(y))
+    loungeChair(W + 0.68, y, -pi / 2, i % 2 ? 1 : -1, creamLinen, STEP.high)
+    basin(G, g(y), STEP.front + 0.03)
+    G.light(g(y), 1.5, 1.15, 0.5, 1.6)
+    G.light(g(y), 2.5, 0.75, 0.3, 1.3)
   })
-  // One landscape in three panels fills two thirds of the wall above them, between two sconces.
-  for (const i of [-1, 0, 1]) portrait(F, 24.05 + i * 2.86, 2.12, 2.7, 1.3, true)
-  for (const s of sides) grandSconce(F, 24.05 + s * 4.98, FACE, 1.92, 1.1)
-  oliveTree(F, 17.86, 0.6, 1)
-  // Built-in shelves face the chairs, as in the image.
-  shelving(G, g(22), 2.6, 2, salonShelf, { col: nailSage, depth: 0.28, lit: true, rows: 4 })
-  for (const x of [19.35, 25.2]) picture(G, g(x), FACE + 0.03, 2.2, 0.8, 1.16)
-  for (const x of [18.45, 20.25, 24.1, 26.3]) grandSconce(G, g(x), FACE, 1.92, 1)
-  // One rug carries every chair and step, with an even border of oak floor around it.
-  wovenRug(F, 17.8, 29.85, () => 0.36, 2.96)
-  for (const x of [20.25, 24.05, 27.85]) drum(at(0, 0), x, S + 1.85, 2.62, 0.5, 0.32, 6.4)
-  // Four manicure tables in the second room, end on to the walk.
-  const [L0, R0] = [M + 0.12, E - 0.08],
-    mid = (L0 + R0) / 2
-  const table = (i) => mid - 0.1 + (i - 1.5) * 1.55
+  // One landscape in three panels fills two thirds of the wall above them, between two pairs of sconces.
+  for (const i of [-1, 0, 1]) portrait(G, g(29.685 + i * 1.92), 2.1, 1.78, 1.24, true)
+  for (const s of sides) grandSconce(G, g(29.685 + s * 3.5), FACE, 1.92, 1)
+  // One rug carries every chair, step and table, with an even border of oak floor around it.
+  wovenRug(G, g(N - 0.42), g(S + 0.52), () => 0.36, E - W - 0.42)
+  // Four manicure tables beneath the glass, end on to the view.
   times(4, (i) => {
-    const x = table(i)
-    manicureTable(x, S + 1.2, pi / 2, i % 2 === 0)
-    barrel(x + 0.5, S + 1.16, pi / 2, creamLinen, chairOak)
-    stool(x - 0.44, S + 1.16)
+    const y = 26.75 + i * 1.78
+    manicureTable(E - 1.02, y, 0, false)
+    if (i % 2 === 0) posy(O, E - 1.42, y - 0.1, 0.76, 0.8)
+    // Each guest faces the table, across from the technician.
+    barrel(E - 0.98, y - 0.5, 0, creamLinen, chairOak)
+    stool(E - 0.98, y + 0.44)
   })
-  for (const s of sides) shelving(F, mid + s * 2.3, 1.75, 2, salonShelf, { col: nailSage, depth: 0.3, lit: true })
-  haloArch(F, mid, FACE + 0.04, { half: 0.6, base: 1.08, spring: 2.2, rise: 0.6, fill: mirror, trim: whiteTrim, power: 1.2 })
-  glassVase(F, mid, FACE + 0.14, 1.08, 0.72, 8)
-  for (const s of sides) {
-    votive(F, mid + s * 0.42, FACE + 0.13, 1.08, 1.2)
-    grandSconce(F, mid + s * 1.02, FACE, 1.92, 1.1)
+  // Two armchairs for guests who are waiting, by the shelves of polishes and towels.
+  for (const y of [24.12, 25.28]) barrel(E - 0.72, y, pi / 2, creamLinen, chairOak)
+  perch(F, f(24.7), 0.6, true)
+  shelving(A, mid + 0.35, 2.6, 2, salonShelf, { col: nailSage, depth: 0.3, lit: true, rows: 4 })
+  for (const s of sides) grandSconce(A, mid + 0.35 + s * 1.68, FACE, 1.92, 1)
+  portrait(B, b(mid + 0.15), 2.1, 0.8, 1.16)
+  for (const s of sides) grandSconce(B, b(mid + 0.15) + s * 0.72, FACE, 1.92, 0.9)
+  oliveTree(O, mid + 0.15, N - 0.55, 0.9)
+  for (const y of [24.6, 26.8, 29, 31.2, 33]) downlight(O, mid + 0.1, y, 0.4)
+  // Neutral light keeps the greens soft and true.
+  for (const y of [26.4, 31]) {
+    drum(O, mid + 0.1, y, 2.72, 0.42, 0.28, 0.6)
+    O.light(mid + 0.1, y, 2.62, 4.6, 6.4, 1)
   }
-  wovenRug(F, L0 + 0.3, R0 - 0.36, () => 0.36, 2.96)
-  // The same narrow picture across from every manicure table.
-  times(4, (i) => portrait(G, g(table(i))))
-  times(3, (i) => grandSconce(G, g(table(i + 0.5)), FACE, 1.92, 1))
-  for (const x of [mid - 1.6, mid + 1.6]) drum(at(0, 0), x, S + 1.7, 2.62, 0.5, 0.32, 6.4)
-  cove(G, g(M) + 0.3, g(W) - 0.3, FACE, col, { z: 3.37 })
-  cove(F, W + 0.3, M - 0.3, FACE, col, { z: 3.37 })
-  cove(G, g(E) + 0.3, g(M) - 0.3, FACE, col, { z: 3.37 })
+  cove(G, g(N) + 0.3, g(S) - 0.3, FACE, whiteTrim, { z: 3.37 })
+  cove(A, W + 0.3, E - 0.3, FACE, whiteTrim, { z: 3.37 })
+}
+// A hushed sitting room beside the pool, for tea and rest between the heat and the water.
+function quietLounge() {
+  const [W, E, S, N] = [35.7, 40.3, 11.94, 16.54],
+    col = sagePaint,
+    O = at(0, 0),
+    [x0, y0] = [37.9, 14.24],
+    // Walnut-toned cabinets like the treatment suites', and camel leather for the chairs.
+    wood = material('a58d72', 2)
+  clad('west', W, S + 0.08, N - 0.08, [[14.5, 1.9]], col)
+  const [D, d] = clad('east', E, S + 0.08, N - 0.08, [], col)
+  const [A] = clad('south', S, W + 0.08, E - 0.08, [], col)
+  const [B, b] = clad('north', N, W + 0.08, E - 0.08, [], col)
+  // Books take the place of the nail polishes on these shelves.
+  const quiet = (F, c, w, v, z, h, b, r) => (b === 0 && r === 1 ? times(2, (i) => books(F, c + (i - 0.5) * w * 0.5, v, z, 3 - i, { w: w * 0.36, cols: [covers[8], covers[4], covers[1]], print: brass })) : salonShelf(F, c, w, v, z, h, b, r))
+  shelving(D, d(y0), 2.6, 2, quiet, { col: wood, depth: 0.3, lit: true, rows: 4 })
+  for (const s of sides) grandSconce(D, d(y0) + s * 1.68, FACE, 1.92, 1)
+  for (const [F, u] of [[A, x0], [B, b(x0)]]) {
+    portrait(F, u, 2.1, 0.8, 1.16)
+    for (const s of sides) grandSconce(F, u + s * 0.72, FACE, 1.92, 0.9)
+    cove(F, u - 1.8, u + 1.8, FACE, col, { z: 3.37 })
+  }
+  carpet(O, x0, y0, 3.3, 3.7, wool)
+  O.solid(x0, y0, 0.86, 0.86)
+  O.lathe(x0, y0, 0, [[0.3, 0], [0.3, 0.03], [0.24, 0.05], [0.24, 0.38], [0.3, 0.4]], oak, 48)
+  O.lathe(x0, y0, 0.4, [[0.47, 0], [0.48, 0.008], [0.48, 0.032], [0.47, 0.04], [0, 0.04]], marble, 60)
+  O.lathe(x0, y0, 0.44, [[0.04, 0], ...smooth([[0.05, 0.01], [0.1, 0.06], [0.105, 0.12], [0.06, 0.175], [0.066, 0.19]], 4), [0.05, 0.188], [0, 0.17]], travertine, 30)
+  gardenRoses(O, x0, y0, 0.625, 0.22, { blooms: 12, buds: 8 })
+  books(O, x0 + 0.24, y0 - 0.2, 0.44, 2, { w: 0.26, cols: [covers[4], covers[1]], print: brass })
+  for (const s of sides) for (const t of sides) slopeChair(x0 + t * 0.52, y0 + s * 1.3, s > 0 ? pi : 0, camelLeather, paperCloth)
+  for (const y of [S + 0.62, N - 0.62]) oliveTree(O, E - 0.75, y, 1)
+  drum(O, x0, y0, 2.62, 0.5, 0.32, 5.4)
+  for (const y of [12.9, 15.6]) downlight(O, 36.5, y, 0.9)
 }
 // The technician's round stool, in the same bouclé.
 function stool(x, y) {
@@ -2431,7 +2471,8 @@ function pocketDoors() {
 export { gameChair, chandelier, shelving, clad, drum, carpet, oliveTree, barrel, clubChair, cageLantern, jar, ivy, olive, joinery, ivoryWall, FACE }
 
 export function parlors({ art }) {
-  nailSalon(art)
+  nailSalon()
+  quietLounge()
   library()
   salon()
 }

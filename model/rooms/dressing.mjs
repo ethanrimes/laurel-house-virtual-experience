@@ -1,5 +1,5 @@
-import { material, shade, box } from '../building/mesh.mjs'
-import { at, times, sides, vary, smooth, hydrangeas, branches, folded, robe, flacon } from './boutique.mjs'
+import { material, shade, box, pi } from '../building/mesh.mjs'
+import { at, moved, times, sides, vary, smooth, hydrangeas, branches, folded, robe, flacon } from './boutique.mjs'
 import { glassVase } from './bistro.mjs'
 import { counter, front, archMirror, drumSconce, gardenWindow, curtain, votive, picture, downlight } from './suites.mjs'
 import { clad, drum, oliveTree, cageLantern, jar, barrel, FACE } from './parlors.mjs'
@@ -75,6 +75,60 @@ export function lockers(F, a, n, w = 0.55) {
   F.box(mid, 0.56, 2.688, n * w - 0.1, 0.03, 0.012, glow)
   times(Math.round((n * w) / 1.1), (i, m = Math.round((n * w) / 1.1)) => F.light(a + ((i + 0.5) * n * w) / m, 0.5, 2.86, 0.5, 1.9))
 }
+// Club lockers in two tiers, each 30 cm wide, with a brass number plate and pull on every door.
+const CLUB = 0.305
+function clubLockers(F, a, n, { back = FACE, deep = 0.46, tall = 2.42 } = {}) {
+  const f = back + deep,
+    wide = n * CLUB,
+    mid = a + wide / 2,
+    high = (tall - 0.12) / 2
+  F.solid(mid, (back + f) / 2, wide, deep)
+  F.box(mid, (back + f) / 2, (0.12 + tall) / 2, wide, deep, tall - 0.12, green)
+  F.box(mid, (back + f - 0.04) / 2, 0.06, wide, deep - 0.04, 0.12, shade(green, 0.7))
+  times(n, (i) => {
+    const u = a + (i + 0.5) * CLUB
+    times(2, (j) => {
+      const z = 0.12 + (j + 0.5) * high
+      front(F, u, z, CLUB - 0.004, high - 0.006, f, green, { pull: '' })
+      F.box(u, f + 0.026, z + high / 2 - 0.03, 0.075, 0.006, 0.034, brass)
+      const x = u + CLUB / 2 - 0.03
+      F.cord([[x, f + 0.02, z - 0.07], [x, f + 0.045, z - 0.06], [x, f + 0.045, z + 0.06], [x, f + 0.02, z + 0.07]], 0.0055, brass, 6)
+    })
+  })
+  underglow(F, mid, f - 0.035, 0.112, wide - 0.1, { power: 0.2 })
+  const m = Math.round(wide / 1.1)
+  times(m, (i) => F.light(a + ((i + 0.5) * wide) / m, f + 0.35, 2.7, 0.5, 1.9))
+}
+// The locker wall, with a crown along its top and light above it.
+function lockerWall(F, a, n) {
+  const wide = n * CLUB,
+    mid = a + wide / 2,
+    f = FACE + 0.46
+  clubLockers(F, a, n)
+  for (const [z, d, h] of [[2.45, 0.02, 0.06], [2.5, 0.045, 0.04], [2.54, 0.075, 0.04]]) F.box(mid, (FACE + f + d) / 2, z, wide + 2 * d * 0.4, f + d - FACE, h, shade(green, 1.03))
+  F.box(mid, f - 0.06, 2.568, wide - 0.1, 0.03, 0.012, glow)
+}
+// Two rows stand back to back down the middle, low enough to see across, under an oak top.
+function lockerIsland(x, y, n) {
+  const wide = n * CLUB,
+    tall = 1.86,
+    O = at(x, y, pi / 2)
+  for (const s of sides) clubLockers(at(x, y, (s * pi) / 2), -wide / 2, n, { back: 0, tall })
+  for (const s of sides) {
+    const X = at(...O.spot((s * wide) / 2, 0), s > 0 ? pi : 0)
+    X.box(0, 0.012, tall / 2, 0.96, 0.024, tall, green)
+    for (const [z, h] of [[0.42, 0.56], [1.29, 1.08]]) front(X, 0, z, 0.9, h, 0.024, green, { pull: '' })
+  }
+  O.box(0, 0, tall + 0.015, wide + 0.07, 1.0, 0.03, shade(green, 1.03))
+  O.box(0, 0, tall + 0.05, wide + 0.11, 1.04, 0.04, oakFlat)
+  const top = tall + 0.07
+  glassVase(O, 0, 0, top, 0.8, 9)
+  for (const s of sides) {
+    folded(O, s * wide * 0.2, 0, top, 4, { w: 0.42, d: 0.32, cols: [sheet, linen, sheet] })
+    folded(O, s * wide * 0.4, 0, top, 3, { w: 0.42, d: 0.32, cols: [linen, sheet] })
+    votive(O, s * wide * 0.3, 0, top, 1.1)
+  }
+}
 // An oak bay between the lockers: robes on a rail, towels above, a cushioned seat.
 function robeBay(F, u, w) {
   const f = 0.6
@@ -110,43 +164,42 @@ function vanity(F, u, w) {
     votive(F, u + s * 0.6, v0 + 0.3, 0.897, 1.1)
   }
 }
-function bench(x, y, w = 2.5) {
-  const F = at(x, y)
-  F.solid(0, 0, w, 0.58)
-  F.padded(0, 0, 0.44, w, 0.58, 0.16, velvet, 0, 0.12)
-  F.box(0, 0, 0.335, w - 0.06, 0.52, 0.06, oakFlat)
-  for (const s of sides) for (const t of sides) F.cord([[s * (w / 2 - 0.12), t * 0.2, 0.32], [s * (w / 2 - 0.09), t * 0.22, 0]], 0.028, oakFlat, 10, 0.65)
-  for (const s of sides) F.cord([[s * (w / 2 - 0.1), -0.21, 0.13], [s * (w / 2 - 0.1), 0.21, 0.13]], 0.012, oakFlat, 8)
-  folded(F, -w * 0.33, 0, 0.518, 3, { w: 0.42, d: 0.32, cols: [sheet, linen, sheet] })
+function bench(x, y, w = 2.5, turn = 0, d = 0.58) {
+  const F = at(x, y, turn)
+  F.solid(0, 0, w, d)
+  F.padded(0, 0, 0.44, w, d, 0.16, velvet, 0, 0.12)
+  F.box(0, 0, 0.335, w - 0.06, d - 0.06, 0.06, oakFlat)
+  for (const s of sides) for (const t of sides) F.cord([[s * (w / 2 - 0.12), t * (d / 2 - 0.09), 0.32], [s * (w / 2 - 0.09), t * (d / 2 - 0.07), 0]], 0.028, oakFlat, 10, 0.65)
+  for (const s of sides) F.cord([[s * (w / 2 - 0.1), 0.08 - d / 2, 0.13], [s * (w / 2 - 0.1), d / 2 - 0.08, 0.13]], 0.012, oakFlat, 8)
+  folded(F, -w * 0.33, 0, 0.518, 3, { w: 0.42, d: Math.min(0.32, d - 0.1), cols: [sheet, linen, sheet] })
 }
 function dressingSuite() {
-  const [W, E, S, N] = [17.3, 40.3, 8.9, 13.2]
-  const [A] = clad('south', S, W + 0.08, E - 0.08, [[22, 1.5]], cream)
-  const [B, b] = clad('north', N, W + 0.08, E - 0.08, [[19, 1.5], [38.4, 1.5]], cream)
-  clad('west', W, S + 0.08, N - 0.08, [[11, 1.5]], cream)
-  const [D, d] = clad('east', E, S + 0.08, N - 0.08, [], cream)
-  times(4, (i) => shower(A, 17.93 + i * 0.95, 0.95))
-  lockers(A, 23.1, 8)
-  robeBay(A, 28.15, 1.3)
-  lockers(A, 28.8, 8)
-  robeBay(A, 33.85, 1.3)
-  cabins(A, 34.56, [1.05, 1.05, 1.05, 1.7])
-  for (const x of [22.05, 28.7, 35.35]) vanity(B, b(x), 3.3)
-  // Full-length mirrors in lit arches between the vanities.
-  for (const x of [25.37, 32.02]) {
-    haloArch(B, b(x), FACE + 0.03, { half: 0.66, base: 0.14, spring: 2.1, rise: 0.66, fill: mirror, trim, ring: 0.1, proud: 0.09, power: 0.7 })
-    for (const s of sides) drumSconce(B, b(x) + s * 1.02, FACE + 0.03, 1.85)
-    oliveTree(at(0, 0), x + 1.22, 12.6, 1.2)
+  const [W, E, S, N] = [17.3, 24.24, 8.9, 23.2]
+  const [A, a] = clad('west', W, S + 0.08, N - 0.08, [[11, 1.5]], cream)
+  const [B, b] = clad('east', E, S + 0.08, N - 0.08, [[19.1, 1.9]], cream)
+  const [C, c] = clad('north', N, W + 0.08, E - 0.08, [], cream)
+  const [D] = clad('south', S, W + 0.08, E - 0.08, [[22, 1.5]], cream)
+  // A hundred lockers: sixteen columns along one wall, and seventeen on each side of an island.
+  // The frame on that wall runs against y.
+  lockerWall(A, a(17.08), 16)
+  lockerIsland(20.72, 14.64, 17)
+  // Four private toilet rooms, the largest with grab bars.
+  cabins(A, a(23.08), [1.05, 1.05, 1.05, 1.7])
+  // Showers across the far end, and vanities with full-length mirrors facing the lockers.
+  times(4, (i) => shower(C, c(22.17) + (i - 1.5) * 0.95, 0.95))
+  for (const y of [10.9, 16.05]) vanity(B, b(y), 3.3)
+  vanity(D, 19.2, 3.1)
+  // Robes on a rail, by the door to the pool.
+  robeBay(B, b(21), 1.3)
+  for (const y of [13.45]) {
+    haloArch(B, b(y), FACE + 0.03, { half: 0.62, base: 0.14, spring: 2.1, rise: 0.62, fill: mirror, trim, ring: 0.1, proud: 0.09, power: 0.7 })
+    for (const s of sides) drumSconce(B, b(y) + s * 0.94, FACE + 0.03, 1.85)
   }
-  for (const x of [25.3, 30.85, 36.4]) {
-    if (x < 36) bench(x, 10.95)
-    drum(at(0, 0), x, 10.95, 3, 0.5, 0.25, 2.3)
-  }
-  cove(B, b(37.4), b(20), FACE, cream, { z: 3.37, power: 0.42 })
-  cove(D, d(S) + 0.3, d(N) - 0.3, FACE, cream, { z: 3.37, power: 0.42 })
-  picture(D, d(11.05), FACE + 0.03, 2, 0.9, 1.2)
-  for (const s of sides) drumSconce(D, d(11.05) + s * 0.9, FACE, 1.85)
-  drumSconce(at(0, S), 22.93, FACE, 1.85)
+  for (const y of [13.2, 16.05]) bench(19.07, y, 1.9, pi / 2, 0.42)
+  bench(20.75, 19.75, 1.8, pi / 2)
+  for (const y of [10.4, 13.2, 16.05, 19.9]) drum(at(0, 0), 20.6, y, 3, 0.5, 0.25, 2.3)
+  cove(B, b(9.4), b(21.6), FACE, cream, { z: 3.37, power: 0.42 })
+  oliveTree(at(0, 0), 17.9, 9.55, 1.2)
 }
 
 // ---- Connecting galleries ----
@@ -157,14 +210,14 @@ function pair(F, u) {
 function spaGallery() {
   const [W, E, S, N] = [15.4, 17.3, 8.9, 33.9]
   const [A, a] = clad('west', W, S + 0.08, N - 0.08, [[12, 1.5], [17.9, 1.5], [21, 1.5], [28.1, 1.5]], taupe)
-  const [B, b] = clad('east', E, S + 0.08, N - 0.08, [[11, 1.5], [16.2, 1.9], [24, 1.9], [32.2, 1.5]], taupe)
+  const [B, b] = clad('east', E, S + 0.08, N - 0.08, [[11, 1.5], [24.5, 1.5]], taupe)
   largeArt(A, a(14.95), FACE + 0.002)
   // Two pictures share the lamp between them.
   largeArt(A, a(23.2), FACE + 0.002, { reach: 1.0, lamps: [1] })
   hallSconce(A, a(24.5), FACE + 0.002, 1.86, 0.7, true)
   largeArt(A, a(25.8), FACE + 0.002, { lamps: [-1] })
   hallSconce(A, a(32.4), FACE + 0.002, 1.86, 0.7, true)
-  largeArt(B, b(19.2), FACE + 0.002)
+  for (const y of [14.95, 18.6, 21.9]) largeArt(B, b(y), FACE + 0.002)
   largeArt(B, b(29.3), FACE + 0.002)
   for (let y = 10.2; y < 33; y += 2.4) downlight(at(0, 0), 16.35, y, 1.5)
   runner(at(0, 0), 16.35, 21.4, 1.1, 24.2)

@@ -203,6 +203,8 @@ export function cabins(F, a, widths) {
   F.box((a + b) / 2, back + 0.006, tall / 2, total, 0.012, tall, powderPaper)
   F.box((a + b) / 2, (back + deep) / 2, tall + 0.02, total + 0.06, deep - back, 0.04, white)
   for (const [z, d, h] of [[2.57, 0.02, 0.06], [2.62, 0.045, 0.04], [2.66, 0.075, 0.04]]) F.box((a + b) / 2, (back + deep + d) / 2, z, total + 0.06 + 2 * d, deep + d - back, h, shade(green, 1.03))
+  // The ends of the run are painted like its doors.
+  for (const s of sides) F.box(s < 0 ? a - 0.034 : b + 0.034, (back + deep) / 2, tall / 2, 0.008, deep - back + 0.06, tall, green)
   let u = a
   wall(a)
   widths.forEach((w, i) => {

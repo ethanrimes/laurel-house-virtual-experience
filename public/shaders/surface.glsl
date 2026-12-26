@@ -28,7 +28,7 @@ float grit=fract(sin(dot(floor(q*435.),vec2(12.9898,78.233)))*43758.5453)-.5;
 float rim=pow(clamp(1.-abs(dot(n,v)),0.,1.),3.);
 vec2 uv=abs(fract(q*.21)*2.-1.)*.491+.004;
 vec3 tex=atlas(uv);
-bool hall=p.x>17.16&&p.x<40.42&&p.y>13.12&&p.y<26.68;
+bool hall=p.x>24.1&&p.x<35.84&&p.y>8.82&&p.y<33.98;
 // Architectural whites keep neutral diffuse light. Keep the baked occlusion,
 // stone relief and whitewashed timber grain without applying the warm grade.
 if(style>=16&&style<=18){
@@ -63,7 +63,7 @@ if(style==1||style==9||style==15){
  c*=mix(vec3(1.,1.,1.),tex*1.36,textureMix*.72);
  c*=.91+.22*atlas(fine).r+.045*grit;
  // Large dressed blocks on the bath walls.
- if(style==15&&abs(n.z)<.5&&p.x>17.3&&p.x<40.3&&p.y>13.2&&p.y<30.5){
+ if(style==15&&abs(n.z)<.5&&p.x>24.24&&p.x<40.3&&p.y>8.9&&p.y<33.9){
   vec2 course=q/vec2(1.24,.62);
   course.x+=fract(floor(course.y)*.5);
   vec2 joint=abs(fract(course)-.5);
@@ -594,7 +594,7 @@ if(style==10){
  vec2 art=vec2(.506+.485*clamp((along-2.*floor((along+1.)*.5))*.5+.5,0.,1.),.99-.48*clamp((p.z-1.55)/1.49,0.,1.));
  if(p.x>15.3&&p.x<17.4&&p.y<34.){
   // Upright pictures down the Spa Gallery: the oak or the river, each shown both ways round.
-  float mark=p.y<17.?14.95:p.y<22.?19.2:p.y<24.5?23.2:p.y<27.5?25.8:29.3;
+  float mark=(p.x>16.35&&p.y>17.&&p.y<24.5)?(p.y<20.3?18.6:21.9):p.y<17.?14.95:p.y<22.?19.2:p.y<24.5?23.2:p.y<27.5?25.8:29.3;
   float side=clamp((p.y-mark)/.8+.5,0.,1.);
   if(mark<16.||mark>28.)side=1.-side;
   float start=(mark<16.||(mark>25.&&mark<27.))?.0:.455;
@@ -612,21 +612,11 @@ if(style==10){
   float start=(mark<10.||(mark>30.&&mark<40.))?.455:.0;
   art=vec2(.506+.485*(start+.545*side),.99-.48*clamp((p.z-1.43)/1.1,0.,1.));
  }
- if(p.y>30.&&p.y<34.&&p.x>17.4&&p.x<36.7){
-  // One narrow landscape at every nail station: three parts of the view, each shown both ways round.
-  bool first=p.x<30.3;
-  float seat=floor(first?(p.x-18.35)/1.9:(p.x-30.445)/1.55);
-  float mark=first?19.3+1.9*seat:31.22+1.55*seat;
-  float side=clamp((p.x-mark)/.62+.5,0.,1.);
-  if(fract(seat*.5)>.25)side=1.-side;
-  float part=.2625*floor(fract(seat/3.+.01)*3.);
-  art=vec2(.506+.485*(part+.475*side),.99-.48*clamp((p.z-1.57)/.98,0.,1.));
- }
- if(p.x>19.7&&p.x<28.4&&p.y>30.&&p.y<31.4){
+ if(p.x>17.36&&p.x<18.&&p.y>25.4&&p.y<33.9){
   // One wide landscape across three panels above the pedicure chairs.
-  float across=clamp((p.x-19.84)/8.42,0.,.99999)*2.;
-  float down=.21+.57*clamp((2.77-p.z)/1.3,0.,1.);
-  c=mural(vec2(.0006+.9988*fract(across),.309019+.345490*(floor(across)+.002+.996*down)))*vec3(1.09,1.075,1.01);
+  float along=clamp((32.495-p.y)/5.62,0.,.99999)*2.;
+  float down=.1+.82*clamp((2.72-p.z)/1.24,0.,1.);
+  c=mural(vec2(.0006+.9988*fract(along),.309019+.345490*(floor(along)+.002+.996*down)))*vec3(1.09,1.075,1.01);
  }else{
   c=atlas(art);
   c=mix(vec3(1.,1.,1.)*dot(c,vec3(.33,.5,.17)),c,.72)*vec3(.95,1.02,.97);
@@ -721,7 +711,7 @@ if(style==5){
  vec3 deep=vec3(.105,.292,.238);
  vec3 shine=vec3(.115,.150,.108);
  // The cold plunge is a warm, soft blue beside its green tile.
- if(p.x>31.1&&p.x<35.7&&p.y>26.6&&p.y<30.5){deep=vec3(.128,.330,.385);shine=vec3(.190,.165,.110);}
+ if(p.x>37.&&p.x<40.3&&p.y>26.6&&p.y<30.){deep=vec3(.128,.330,.385);shine=vec3(.190,.165,.110);}
  vec3 base=deep*(.88+.12*b)+caustic*shine;
  return mix(base,reflected*vec3(.68,.78,.68),.075+.56*rim);
 }

@@ -11,7 +11,7 @@ import { ironBlack, sashBars, fanBars } from './building/windows.mjs'
 import { concierge, membersDoor } from './rooms/concierge.mjs'
 import { suites, archMirror, picture } from './rooms/suites.mjs'
 import { parlors, olive, crystalRound } from './rooms/parlors.mjs'
-import { springs } from './rooms/springs.mjs'
+import { springs, SILL } from './rooms/springs.mjs'
 import { studios } from './rooms/studios.mjs'
 import { dressing } from './rooms/dressing.mjs'
 import { gatheringCeilings } from './building/coffers.mjs'
@@ -273,6 +273,21 @@ function transom(x, y, w) {
   F.sheet(4, 1, (i, j) => [(i - 0.5) * (w - 0.06), 0, z0 + 0.03 + j * (z1 - z0 - 0.06)], material('ffffff', 22), () => [0, 1, 0])
 }
 // Continuous partitions. Gaps correspond to the walkable connections in the plan.
+const stoneCornice = [
+  [-0.47, 0.074],
+  [-0.47, 0.111],
+  [-0.418, 0.098],
+  [-0.307, 0.098],
+  [-0.296, 0.149],
+  [-0.23, 0.146],
+  [-0.201, 0.188],
+  [-0.157, 0.211],
+  [-0.143, 0.244],
+  [-0.093, 0.244],
+  [-0.081, 0.276],
+  [-0.019, 0.276],
+  [-0.019, 0.075],
+]
 function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height = 3.9, panel = true) {
   const c = finish === olive || finish === bathStone ? finish : finish === green ? greenPaint : finish === stone ? whiteStone : whitePaint
   // White casings, taupe walls.
@@ -296,9 +311,16 @@ function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height
     const [x, y] = vertical ? [fixed + (k ? -0.4 : 0.4), u] : [u, fixed + (k ? -0.4 : 0.4)]
     return (x > 50.7 && y > 35.6) || (x > 47.34 && y > 39.9) || (x > 35.7 && y < 7.2) || (x > 52.2 && y > 8.9 && y < 35.7)
   }
+  // Stone, not panelling, on the water side of these two walls: [side, from, to].
+  const wet = !vertical && { 33.9: [1, 24.24, 35.7], 8.9: [0, 24.24, 35.7] }[fixed]
   const each = (a, b, f) => {
     if (b - a <= 0.001) return
     frames.forEach(([F, m], k) => {
+      if (wet && k === wet[0] && b > wet[1] && a < wet[2]) {
+        if (a < wet[1]) each(a, wet[1], (G, ...rest) => G === F && f(G, ...rest))
+        if (b > wet[2]) each(wet[2], b, (G, ...rest) => G === F && f(G, ...rest))
+        return
+      }
       // Nothing is trimmed on the street or garden side of the outside walls.
       if (!vertical && ((fixed === 41.3 && !k) || (fixed === 0 && k))) return
       const stops = [a, ...(vertical ? [7.2, 8.9, 35.6, 39.9] : [35.7, 47.34, 50.7, 52.2]).filter((t) => t > a && t < b && working(t - 0.1, k) !== working(t + 0.1, k)), b]
@@ -307,27 +329,14 @@ function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height
   }
   const bath = !panel
   if (bath)
-    trim(from, to, top, [
-      [-0.47, 0.074],
-      [-0.47, 0.111],
-      [-0.418, 0.098],
-      [-0.307, 0.098],
-      [-0.296, 0.149],
-      [-0.23, 0.146],
-      [-0.201, 0.188],
-      [-0.157, 0.211],
-      [-0.143, 0.244],
-      [-0.093, 0.244],
-      [-0.081, 0.276],
-      [-0.019, 0.276],
-      [-0.019, 0.075],
-    ])
+    trim(from, to, top, stoneCornice)
   else
     // The crown stops at doors that run to the ceiling.
     for (const [a, b] of fixed === 41.3 ? [[from, 25.7], [28.3, to]] : fixed === 35.6 && !vertical ? [[from, 24.26], [25.48, 28.52], [29.74, 36.39], [37.61, to]] : [[from, to]])
       if (b > a) each(Math.max(a, from), Math.min(b, to), (F, p, q, plain) => crown(F, p, q, 0.075, field, { plain, top }))
   // sill: the height of a window set into this length of wall. Its opening is drawn in windowBay.
-  function span(a, b, glazed = false, sill = 0) {
+  // rise: a wall that stops below the glass of a window onto the water.
+  function span(a, b, glazed = false, sill = 0, rise = height) {
     const len = b - a,
       u = (a + b) / 2
     if (len <= 0.001) return
@@ -340,7 +349,8 @@ function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height
       transom(c, fixed, w)
       done = n
     }
-    if (sill) {
+    if (rise !== height) part(u, rise / 2, len, 0.15, rise, field)
+    else if (sill) {
       const top = 3.295
       part(u, (sill - 0.03) / 2, len, 0.15, sill - 0.03, field)
       part(u, (top + height) / 2, len, 0.15, height - top, field)
@@ -391,14 +401,15 @@ function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height
       prev = x + half
     }
   }
-  for (const [spot, width = 1.5, glazed] of doors) {
+  for (let [spot, width = 1.5, glazed] of doors) {
     const at = spot
     span(prev, at - width / 2)
-    if (glazed === 'thermal') {
-      // Square-headed opening for a bronze glass door. The doors are in springs.mjs.
-      part(at, (height + 3.1) / 2, width, 0.15, height - 3.1)
-      prev = at + width / 2
-      continue
+    // Windows onto the water follow the same arch as the doors, with wall below the glass.
+    // Their frames are drawn in springs.mjs.
+    const view = glazed === 'view'
+    if (view) {
+      span(at - width / 2, at + width / 2, false, 0, SILL)
+      glazed = false
     }
     if (glazed === 'square') {
       // A square-headed doorway in a flat white casing with a small cornice. Its doors are in studios.mjs.
@@ -454,6 +465,11 @@ function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height
     })
     for (const s of sides) {
       const center = at + s * (width / 2 + 0.113)
+      if (view) {
+        part(center, (SILL + 2.24) / 2, 0.234, 0.333, 2.24 - SILL)
+        part(center, 2.24, 0.304, 0.405, 0.058)
+        continue
+      }
       // Plain, smooth legs. They stand proud of the chair rail so it stops cleanly.
       // A shade wider than the opening, so the end of the wall never shows in the jamb.
       part(center, 1.121, 0.234, 0.333, 2.242)
@@ -479,9 +495,7 @@ function shell() {
   for (const x of [14, 25.7, 35.7]) east(x, 0, 7.2)
   north(8.9, 0, 54, [[12], [16.35, 1.65], [22], [48.43, 1.26]])
   east(15.4, 8.9, 33.9, [[12], [17.9], [21], [28.1]])
-  east(17.3, 8.9, 13.2, [[11]], whitePaint)
-  east(17.3, 13.2, 26.6, [[16.2, 1.9], [24, 1.9]], bathStone, 4.2, false)
-  east(17.3, 26.6, 33.9, [[32.2]], whitePaint)
+  east(17.3, 8.9, 33.9, [[11], [24.5]], whitePaint)
   for (const y of [16, 19.6, 22.3]) north(y, 0, 15.4)
   east(7.7, 16, 19.6, [[17.9]])
   for (const y of [27.24, 29.04]) {
@@ -495,29 +509,29 @@ function shell() {
     for (let i = 1; i < count; i++)
       east((i * 15.4) / count, y === 27.24 ? 22.3 : y, y === 27.24 ? y : 33.9)
   }
-  north(13.2, 17.3, 40.3, [[19], [38.4]], bathStone, 5.5, false)
-  north(
-    26.6,
-    17.3,
-    40.3,
-    Array.from({ length: 5 }, (_, i) => [19.6 + i * 4.6, 1.82]),
-    bathStone,
-    5.5,
-    false,
-  )
-  north(30.5, 17.3, 40.3, [], bathStone, 3.9, false)
-  for (let i = 1; i < 5; i++) east(17.3 + i * 4.6, 26.6, 30.5, [], bathStone, 3.9, false)
+  // The Caldarium runs the full depth of the house on the axis of the Concierge doors. The
+  // Dressing Suite and the Nail Salon lie along one side of it, and the heat, the water and
+  // the Quiet Lounge along the other.
+  north(23.2, 17.3, 24.24, [], whitePaint)
+  east(24.24, 8.9, 33.9, [[19.1, 1.9], [28.3, 2.6, 'view'], [32.07, 1.9, 'view']], bathStone, 4.2, false)
+  east(35.7, 8.9, 33.9, [[10.5, 2], [14.5, 1.9], [19.1, 1.82], [23.7, 1.82], [28.3, 2.1]], bathStone, 4.2, false)
+  for (const y of [9.3, 11.7]) north(y, 35.7, 38.44, [], bathStone, 3.9, false)
+  east(38.44, 9.3, 11.7, [], bathStone, 3.9, false)
+  for (const y of [11.94, 16.54]) north(y, 35.7, 40.3, [], whitePaint)
+  for (const y of [16.8, 21.4, 26, 26.65, 29.95]) north(y, 35.7, 40.3, [], bathStone, 3.9, false)
+  // Two powder rooms, and beside them a closet for the ice machine, the pumps and the heaters.
+  north(30.5, 35.7, 40.3, [], bathStone, 3.9, false)
   // The Scullery runs along the outside wall, behind the Library and the Salon, and past the end
   // of the Welcome Gallery straight into the back of the Bistro. Its doors into the Library and Salon are hidden in the paneling.
-  east(40.3, 8.9, 13.2, [], cream)
-  east(40.3, 13.2, 26.6, [], bathStone, 4.3, false)
-  east(40.3, 26.6, 33.9, [], cream)
+  east(40.3, 8.9, 16.54, [], cream)
+  east(40.3, 16.54, 30.2, [], bathStone, 4.3, false)
+  east(40.3, 30.2, 33.9, [], cream)
   east(52.2, 8.9, 35.6, [[20.3, 1.06, 'members'], [32.2, 1.06, 'members']])
   north(11.1, 40.3, 52.2, [[46.25, 1.8]])
   north(21.5, 40.3, 52.2, [[46.25, 3.5]])
   north(33.9, 0, 52.2, [
     [16.35, 1.6],
-    [28.8, 1.65],
+    [29.97, 2.8],
     ...POWDER.map((x) => [x, 0.95, 'square']),
     [46.25, 2.2],
   ])
@@ -541,7 +555,7 @@ function shell() {
     }
     // Herringbone where guests arrive and gather, wide plank in the other wood rooms.
     const herringbone = [0, 1, 2, 17, 18].includes(id),
-      plank = [4, 5, 7, 8, 9, 19, 21, 22, 23, 24].includes(id)
+      plank = [4, 5, 7, 8, 9, 19, 21, 22, 23, 24, 31].includes(id)
     const cols = Math.ceil(w / 3.5),
       rows = Math.ceil(h / 3.6)
     box(
@@ -568,7 +582,7 @@ function shell() {
     if (id === 2) box(50.67, y + h / 2, 3.98, 6.66, h, 0.2, whitePaint)
     else if (id === 7) box(11.53, 14.44, 3.98, 7.74, 3.12, 0.2, whitePaint)
     else if (![0, 1, 17, 18, 22, 23, 24].includes(id)) box(x + w / 2, y + h / 2, 3.98, w, h, 0.2, whitePaint)
-    if ([4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 21, 28, 29].includes(id)) continue // Lit in layers, room by room.
+    if ([4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 17, 18, 19, 21, 28, 29, 31].includes(id)) continue // Lit in layers, room by room.
     repeat(cols, (i) =>
       repeat(rows, (j) => {
         const cx = x + ((i + 0.5) * w) / cols,

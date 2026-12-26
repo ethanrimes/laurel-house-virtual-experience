@@ -46,7 +46,7 @@ function letters(F, text, u, v, z, cap, col, toward = 1) {
 }
 // One glazed leaf or fixed light between a and b, divided into even panes.
 const ROWS = 6
-export function glazed(F, a, b, cols, { frame = sash, slim = frame === sash, base = 0.012, top = CEILING, stile = slim ? 0.028 : 0.045, rail = slim ? 0.045 : 0.13, depth = 0.06, v = 0, along = true, glass = clear } = {}) {
+export function glazed(F, a, b, cols, { frame = sash, slim = frame === sash, base = 0.012, top = CEILING, stile = slim ? 0.028 : 0.045, rail = slim ? 0.045 : 0.13, depth = 0.06, v = 0, along = true, glass = clear, rows = ROWS } = {}) {
   const put = (p, q, z, w, d, h, c) => (along ? F.box(p, q, z, w, d, h, c) : F.box(q, p, z, d, w, h, c))
   const w = b - a,
     mid = (a + b) / 2,
@@ -59,7 +59,7 @@ export function glazed(F, a, b, cols, { frame = sash, slim = frame === sash, bas
   put(mid, v, base + rail / 2, w, depth, rail, frame)
   put(mid, v, top - head / 2, w, depth, head, frame)
   for (let i = 1; i < cols; i++) put(a + stile + ((w - 2 * stile) * i) / cols, v, (low + high) / 2, fine, 0.04, high - low, frame)
-  for (let i = 1; i < ROWS; i++) put(mid, v, low + ((high - low) * i) / ROWS, w - stile, 0.04, fine, frame)
+  for (let i = 1; i < rows; i++) put(mid, v, low + ((high - low) * i) / rows, w - stile, 0.04, fine, frame)
   F.sheet(Math.ceil(w / 0.4), 9, (i, j) => {
     const p = a + 0.02 + (w - 0.04) * i,
       z = low + (high - low) * j

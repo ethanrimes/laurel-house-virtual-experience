@@ -1,21 +1,21 @@
-import { layout } from '../public/rooms.js'
-import { restrooms, POWDER, REST, STAFF, PUBLIC } from './restrooms.mjs'
-import { fitOut } from './interiors.mjs'
-import { bistro } from './bistro.mjs'
-import { shadedWindow } from './tearoom.mjs'
-import { kitchen } from './kitchen.mjs'
-import { support } from './support.mjs'
-import { boutique, at, apart } from './boutique.mjs'
-import { gallery, CENTER } from './gallery.mjs'
-import { ironBlack, sashBars, fanBars } from './windows.mjs'
-import { concierge, membersDoor } from './concierge.mjs'
-import { suites, archMirror, picture } from './suites.mjs'
-import { parlors, olive, crystalRound } from './parlors.mjs'
-import { springs } from './springs.mjs'
-import { studios } from './studios.mjs'
-import { dressing } from './dressing.mjs'
-import { gatheringCeilings } from './coffers.mjs'
-import { run as runWall, crown, feature, hung, finalPositions, trimWalls, problems, taupe, paintHalls, paintSalon, paperWalls, whitenWalls } from './millwork.mjs'
+import { layout } from '../public/scripts/rooms.js'
+import { restrooms, POWDER, REST, STAFF, PUBLIC } from './rooms/restrooms.mjs'
+import { fitOut } from './rooms/interiors.mjs'
+import { bistro } from './rooms/bistro.mjs'
+import { shadedWindow } from './rooms/tearoom.mjs'
+import { kitchen } from './rooms/kitchen.mjs'
+import { support } from './rooms/support.mjs'
+import { boutique, at, apart } from './rooms/boutique.mjs'
+import { gallery, CENTER } from './rooms/gallery.mjs'
+import { ironBlack, sashBars, fanBars } from './building/windows.mjs'
+import { concierge, membersDoor } from './rooms/concierge.mjs'
+import { suites, archMirror, picture } from './rooms/suites.mjs'
+import { parlors, olive, crystalRound } from './rooms/parlors.mjs'
+import { springs } from './rooms/springs.mjs'
+import { studios } from './rooms/studios.mjs'
+import { dressing } from './rooms/dressing.mjs'
+import { gatheringCeilings } from './building/coffers.mjs'
+import { run as runWall, crown, feature, hung, finalPositions, trimWalls, problems, taupe, paintHalls, paintSalon, paperWalls, whitenWalls } from './building/millwork.mjs'
 import {
   box,
   ball,
@@ -39,7 +39,7 @@ import {
   fanlight,
   tally,
   mixed,
-} from './mesh.mjs'
+} from './building/mesh.mjs'
 
 // White wall finishes are separate from warm stone furnishings and fabrics.
 const whitePaint = material('f0eee4', 16),

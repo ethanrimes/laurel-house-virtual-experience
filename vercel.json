@@ -2,7 +2,7 @@
   "outputDirectory": "public",
   "headers": [
     {
-      "source": "/house.lh",
+      "source": "/house/house.lh",
       "has": [
         {
           "type": "query",
@@ -17,7 +17,7 @@
       ]
     },
     {
-      "source": "/phone.lh",
+      "source": "/house/phone.lh",
       "has": [
         {
           "type": "query",

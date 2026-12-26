@@ -111,7 +111,7 @@ export const layout = [
     20.9,
     24.1,
     176,
-    'A corner room beside the treatment suites, with two wide arched windows onto the pool. Six deep cream armchairs sit against sage damask wallpaper and white wainscoting, beneath one landscape in three panels, each with its own fluted white footbath on a low oak step. Four oak manicure tables stand beneath the glass.',
+    'A corner room beside the treatment suites, with two wide arched windows onto the pool. Six deep cream armchairs sit against sage damask wallpaper and white wainscoting, beneath one landscape in three panels, each with its own fluted white footbath on a low oak step. Six oak manicure tables line the window wall, where guests sit facing the glass.',
   ],
   [
     'Hinoki Sauna',

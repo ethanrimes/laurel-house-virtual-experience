@@ -1353,21 +1353,23 @@ function basin(F, u, v) {
   F.lathe(u + 0.27, v - 0.215, step + 0.25, [[0.026, 0], [0.026, 0.02], [0.016, 0.03]], brass, 16)
   F.cord([[u + 0.27, v - 0.215, step + 0.3], [u + 0.335, v - 0.23, step + 0.307]], 0.008, brass, 8)
 }
-function manicureTable(x, y, turn, flowers) {
+function manicureTable(x, y, turn, flowers, wide = 1.22) {
   // Top runs along u: the guest sits on the -v side and the technician on +v.
   const F = at(x, y, turn),
-    z = 0.76
-  F.solid(0, 0, 1.2, 0.54)
-  cloth(F, 0, 0, 1.22, 0.56, z - 0.055, z, oak, { r: 0.11, edge: 0.008 })
-  for (const s of sides) cloth(F, s * 0.4, 0, 0.3, 0.46, 0, z - 0.054, shade(oak, 0.97), { r: 0.1, edge: 0.004 })
+    z = 0.76,
+    end = wide / 2
+  F.solid(0, 0, wide - 0.02, 0.54)
+  cloth(F, 0, 0, wide, 0.56, z - 0.055, z, oak, { r: 0.11, edge: 0.008 })
+  for (const s of sides) cloth(F, s * (end - 0.21), 0, 0.3, 0.46, 0, z - 0.054, shade(oak, 0.97), { r: 0.1, edge: 0.004 })
   // Domed brass lamp on an arched stem.
-  const L = [[-0.42, 0.14, z + 0.02], [-0.42, 0.14, z + 0.27]]
+  const lamp = 0.19 - end
+  const L = [[lamp, 0.14, z + 0.02], [lamp, 0.14, z + 0.27]]
   times(11, (i) => {
     const a = pi - (i / 10) * pi * 0.92
-    L.push([-0.42 + 0.125 + 0.125 * Math.cos(a), 0.14 - (0.125 + 0.125 * Math.cos(a)) * 0.35, z + 0.29 + 0.125 * Math.sin(a)])
+    L.push([lamp + 0.125 + 0.125 * Math.cos(a), 0.14 - (0.125 + 0.125 * Math.cos(a)) * 0.35, z + 0.29 + 0.125 * Math.sin(a)])
   })
   F.cord(L, 0.0085, brass, 10)
-  F.lathe(-0.42, 0.14, z, [[0.075, 0], [0.075, 0.012], [0.012, 0.02]], brass, 26)
+  F.lathe(lamp, 0.14, z, [[0.075, 0], [0.075, 0.012], [0.012, 0.02]], brass, 26)
   const [lu, lv] = L[L.length - 1]
   F.lathe(lu, lv, z + 0.215, smooth([[0.118, 0], [0.112, 0.045], [0.075, 0.092], [0.02, 0.108], [0, 0.11]], 3), brass, 32)
   F.lathe(lu, lv, z + 0.222, [[0, 0], [0.108, 0]], glow, 24)
@@ -1378,8 +1380,8 @@ function manicureTable(x, y, turn, flowers) {
   times(5, (i) => polish(F, 0.03 + i * 0.045, 0.17, z + 0.012, material(['f6efdc', 'd3b684', 'b08d5c', '8a9170', 'f6f0e6'][i])))
   F.padded(0.02, -0.06, z + 0.03, 0.3, 0.12, 0.055, sheet, 0, 0.4)
   folded(F, -0.12, 0.05, z, 2, { w: 0.2, d: 0.13, cols: [sheet, linen] })
-  if (flowers) glassVase(F, 0.44, 0.08, z, 0.72, 7)
-  else votive(F, 0.42, 0.13, z, 1.1), candle(F, 0.5, 0.08, z, 0.035, 0.08)
+  if (flowers) glassVase(F, end - 0.17, 0.08, z, 0.72, 7)
+  else votive(F, end - 0.19, 0.13, z, 1.1), candle(F, end - 0.11, 0.08, z, 0.035, 0.08)
 }
 // A narrow landscape in oils, framed in brass. In the Nail Salon the sconces alone light it.
 function portrait(F, u, z = 2.06, w = 0.62, h = 0.98, lamp = false) {
@@ -1451,18 +1453,18 @@ function nailSalon() {
   for (const s of sides) grandSconce(G, g(29.685 + s * 3.5), FACE, 1.92, 1)
   // One rug carries every chair, step and table, with an even border of oak floor around it.
   wovenRug(G, g(N - 0.42), g(S + 0.52), () => 0.36, E - W - 0.42)
-  // Four manicure tables beneath the glass, end on to the view.
-  times(4, (i) => {
-    const y = 26.75 + i * 1.78
-    manicureTable(E - 1.02, y, 0, false)
-    if (i % 2 === 0) posy(O, E - 1.42, y - 0.1, 0.76, 0.8)
-    // Each guest faces the table, across from the technician.
-    barrel(E - 0.98, y - 0.5, 0, creamLinen, chairOak)
-    stool(E - 0.98, y + 0.44)
+  // Six manicure tables along the window wall, across from the pedicure chairs. Guests face the
+  // glass, and the technicians have an aisle of their own behind the tables.
+  times(6, (i) => {
+    const y = 26.42 + i * 1.34
+    manicureTable(E - 1.39, y, -pi / 2, false, 0.96)
+    if (i % 3 === 1) posy(O, E - 1.5, y + 0.36, 0.76, 0.8)
+    barrel(E - 1.87, y, -pi / 2, creamLinen, chairOak)
+    stool(E - 0.8, y)
   })
   // Two armchairs for guests who are waiting, by the shelves of polishes and towels.
-  for (const y of [24.12, 25.28]) barrel(E - 0.72, y, pi / 2, creamLinen, chairOak)
-  perch(F, f(24.7), 0.6, true)
+  for (const y of [23.8, 24.84]) barrel(E - 0.72, y, pi / 2, creamLinen, chairOak)
+  perch(F, f(24.32), 0.6, true)
   shelving(A, mid + 0.35, 2.6, 2, salonShelf, { col: nailSage, depth: 0.3, lit: true, rows: 4 })
   for (const s of sides) grandSconce(A, mid + 0.35 + s * 1.68, FACE, 1.92, 1)
   portrait(B, b(mid + 0.15), 2.1, 0.8, 1.16)

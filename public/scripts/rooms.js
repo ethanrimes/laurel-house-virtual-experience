@@ -191,7 +191,7 @@ export const layout = [
     'One hundred green paneled lockers in two tiers, along the wall and around a central island, with private showers, four private toilet rooms, cushioned benches and marble vanities beneath arched mirrors, with a door straight to the pool.',
   ],
   [
-    'The Salon',
+    'The Dogwood Room',
     40.3,
     21.5,
     11.9,
@@ -232,7 +232,7 @@ export const layout = [
     52.74,
     33.2,
     24,
-    'The working room along the outside wall, out of sight of guests and members. It opens straight into the Bistro’s back kitchen, and staff reach the Salon and the Library through doors hidden in the paneling. Cleared plates arrive at the Bistro end for scraping, rinsing and washing, then clean china, warming trays, small fridges and afternoon tea stock wait at the other end.',
+    'The working room along the outside wall, out of sight of guests and members. It opens straight into the Bistro’s back kitchen, and staff reach the Dogwood Room and the Library through doors hidden in the paneling. Cleared plates arrive at the Bistro end for scraping, rinsing and washing, then clean china, warming trays, small fridges and afternoon tea stock wait at the other end.',
   ],
   [
     'Rear Gallery',

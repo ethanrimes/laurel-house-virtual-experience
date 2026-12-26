@@ -214,7 +214,9 @@ function slugFor(room) {
 function visitLink() {
   const [slug, above] = location.hash.slice(1).split('/')
   // Links from before the kitchen had a room of its own still open the Bistro.
-  const room = spaces.find((r) => slugFor(r) === (slug === 'bistro-kitchen' ? 'bistro' : slug))
+  // Links shared under a room's earlier name still open it.
+  const earlier = { 'bistro-kitchen': 'bistro', salon: 'dogwood-room' }
+  const room = spaces.find((r) => slugFor(r) === (earlier[slug] ?? slug))
   if (room) visit(room, above === 'whole-room')
   else {
     reset()

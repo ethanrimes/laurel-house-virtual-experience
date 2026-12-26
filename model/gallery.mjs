@@ -99,6 +99,8 @@ function windowSeat(F, w, wall) {
   F.box(0, v - 0.01, 0.18, w, deep - 0.02, 0.36, joinery)
   F.box(0, front - 0.004, 0.045, w, 0.024, 0.09, joinery)
   F.box(0, front - 0.007, 0.096, w, 0.016, 0.012, joinery)
+  // The face behind the panel frames is one finely divided sheet, so its paint takes the light evenly.
+  F.sheet(Math.ceil(w / 0.06), 5, (i, j) => [(i - 0.5) * w, front - 0.0095, 0.1 + 0.256 * j], joinery, () => [0, 1, 0])
   const n = 3,
     each = (w - 0.12) / n
   times(n, (i) => {
@@ -123,7 +125,7 @@ function endWall(x, turn, daylight) {
   const F = at(x, CENTER, turn)
   const half = (SOUTH - NORTH) / 2
   // One finely divided face of paint, so the light falls evenly across it.
-  const paint = (u0, u1, z0, z1) => F.sheet(Math.ceil((u1 - u0) / 0.09), Math.ceil((z1 - z0) / 0.09), (i, j) => [u0 + (u1 - u0) * i, 0.1925, z0 + (z1 - z0) * j], hallField, () => [0, 1, 0])
+  const paint = (u0, u1, z0, z1, col = hallField, v = 0.1925) => F.sheet(Math.ceil((u1 - u0) / 0.09), Math.ceil((z1 - z0) / 0.09), (i, j) => [u0 + (u1 - u0) * i, v, z0 + (z1 - z0) * j], col, () => [0, 1, 0])
   if (daylight) {
     // The wall is cut away for a real window, set back inside it.
     // The wall is the beige of the side panels. The casing, wainscot and seat are white.
@@ -144,6 +146,8 @@ function endWall(x, turn, daylight) {
     // rail, then one wide panel for the mirror between two slim ones.
     F.box(0, 0.09, 1.72, SOUTH - NORTH, 0.2, 3.44, joinery)
     F.box(0, 0.2, 0.67, SOUTH - NORTH, 0.02, 0.52, joinery)
+    paint(-half, half, 0.43, 0.93, joinery, 0.2115)
+    paint(-half, half, 0.93, 3.44, joinery)
     const each = (2 * half - 0.12) / 3
     for (const i of [-1, 0, 1]) ring(F, i * each - each / 2 + 0.04, i * each + each / 2 - 0.04, 0.525, 0.85, 0.21, FRAME, joinery)
     hallRail(F, -half, half, 0.19)

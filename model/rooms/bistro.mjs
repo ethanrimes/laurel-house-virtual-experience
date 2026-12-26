@@ -3,7 +3,7 @@ import { at, times, sides, vary, smooth, scaled, plate, bowl, hydrangeas, garden
 import { softDamask, joinery } from '../building/millwork.mjs'
 import { feature, hiddenDoor } from '../building/millwork.mjs'
 import { tubChair, tubStool, bench, greenVelvet, creamVelvet, leafPrint } from './tearoom.mjs'
-import { clad, gameChair } from './parlors.mjs'
+import { clad, gameChair, chandelier } from './parlors.mjs'
 import { haloArch, pictureLight } from '../building/layers.mjs'
 
 // The Bistro, dressed from its design images: a marble pastry counter with
@@ -868,16 +868,6 @@ function barStool(x, y, turn, wood, inside, outside, seat) {
   F.cord([wall(-1, 0, 0.003), wall(-1, 0.5, 0.003), ...Array.from({ length: 23 }, (_, i) => wall(i / 11 - 1, 1, 0.003)), wall(1, 0.5, 0.003), wall(1, 0, 0.003)], 0.02, wood, 8)
   times(17, (i) => F.ball(...wall((i - 8) / 8.6, 0.86, 0.021), 0.0055, 0.0055, 0.0055, brass, 5))
 }
-// A slim glass cylinder pendant with brass caps.
-function cylinder(x, y, z = 2.05) {
-  const F = at(x, y)
-  F.tube(0, 0, (z + 0.32 + 3.88) / 2, 0.006, 3.88 - z - 0.32, brass, 0.006, 8)
-  F.lathe(0, 0, 3.845, [[0.055, 0], [0.055, 0.012], [0.016, 0.035]], brass, 20)
-  F.lathe(0, 0, z, [[0, 0], [0.078, 0], [0.082, 0.006], [0.082, 0.024], [0.076, 0.03]], brass, 32)
-  F.lathe(0, 0, z + 0.03, [[0.074, 0], [0.074, 0.22]], glow, 32)
-  F.lathe(0, 0, z + 0.25, [[0.076, 0], [0.082, 0.006], [0.082, 0.022], [0.05, 0.036], [0.014, 0.075]], brass, 32)
-  F.light(0, 0, z + 0.1, 1.5, 3)
-}
 function banquette(F, from, to, pillows) {
   const w = to - from,
     mid = (from + to) / 2
@@ -1411,11 +1401,11 @@ function domePendant(x, y, z = 2.45, r = 0.29) {
   F.ball(0, 0, z + r * 0.35, 0.05, 0.05, 0.055, glow, 12)
   F.light(0, 0, z - 0.03, 5.6, 6)
 }
-// A large pendant for the raised ceiling: a white knife-pleated shade, lit from inside, under a brass
+// A pendant for the counter: a white knife-pleated shade, lit from inside, under a brass
 // collar and a brass dome, on a chain. z is the bottom of the shade and top is the ceiling.
-function pleatedPendant(x, y, z, top, k = 1.04) {
+function pleatedPendant(x, y, z, top, k = 0.72) {
   const F = at(x, y),
-    [R, r, h, folds, bands] = [0.31 * k, 0.188 * k, 0.46 * k, 84, 5]
+    [R, r, h, folds, bands] = [0.31 * k, 0.188 * k, 0.46 * k, 60, 5]
   // Every fold shows a wide lit face and a narrow one in shade. The glow is strongest at the middle.
   const mix = (a, b, t) => material(a.map((p, i) => Math.round(p + (b[i] - p) * t).toString(16).padStart(2, '0')).join(''), 4)
   times(bands, (m) => {
@@ -1432,26 +1422,26 @@ function pleatedPendant(x, y, z, top, k = 1.04) {
   })
   // A narrow hem, and a pale diffuser held by a small brass knob.
   const hem = material('f1eadc', 4)
-  F.lathe(0, 0, z - 0.004, [[R * 0.98, -0.002], [R * 1.022, -0.002], [R * 1.026, 0.012], [R * 1.012, 0.027]], hem, 72)
-  ;['f6e9d0', 'f3e5cc', 'eedfc6', 'e8d8bf', 'e0d0b8'].forEach((c, i) => F.lathe(0, 0, z + 0.014, [[(i / 5) * R * 0.99, 0], [((i + 1) / 5) * R * 0.99, 0]], material(c, 4), 48))
+  F.lathe(0, 0, z - 0.004, [[R * 0.98, -0.002], [R * 1.022, -0.002], [R * 1.026, 0.012], [R * 1.012, 0.027]], hem, 44)
+  ;['f6e9d0', 'f3e5cc', 'eedfc6', 'e8d8bf', 'e0d0b8'].forEach((c, i) => F.lathe(0, 0, z + 0.014, [[(i / 5) * R * 0.99, 0], [((i + 1) / 5) * R * 0.99, 0]], material(c, 4), 32))
   F.ball(0, 0, z + 0.01, 0.017, 0.017, 0.015, brass, 12)
   // The rolled collar, the fluted lamp housing and the dome above it.
   const c = z + h + 0.012 * k,
     ringR = r * 1.06,
     t = 0.021 * k
-  F.lathe(0, 0, c, Array.from({ length: 13 }, (_, i) => [ringR + t * Math.cos(-pi / 2 + (i / 12) * TAU), t * Math.sin(-pi / 2 + (i / 12) * TAU)]), brass, 48)
+  F.lathe(0, 0, c, Array.from({ length: 10 }, (_, i) => [ringR + t * Math.cos(-pi / 2 + (i / 9) * TAU), t * Math.sin(-pi / 2 + (i / 9) * TAU)]), brass, 34)
   F.lathe(0, 0, c + 0.004, [[ringR, 0], [0, 0.004]], brass, 40)
-  times(20, (i) => F.cord([[Math.cos((i / 20) * TAU) * 0.052 * k, Math.sin((i / 20) * TAU) * 0.052 * k, c], [Math.cos((i / 20) * TAU) * 0.052 * k, Math.sin((i / 20) * TAU) * 0.052 * k, c + 0.085 * k]], 0.0085 * k, brass, 6))
+  times(16, (i) => F.cord([[Math.cos((i / 16) * TAU) * 0.052 * k, Math.sin((i / 16) * TAU) * 0.052 * k, c], [Math.cos((i / 16) * TAU) * 0.052 * k, Math.sin((i / 16) * TAU) * 0.052 * k, c + 0.085 * k]], 0.0105 * k, brass, 5))
   const D = 0.153 * k,
     d0 = c + 0.036 * k,
     H = 0.142 * k,
-    arc = Array.from({ length: 11 }, (_, i) => [Math.cos((i / 10) * (pi / 2) * 0.97) * D, Math.sin((i / 10) * (pi / 2) * 0.97) * H])
-  F.lathe(0, 0, d0, arc, brass, 48)
-  F.lathe(0, 0, d0, arc.map(([a, b]) => [a * 0.97, b * 0.97]).reverse(), brass, 48)
+    arc = Array.from({ length: 9 }, (_, i) => [Math.cos((i / 8) * (pi / 2) * 0.97) * D, Math.sin((i / 8) * (pi / 2) * 0.97) * H])
+  F.lathe(0, 0, d0, arc, brass, 34)
+  F.lathe(0, 0, d0, arc.filter((_, i) => i % 2 === 0).map(([a, b]) => [a * 0.97, b * 0.97]).reverse(), brass, 24)
   F.lathe(0, 0, d0 + H - 0.006, [[0.034 * k, 0], [0.034 * k, 0.01], [0.012, 0.018], [0.01, 0.026], [0, 0.026]], brass, 24)
   // A flat brass ring, then the chain up to its ceiling plate.
-  const loop = (z0, a, b, thick, across) => F.cord(Array.from({ length: 11 }, (_, i) => {
-    const q = (i / 10) * TAU,
+  const loop = (z0, a, b, thick, across) => F.cord(Array.from({ length: 9 }, (_, i) => {
+    const q = (i / 8) * TAU,
       s = Math.sin(q) * a
     return [across ? 0 : s, across ? s : 0, z0 + Math.cos(q) * b]
   }), thick, brass, 5)
@@ -1544,9 +1534,12 @@ export function bistro({ daylight }) {
   windowBench(dark)
   windowBar(dark)
   for (const x of [33.3, 37.4, 41.5]) {
-    pleatedPendant(x, 38.45, 2.66, 4.34)
+    chandelier(at(x, 38.45), 0, 0, 2.6, 4.34)
     at(x, 38.45).light(0, 0, 2.62, 4.6, 6.4)
   }
-  for (const y of [37.16, 39.78]) cylinder(44.5, y)
+  for (const y of [37.1, 38.47, 39.84]) {
+    pleatedPendant(44.5, y, 2.35, 3.88)
+    at(44.5, y).light(0, 0, 2.3, 1.5, 3.2)
+  }
   for (const u of [ARCH - 38.9, ARCH - 35.7, PRINT - 38.75, PRINT - 35.85]) twinSconce(wall, u, 1.95, true)
 }

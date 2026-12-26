@@ -62,11 +62,11 @@ export function coffers(xs, ys, spot = 0) {
 }
 // A tray ceiling: a flat band around the room with small recessed lights, then a raised panel
 // inside a built-up crown. A hidden line of light on the lip washes up over the mouldings.
-const lit = material('ffd08a', 4),
+const lit = material('fdeed6', 4),
   // The raised panel and the lower band are beige; the mouldings stay white. Daylight
   // is stronger by the windows, so the band deepens toward them to look even.
-  beige = material('f4e6cb', 6),
-  band = (t) => material([[0xf0, 0xcb], [0xe5, 0xbe], [0xcf, 0xa6]].map(([p, q]) => Math.round(p + (q - p) * Math.min(1, Math.max(0, (t - 0.2) / 0.6))).toString(16).padStart(2, '0')).join(''), 6)
+  beige = material('eadfd2', 6),
+  band = (t) => material([[0xe4, 0xc2], [0xdb, 0xb8], [0xd0, 0xac]].map(([p, q]) => Math.round(p + (q - p) * Math.min(1, Math.max(0, (t - 0.2) / 0.6))).toString(16).padStart(2, '0')).join(''), 6)
 export const TRAY = 0.46
 const LIP = [[-0.13, 0], [-0.13, -0.014], [-0.118, -0.024], [-0.085, -0.024], [-0.078, -0.01], [-0.05, -0.01], [-0.042, -0.03], [-0.008, -0.036], [0, -0.028], [0, 0.05], [-0.1, 0.05]],
   RISE = [[-0.1, 0.14], [-0.088, 0.146], [-0.088, 0.165], [-0.072, 0.175], [-0.066, 0.2], [-0.045, 0.24], [-0.01, 0.275], [0.03, 0.29], [0.036, 0.304], [0.036, 0.33], [0.052, 0.34], [0.06, 0.366], [0.085, 0.4], [0.12, 0.42], [0.128, 0.434], [0.15, 0.44], [0.15, TRAY]],
@@ -104,8 +104,8 @@ export function tray([x0, x1, y0, y1], [a, b, c, d], parts, extra = []) {
   strips(b + 0.1, x1, c - 0.1, d + 0.1)
   mitred(F, [a, b, c, d], LIP, FLOOR, white)
   mitred(F, [a, b, c, d], [[-0.1, 0.05], [-0.1, 0.14]], FLOOR, lit)
-  // The mouldings nearest the light take its amber warmth, fading to white by the panel.
-  const warmth = ['f7deb4', 'f7dfb8', 'f6e0bc', 'f6e2c1', 'f5e3c5', 'f4e5ca', 'f4e6ce', 'f3e8d2', 'f3e9d5', 'f2ead8', 'f2ebdb', 'f1ecdd', 'f1ecdf', 'f1ede1', 'f0ede3', 'f0eee4']
+  // The mouldings nearest the light are a touch warmer, fading to white by the panel.
+  const warmth = ['f3ebdd', 'f3ebde', 'f2ecdf', 'f2ece0', 'f1ede1', 'f1ede2', 'f0ede3', 'f0eee4']
   for (let k = 1; k < RISE.length; k++) mitred(F, [a, b, c, d], RISE.slice(k - 1, k + 1), FLOOR, material(warmth[k - 1] ?? 'f0eee4', k <= warmth.length ? 0 : 16))
   plate(a + 0.15, b - 0.15, c + 0.15, d - 0.15, FLOOR + TRAY, beige)
   // One moulded frame around each chandelier.

@@ -844,12 +844,12 @@ function pedestalTable(F, u, v, su, sv, z = 0.82) {
 }
 
 // The table that greets you, composed as in the design image.
-function heroTable(x, y) {
+function heroTable(x, y, florets = 0) {
   const F = at(x, y, -pi / 2)
   juteRug(F, 0, 0.4, 3.1, 3)
   pedestalTable(F, 0, 0, 1.2, 0.76)
   const z = 0.82
-  hydrangeas(F, 0, -0.04, z, 1.42, 13)
+  hydrangeas(F, 0, -0.04, z, 1.42, 13, { florets })
   const left = tray(F, 0.76, 0.33, z, 0.46, 0.27)
   candle(F, 0.89, 0.32, left, 0.043, 0.11, { lit: true })
   candle(F, 0.76, 0.37, left, 0.043, 0.09, { lit: true })
@@ -1044,21 +1044,8 @@ export function boutique() {
   heroTable(17.54, 38.75)
   hostessTable(13.85, 39.05)
   apothecaryTable(8.31, 38.75)
-  {
-    // Robes to touch and a velvet bench, near the wardrobe wall.
-    const F = at(4.3, 38.75, -pi / 2)
-    juteRug(F, 0, 0.35, 2.6, 2.1)
-    garmentRail(F, 0, 0, 1.5)
-    ;[linen, sage, linen, silk, linen, sage, linen].forEach((col, i) =>
-      robe(F, -0.54 + i * 0.18, 0, 1.78, { turn: 0.5, len: 1.3, col, trim: col === sage ? linen : sage }),
-    )
-    F.solid(0, 0.86, 1.3, 0.46)
-    F.padded(0, 0.86, 0.42, 1.28, 0.45, 0.15, forest, 0, 0.22)
-    F.box(0, 0.86, 0.325, 1.2, 0.38, 0.05, walnut)
-    for (const s of sides) for (const t of sides) F.lathe(s * 0.54, 0.86 + t * 0.14, 0, [[0.016, 0], [0.03, 0.3]], walnut, 12)
-    const top = folded(F, 0.36, 0.86, 0.49, 2, { cols: [linen, sage] })
-    giftBox(F, 0.36, 0.86, top, 0.17, 0.14, 0.07, { band: brass })
-  }
+  // The same round table at the far end, set like the one that greets you.
+  heroTable(4.1, 38.75, 200)
   // Ladder shelves between the street windows.
   for (const [i, x] of [3.7, 7.1, 10.5, 13.9, 17.3, 20.55].entries()) apart(() => ladderShelf(at(x, 41.135, pi), LADDERS[i % 3]))
 

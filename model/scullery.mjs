@@ -216,10 +216,10 @@ function warmingTray(F, u, lid) {
   F.ball(u + 0.26, 0.585, TOP + 0.038, 0.017, 0.012, 0.017, brass, 12)
   for (const s of sides) F.cord([[u + s * 0.31, 0.3, TOP + 0.05], [u + s * 0.35, 0.33, TOP + 0.065], [u + s * 0.35, 0.43, TOP + 0.065], [u + s * 0.31, 0.46, TOP + 0.05]], 0.008, brass, 8)
   if (lid) {
-    F.lathe(u, 0.38, TOP + 0.071, smooth([[0.162, 0], [0.16, 0.03], [0.142, 0.085], [0.09, 0.128], [0.02, 0.143], [0, 0.143]], 4), steel, 40)
+    F.lathe(u, 0.38, TOP + 0.071, smooth([[0.162, 0], [0.16, 0.03], [0.142, 0.085], [0.09, 0.128], [0.02, 0.143], [0, 0.143]], 4), steel, 20)
     F.ball(u, 0.38, TOP + 0.232, 0.018, 0.018, 0.02, brass, 14)
   } else {
-    F.lathe(u, 0.38, TOP + 0.071, plate(0.15), porcelain, 34)
+    F.lathe(u, 0.38, TOP + 0.071, plate(0.15), porcelain, 20)
     times(9, (i) => {
       const a = (i / 8) * 2 * pi
       F.ball(u + (i < 8 ? Math.cos(a) * 0.09 : 0), 0.38 + (i < 8 ? Math.sin(a) * 0.09 : 0), TOP + 0.108, 0.032, 0.032, 0.024, material(i % 2 ? 'd9ab6c' : 'e2ba7f', 6), 10)
@@ -229,14 +229,14 @@ function warmingTray(F, u, lid) {
 // Brass warming lamp on a drop cord.
 function heatLamp(F, u) {
   F.cord([[u, 0.42, 1.63], [u, 0.42, 1.5]], 0.005, brass, 6)
-  F.lathe(u, 0.42, 1.36, smooth([[0.085, 0], [0.08, 0.03], [0.04, 0.1], [0.02, 0.14]], 3), brass, 26)
+  F.lathe(u, 0.42, 1.36, smooth([[0.085, 0], [0.08, 0.03], [0.04, 0.1], [0.02, 0.14]], 3), brass, 20)
   F.ball(u, 0.42, 1.375, 0.036, 0.036, 0.03, ember, 14)
   F.light(u, 0.42, 1.3, 0.55, 1)
 }
 function tier(F, u, v, z) {
   for (const [h, r] of [[0.02, 0.135], [0.17, 0.11], [0.31, 0.085]]) {
-    F.lathe(u, v, z + h, plate(r), porcelain, 28)
-    F.lathe(u, v, z + h + 0.012, [[r * 0.98, 0], [r, 0.003]], brass, 28)
+    F.lathe(u, v, z + h, plate(r), porcelain, 20)
+    F.lathe(u, v, z + h + 0.012, [[r * 0.98, 0], [r, 0.003]], brass, 20)
   }
   F.cord([[u, v, z], [u, v, z + 0.4]], 0.005, brass, 8)
   F.cord(Array.from({ length: 13 }, (_, i) => [u + Math.sin((i / 6) * pi) * 0.025, v, z + 0.425 - Math.cos((i / 6) * pi) * 0.025]), 0.004, brass, 6)
@@ -290,7 +290,7 @@ function washing() {
   under(F, 1.64)
   times(36, (i) => tumbler(F, -1.9 + (i % 18) * 0.105, 0.2 + Math.floor(i / 18) * 0.13, 1.661))
   times(6, (i) => plates(F, 0.25 + i * 0.32, 0.26, 1.661, 6 + (i % 3) * 2, i % 2 ? 0.1 : 0.135))
-  times(9, (i) => (i % 2 ? times(4, (j) => F.lathe(-1.75 + i * 0.44, 0.26, 2.081 + j * 0.03, bowl(0.11, 0.06), porcelain, 24)) : plates(F, -1.75 + i * 0.44, 0.26, 2.081, 9, 0.135)))
+  times(9, (i) => (i % 2 ? times(4, (j) => F.lathe(-1.75 + i * 0.44, 0.26, 2.081 + j * 0.03, bowl(0.11, 0.06), porcelain, 20)) : plates(F, -1.75 + i * 0.44, 0.26, 2.081, 9, 0.135)))
 }
 function holding() {
   // Clean side: food held warm, drinks held cold, close to the Library door.
@@ -299,7 +299,7 @@ function holding() {
     warmingTray(F, u, i !== 1)
     heatLamp(F, u)
   }
-  F.lathe(-1.68, 0.36, TOP, smooth([[0.13, 0], [0.14, 0.02], [0.12, 0.06], [0.13, 0.3], [0.1, 0.36], [0.03, 0.4], [0, 0.4]], 4), steel, 34)
+  F.lathe(-1.68, 0.36, TOP, smooth([[0.13, 0], [0.14, 0.02], [0.12, 0.06], [0.13, 0.3], [0.1, 0.36], [0.03, 0.4], [0, 0.4]], 4), steel, 20)
   F.cord([[-1.68, 0.49, TOP + 0.09], [-1.68, 0.56, TOP + 0.09], [-1.68, 0.565, TOP + 0.06]], 0.01, brass, 8)
   F.ball(-1.68, 0.36, TOP + 0.415, 0.017, 0.017, 0.02, brass, 12)
   times(6, (i) => teacup(F, -1.35 + (i % 3) * 0.14, 0.28 + Math.floor(i / 3) * 0.16, TOP, i))
@@ -308,7 +308,7 @@ function holding() {
   under(F, 1.64, 0.45)
   times(5, (i) => {
     const u = -1.6 + i * 0.8
-    F.lathe(u, 0.27, 1.661, smooth([[0.14, 0], [0.138, 0.03], [0.12, 0.075], [0.07, 0.115], [0, 0.126]], 4), i % 2 ? steel : porcelain, 34)
+    F.lathe(u, 0.27, 1.661, smooth([[0.14, 0], [0.138, 0.03], [0.12, 0.075], [0.07, 0.115], [0, 0.126]], 4), i % 2 ? steel : porcelain, 20)
     F.ball(u, 0.27, 1.803, 0.015, 0.015, 0.018, brass, 12)
     plates(F, u + 0.4 > 1.95 ? -1.95 : u + 0.4, 0.26, 1.661, 5, 0.1)
   })

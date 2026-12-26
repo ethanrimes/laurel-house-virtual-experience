@@ -1275,8 +1275,8 @@ function polish(F, u, v, z, col) {
 const seatCloth = sageTweed,
   creamLinen = material('f3e9d9', 35),
   bowlWhite = material('fffcf4', 16),
-  oatmeal = material('d8c8b0', 56),
-  binding = material('bfae94', 6),
+  oatmeal = material('f0e7d8', 56),
+  binding = material('8f9f7c', 6),
   stepOak = material('e9d9c0', 2)
 // A handwoven oatmeal rug. Its near edge can curve around the footbath steps.
 function wovenRug(F, a, b, near, far) {
@@ -1286,7 +1286,7 @@ function wovenRug(F, a, b, near, far) {
         v = near(u) - grow
       return [u, v + (far + grow - v) * j, z]
     }, col, () => [0, 0, 1])
-  lay(0.012, 0.007, binding)
+  lay(0.045, 0.007, binding)
   lay(0, 0.011, oatmeal)
 }
 // A low oak step with a rounded front, under each armchair and its footbath.
@@ -1438,12 +1438,8 @@ function nailSalon() {
   shelving(G, g(22), 2.6, 2, salonShelf, { col, depth: 0.28, lit: true, rows: 4 })
   for (const x of [19.35, 25.2]) picture(G, g(x), FACE + 0.03, 2.2, 0.8, 1.16)
   for (const x of [18.45, 20.25, 24.1, 26.3]) grandSconce(G, g(x), FACE, 1.92, 1)
-  // The rug runs the length of the walk, and its edge curves around each step.
-  wovenRug(F, 18.4, 29.7, (u) => {
-    const d = Math.abs(u - (19.3 + Math.max(0, Math.min(5, Math.round((u - 19.3) / 1.9))) * 1.9)),
-      r = STEP.half + 0.03
-    return STEP.front + (d < r ? Math.sqrt(r * r - d * d) : 0)
-  }, 2.93)
+  // One rug carries every chair and step, with an even border of oak floor around it.
+  wovenRug(F, 17.8, 29.85, () => 0.36, 2.96)
   for (const x of [20.25, 24.05, 27.85]) drum(at(0, 0), x, S + 1.85, 2.62, 0.5, 0.32, 6.4)
   // Four manicure tables in the second room, end on to the walk.
   const [L0, R0] = [M + 0.12, E - 0.08],
@@ -1462,7 +1458,7 @@ function nailSalon() {
     votive(F, mid + s * 0.42, FACE + 0.13, 1.08, 1.2)
     grandSconce(F, mid + s * 1.02, FACE, 1.92, 1.1)
   }
-  wovenRug(F, L0 + 0.25, R0 - 0.3, () => 0.5, 2.98)
+  wovenRug(F, L0 + 0.3, R0 - 0.36, () => 0.36, 2.96)
   // The same narrow picture across from every manicure table.
   times(4, (i) => portrait(G, g(table(i))))
   times(3, (i) => grandSconce(G, g(table(i + 0.5)), FACE, 1.92, 1))

@@ -782,11 +782,11 @@ function iceRoom(x) {
     }
   }
   haloArch(F, 0, FACE, { half: 1.12, base: 0.06, spring: 2, rise: 0.98, fill: tile, trim: travertine, ring: 0.13, proud: 0.16, sill: false, power: 1.7 })
-  // Basin: a broad brass bowl on a turned pedestal, with a line of cool light under the rim.
+  // Basin: a broad limestone bowl on a turned pedestal, with a line of cool light under the rim.
   F.solid(0, v, 1.24, 1.24)
-  F.lathe(0, v, 0, smooth([[0.4, 0], [0.4, 0.05], [0.33, 0.1], [0.3, 0.3], [0.33, 0.46], [0.5, 0.6], [0.6, 0.74], [0.62, 0.84], [0.62, 0.88]], 5), polished, 72)
-  for (const [r, z, t] of [[0.405, 0.03, 0.02], [0.305, 0.3, 0.017], [0.622, 0.865, 0.016]]) F.lathe(0, v, z, [[r - 0.004, -t], [r + t * 0.7, -t * 0.7], [r + t, 0], [r + t * 0.7, t * 0.7], [r - 0.004, t]], polished, 72)
-  F.lathe(0, v, 0.88, [[0.62, 0], [0.615, 0.018], [0.555, 0.02], [0.54, 0.004], [0.52, -0.07]], polished, 72)
+  F.lathe(0, v, 0, smooth([[0.4, 0], [0.4, 0.05], [0.33, 0.1], [0.3, 0.3], [0.33, 0.46], [0.5, 0.6], [0.6, 0.74], [0.62, 0.84], [0.62, 0.88]], 5), travertine, 72)
+  for (const [r, z, t] of [[0.405, 0.03, 0.02], [0.305, 0.3, 0.017], [0.622, 0.865, 0.016]]) F.lathe(0, v, z, [[r - 0.004, -t], [r + t * 0.7, -t * 0.7], [r + t, 0], [r + t * 0.7, t * 0.7], [r - 0.004, t]], travertine, 72)
+  F.lathe(0, v, 0.88, [[0.62, 0], [0.615, 0.018], [0.555, 0.02], [0.54, 0.004], [0.52, -0.07]], travertine, 72)
   F.lathe(0, v, 0.852, [[0.545, 0], [0.538, 0.014]], glow, 56)
   // The bowl is heaped with crushed ice, larger pieces lying over fine ones.
   const lump = (a, r) => 0.008 * Math.sin(a * 7 + r * 38) * Math.sin(r * 51 + a * 3) + 0.006 * Math.sin(a * 17 - r * 63),
@@ -810,18 +810,18 @@ function iceRoom(x) {
       s = i % 9 === 0 ? vary(0.034, 0.05) : i % 3 === 0 ? vary(0.022, 0.034) : vary(0.012, 0.022)
     shard(Math.cos(a) * r, v + Math.sin(a) * r, heap(r, a) + vary(-0.004, 0.006), s)
   })
-  // The chute, through a brass plate in the tile. The ice maker sits behind the wall.
-  F.box(0, FACE + 0.03, 1.72, 0.5, 0.03, 0.42, polished)
+  // The chute, through a limestone plate in the tile. The ice maker sits behind the wall.
+  F.box(0, FACE + 0.03, 1.72, 0.5, 0.03, 0.42, travertine)
   F.box(0, FACE + 0.05, 1.72, 0.3, 0.012, 0.23, soot)
   F.sheet(16, 8, (i, j) => {
     const a = pi * (1 + i)
     return [Math.cos(a) * 0.14, FACE + 0.03 + 0.42 * j, 1.77 - 0.2 * j + Math.sin(a) * 0.12]
-  }, polished, () => [0, 0, -1])
+  }, travertine, () => [0, 0, -1])
   F.sheet(16, 8, (i, j) => {
     const a = pi * (1 + i)
     return [Math.cos(a) * 0.132, FACE + 0.03 + 0.42 * j, 1.772 - 0.2 * j + Math.sin(a) * 0.112]
-  }, polished, () => [0, 0, 1])
-  for (const s of sides) F.cord([[s * 0.136, FACE + 0.03, 1.772], [s * 0.136, FACE + 0.45, 1.572]], 0.007, polished, 8)
+  }, travertine, () => [0, 0, 1])
+  for (const s of sides) F.cord([[s * 0.136, FACE + 0.03, 1.772], [s * 0.136, FACE + 0.45, 1.572]], 0.007, travertine, 8)
   // Ice lies thick in the chute, spills over its lip and drops to the top of the heap.
   times(420, (i) => {
     const t = (i + 0.5) / 420,
@@ -841,7 +841,7 @@ function iceRoom(x) {
   // Meltwater runs to a ring drain round the basin, set in a band of green penny rounds edged in brass.
   F.lathe(0, v, 0.004, [[1.02, 0.002], [0.8, 0.002]], material('7fa274', 46), 96)
   for (const r of [0.8, 1.02]) F.lathe(0, v, 0.004, [[r + 0.006, 0.004], [r - 0.006, 0.004]], polished, 96)
-  F.lathe(0, v, 0.004, [[0.8, 0.004], [0.74, 0.004]], polished, 72)
+  F.lathe(0, v, 0.004, [[0.8, 0.004], [0.74, 0.004]], travertine, 72)
   times(72, (i) => {
     const a = (i / 72) * 2 * pi
     F.box(Math.cos(a) * 0.77, v + Math.sin(a) * 0.77, 0.0095, 0.04, 0.012, 0.003, iron, a)
@@ -858,7 +858,7 @@ function iceRoom(x) {
   // The planter and lantern are the same warm brass as the scoop and bowls.
   jarTree(F, -1.72, 0.62, 0.8, 1.05, polished)
   lantern(F, 1.7, 0.6, 0, 1.2, true)
-  // A soft light in front of it, so the brass matches the planter.
+  // A soft light in front of it, so the carved stone reads.
   F.light(1.35, 1.35, 1.15, 0.5, 1.5)
   for (const s of sides) wallLight(F, s * 1.72, 2.1)
   downlight(F, 0, 2.6, 1.3)

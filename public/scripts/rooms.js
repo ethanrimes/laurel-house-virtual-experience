@@ -166,7 +166,7 @@ export const layout = [
     38,
     27.4,
     180,
-    'A brass bowl of crushed ice between two lit niches. It is planned if space allows.',
+    'Crushed ice falls into a carved stone bowl in front of a green tiled arch. It is planned if space allows.',
   ],
   [
     'The Caldarium',

@@ -1,3 +1,4 @@
+import { spaces } from './rooms.js'
 const vertexSource = `#version 300 es
 layout(location=0) in vec4 place;
 layout(location=1) in vec3 normal;
@@ -44,6 +45,8 @@ void main(){
  outColor=vec4(pow(max(linear,vec3(.0)),vec3(.454545)),int(Surface.x+.5)==22?opacity():1.);
 }`
 
+// Only the pool hall has water that mirrors the room, so its place on the plan sets where that is drawn.
+const hall = spaces.find((r) => r.id === 15)
 // Phones and tablets load a lighter copy of the same house.
 export const light = matchMedia('(pointer:coarse)').matches
 // The house comes from model/tools/pack.mjs as small groups, each compressed by itself.
@@ -116,7 +119,34 @@ function upload(gl, { records, elements }, { count, box, glass }) {
   gl.bindVertexArray(null)
   const low = [box[0] / 1000 + 27, box[1] / 1000 + 20, box[2] / 1000]
   const high = [box[3] / 1000 + 27, box[4] / 1000 + 20, box[5] / 1000]
-  return { vao, count, glass, low, high, views: [{ seen: -9 }, { seen: -9 }] }
+  // Remember where this group has pool water, which mirrors the room.
+  let water = null
+  const words = new Int16Array(records.buffer)
+  for (let i = 0; i < words.length; i += 8) {
+    if (records[i * 2 + 6] !== 5) continue
+    const px = words[i] / 1000 + 27,
+      py = words[i + 1] / 1000 + 20
+    water ??= { low: [px, py], high: [px, py] }
+    water.low = [Math.min(water.low[0], px), Math.min(water.low[1], py)]
+    water.high = [Math.max(water.high[0], px), Math.max(water.high[1], py)]
+  }
+  return { vao, count, glass, low, high, water, views: [{ seen: -9 }, { seen: -9 }] }
+}
+// The directions a box covers on the plan, as angles to either side of straight ahead.
+function span(low, high, x, y, dx, dy) {
+  if (x > low[0] - 0.3 && x < high[0] + 0.3 && y > low[1] - 0.3 && y < high[1] + 0.3) return [-9, 9]
+  const side = (px, py) => Math.atan2(-dy * (px - x) + dx * (py - y), dx * (px - x) + dy * (py - y))
+  const middle = side((low[0] + high[0]) / 2, (low[1] + high[1]) / 2)
+  let from = 0,
+    to = 0
+  for (const px of [low[0], high[0]])
+    for (const py of [low[1], high[1]]) {
+      const turn = side(px, py) - middle
+      const off = turn > Math.PI ? turn - 2 * Math.PI : turn < -Math.PI ? turn + 2 * Math.PI : turn
+      from = Math.min(from, off)
+      to = Math.max(to, off)
+    }
+  return [middle + from, middle + to]
 }
 // Unpack a few groups at a time and hand each to the graphics card before starting the next.
 async function loadHouse(gl) {
@@ -280,7 +310,21 @@ export async function createRenderer(canvas) {
     gl.uniform2f(uniform.lens, fx, fx * aspect)
     gl.uniform3f(uniform.right, -dy, dx, 0)
     gl.uniform1f(uniform.Seconds, time * 0.001)
-    const reflect = x > 16 && x < 41 && y > 12 && y < 31
+    let reflect = x > hall.x - 1.4 && x < hall.x + hall.w + 1.4 && y > hall.y - 1.4 && y < hall.y + hall.h + 1.4
+    // Water can only mirror what stands in the same direction as itself, so while moving,
+    // leave everything else out of the reflection, or all of it when no water is in view.
+    let mirror = [-9, 9]
+    if (reflect && !complete && Math.abs(pitch) < 35) {
+      const sight = Math.atan(1 / fx) + 0.12
+      mirror = [9, -9]
+      for (const { water } of groups) {
+        if (!water) continue
+        const [from, to] = span(water.low, water.high, x, y, dx, dy)
+        if (from > sight || to < -sight) continue
+        mirror = [Math.min(mirror[0], from - 0.08), Math.max(mirror[1], to + 0.08)]
+      }
+      reflect = mirror[0] < mirror[1]
+    }
     for (let pass = reflect ? 1 : 0; pass >= 0; pass--) {
       gl.bindTexture(gl.TEXTURE_2D, pass || !reflect ? dummy : reflected)
       gl.bindFramebuffer(gl.FRAMEBUFFER, pass ? target : null)
@@ -299,8 +343,10 @@ export async function createRenderer(canvas) {
       for (const group of groups) {
         if (group.glass && pass) continue
         const { low, high } = group
-        // While moving, the water reflects the pool hall itself and not the rooms beyond it.
-        if (pass && !complete && (high[0] < 17 || low[0] > 40.6 || high[1] < 12.7 || low[1] > 30)) continue
+        if (pass && mirror[0] > -9) {
+          const [from, to] = span(low, high, x, y, dx, dy)
+          if (from > mirror[1] || to < mirror[0]) continue
+        }
         const a = (low[0] + high[0]) / 2 - x,
           b = (low[1] + high[1]) / 2 - y
         const wide = Math.hypot(high[0] - low[0], high[1] - low[1]) / 2

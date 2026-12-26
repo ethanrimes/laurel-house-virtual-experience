@@ -54,7 +54,7 @@ for (const r of spaces) {
             ? 'hall vertical'
             : r.id === 3 || r.id === 21
               ? 'hall'
-              : r.id <= 9 || r.id > 25
+              : r.id <= 9 || (r.id > 25 && r.id !== 32)
                 ? 'spa'
                 : ''
   Object.assign(button.style, {
@@ -65,9 +65,16 @@ for (const r of spaces) {
     // The Longevity Studio's label sits clear of the private rooms inside it.
     paddingBottom: r.id === 7 ? '3.2%' : '',
   })
+  if (r.corner) {
+    // Leave the corner that belongs to another room open, and keep the label clear of it.
+    const across = (r.corner.w / r.w) * 100 + '%',
+      down = (r.corner.h / r.h) * 100 + '%'
+    button.style.clipPath = `polygon(${across} 0, 100% 0, 100% 100%, 0 100%, 0 ${down}, ${across} ${down})`
+    button.style.paddingLeft = (r.corner.w / 54) * 100 + '%'
+  }
   button.onclick = () => selectRoom(r.id)
   // Too small for a readable name on a phone, where the list above the plan has every room.
-  if ((r.w < 5.6 || r.h < 2.3) && !button.classList.contains('hall')) button.classList.add('small')
+  if ((r.w - (r.corner?.w ?? 0) < 5.6 || r.h < 2.3) && !button.classList.contains('hall')) button.classList.add('small')
   el('drawing').append(button)
 }
 for (const r of [...spaces].sort((a, b) => a.name.replace('The ', '').localeCompare(b.name.replace('The ', ''))))
@@ -206,7 +213,8 @@ function slugFor(room) {
 }
 function visitLink() {
   const [slug, above] = location.hash.slice(1).split('/')
-  const room = spaces.find((r) => slugFor(r) === slug)
+  // Links from before the kitchen had a room of its own still open the Bistro.
+  const room = spaces.find((r) => slugFor(r) === (slug === 'bistro-kitchen' ? 'bistro' : slug))
   if (room) visit(room, above === 'whole-room')
   else {
     reset()

@@ -543,8 +543,10 @@ function shell() {
     [53.1, 1.35, 'square'],
   ])
   for (const room of layout) {
-    const { x, y, w, h, id } = room
-    if (id === 30) continue // The public restrooms are drawn inside the Bistro's back rooms.
+    const { x, y, h, id } = room
+    // The Back Kitchen and the public restrooms are drawn with the Bistro, as one block.
+    if (id === 30 || id === 32) continue
+    const w = id === 2 ? 24 : room.w
     if (id === 3) {
       inPlace(() => {
         box(26.1, CENTER, -0.085, 52.2, 2.6, 0.16, material('f2dcb9', 8), 0, 0, 0.19)

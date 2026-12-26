@@ -26,15 +26,15 @@ export const layout = [
     'Tall white windows, green ladder shelves and painted built-ins frame an edit of linens, apothecary goods and gifts, with a dedicated wrapping station.',
   ],
   [
-    'Bistro & Kitchen',
+    'The Bistro',
     30,
     35.6,
-    24,
+    17.34,
     5.7,
     33.3,
     38.45,
     90,
-    'A neighborhood bistro with forty seats for coffee, a light lunch and afternoon tea, under white windows with sage roman shades. Look for the menu in its brass-edged arch, the marble counter with salads, sandwiches and cakes under glass, long green banquettes with tub chairs in three fabrics, marble tables that slide together, and a small bar with stools by the window. A small kitchen for salads, sandwiches and warm rolls sits behind the counter.',
+    'A neighborhood bistro with forty seats for coffee, a light lunch and afternoon tea, under white windows with sage roman shades. Look for the menu in its brass-edged arch, the marble counter with salads, sandwiches and cakes under glass, long green banquettes with tub chairs in three fabrics, marble tables that slide together, and a small bar with stools by the window. The food is prepared in the Back Kitchen, a separate room behind the menu wall.',
   ],
   [
     'Welcome Gallery',
@@ -355,6 +355,17 @@ export const layout = [
     90,
     'A hushed sitting room beside the pool, with camel leather armchairs, tea and lit walnut shelves, for resting between the heat and the water.',
   ],
+  [
+    'Back Kitchen',
+    47.34,
+    35.6,
+    6.66,
+    5.7,
+    53.0,
+    36.2,
+    -150,
+    'The Bistro’s own kitchen, a separate staff room of about 250 square feet behind the menu wall. A chilled bench for salads and sandwiches faces a prep sink, a countertop oven and two induction rings under a steel hood, so there is no cooking range. A door leads to the staff side of the Bistro counter, and a framed opening leads to the Scullery.',
+  ],
 ].map(([name, x, y, w, h, px, py, yaw, description], id) => ({
   id,
   name,
@@ -368,6 +379,10 @@ export const layout = [
   pitch: { 0: 3, 18: -5, 5: -10, 20: -16, 12: -2, 13: -10, 19: -9, 25: -12, 15: -4 }[id] ?? -8,
   // Where the whole-room view takes the ceiling off, just below its lowest part.
   cut: { 10: 2.74, 11: 3.02, 15: 4.6, 22: 3.55, 23: 3.35, 24: 3.35 }[id] ?? 3.82,
+  // How far from the nearest walls it leaves out tall things. The kitchen keeps its hood and refrigerator.
+  ledge: id === 32 ? 0.17 : 0.8,
+  // The Back Kitchen is L-shaped. The Public Restrooms take its rear left corner.
+  corner: id === 32 ? { w: 3.36, h: 4.3 } : null,
   description,
 }))
 export const spaces = layout.map((r) => ({
@@ -380,6 +395,7 @@ export const spaces = layout.map((r) => ({
   // What the whole-room view shows. The plunge and the ice fountain share one open bay.
   bay: r.id === 13 || r.id === 14 ? { x: 35.7, y: r.y, w: 4.6, h: r.h } : r,
 }))
+const inCorner = (r, x, y) => r.corner && x < r.x + r.corner.w && y < r.y + r.corner.h
 // The two private rooms lie inside the Longevity Studio, so the last match wins.
 export const findRoom = (x, y) =>
-  spaces.filter((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h).pop() || spaces[0]
+  spaces.filter((r) => x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h && !inCorner(r, x, y)).pop() || spaces[0]

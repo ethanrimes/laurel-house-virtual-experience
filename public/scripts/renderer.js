@@ -26,14 +26,16 @@ void main(){
 // because discarding points would slow the walking view down.
 const cutaway = `
 uniform vec3 low, high;
-uniform vec2 toward;
+uniform vec2 toward, corner;
+uniform float ledge;
 void cut(){
  vec3 at=Pos*.01;
  if(any(lessThan(at,low))||any(greaterThan(at,high)))discard;
+ if(all(lessThan(at.xy,corner)))discard;
  vec2 side=mix(at.xy-low.xy,high.xy-at.xy,step(0.,toward));
  side=mix(vec2(9.),side,abs(toward));
  float near=min(side.x,side.y);
- if((near<.30&&at.z>.12)||(near<.80&&at.z>1.2))discard;
+ if((near<min(.30,ledge)&&at.z>.12)||(near<ledge&&at.z>1.2))discard;
  // The undersides of vaults and soffits would hide the room below them.
  if(at.z>2.4&&dot(Norm,Eye)<0.)discard;
 }`
@@ -450,7 +452,7 @@ export async function createRenderer(canvas) {
     if (!whole.at) {
       finish(gl, whole.program)
       whole.at = {}
-      for (const key of ['camera', 'forward', 'up', 'right', 'lens', 'size', 'Seconds', 'mirrored', 'finishes', 'pool', 'low', 'high', 'toward'])
+      for (const key of ['camera', 'forward', 'up', 'right', 'lens', 'size', 'Seconds', 'mirrored', 'finishes', 'pool', 'low', 'high', 'toward', 'corner', 'ledge'])
         whole.at[key] = gl.getUniformLocation(whole.program, key)
     }
     const { at } = whole
@@ -518,6 +520,9 @@ export async function createRenderer(canvas) {
     gl.uniform3f(at.up, ...up)
     gl.uniform3f(at.low, ...low)
     gl.uniform3f(at.high, ...high)
+    // An L-shaped room leaves out the corner that belongs to its neighbor.
+    gl.uniform2f(at.corner, ...(room.corner ? [x + room.corner.w - 0.08, y + room.corner.h - 0.08] : [-99, -99]))
+    gl.uniform1f(at.ledge, room.ledge)
     // Walls the camera looks over from behind are left open.
     gl.uniform2f(at.toward, Math.abs(dx) > 0.2 ? -Math.sign(dx) : 0, Math.abs(dy) > 0.2 ? -Math.sign(dy) : 0)
     gl.bindTexture(gl.TEXTURE_2D, dummy)

@@ -9,8 +9,17 @@ ctx.scale(12, 12)
 export function drawMap(position, room) {
   ctx.clearRect(-5, -5, 64, 52)
   const rect = (r) => {
-    ctx.fillRect(r.x, r.y, r.w, r.h)
-    ctx.strokeRect(r.x, r.y, r.w, r.h)
+    const { w, h } = r.corner ?? { w: 0, h: 0 }
+    ctx.beginPath()
+    ctx.moveTo(r.x + w, r.y)
+    ctx.lineTo(r.x + r.w, r.y)
+    ctx.lineTo(r.x + r.w, r.y + r.h)
+    ctx.lineTo(r.x, r.y + r.h)
+    ctx.lineTo(r.x, r.y + h)
+    ctx.lineTo(r.x + w, r.y + h)
+    ctx.closePath()
+    ctx.fill()
+    ctx.stroke()
   }
   ctx.strokeStyle = '#e8e2cc80'
   ctx.lineWidth = 0.18

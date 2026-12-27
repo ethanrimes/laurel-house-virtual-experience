@@ -108,7 +108,7 @@ export function shelf(F, z, from = -WIDE / 2, to = WIDE / 2, d = 0.34) {
 }
 // Counter, cupboards and glazed taupe tile for one stretch of the wall.
 const run = (y, units, options) => fitted(at(53.925, y, pi / 2), units, options)
-export function fitted(F, units, { sink, wide = WIDE, pass } = {}) {
+export function fitted(F, units, { sink, wide = WIDE } = {}) {
   const w = wide / units.length
   F.solid(0, 0.33, wide, 0.68)
   F.box(0, 0.3, 0.06, wide - 0.02, 0.5, 0.12, bronze)
@@ -136,20 +136,12 @@ export function fitted(F, units, { sink, wide = WIDE, pass } = {}) {
   }
   // Wipeable glazed tile from the counter to the first shelf, capped in brass.
   const [across, up] = [Math.round((28 * wide) / WIDE), 9]
-  // `pass` is an opening [from, to, bottom] that the tile stops around.
-  if (pass) {
-    F.box(0, 0.084, (0.895 + pass[2]) / 2, wide, 0.012, pass[2] - 0.895, shade(dado, 0.86))
-    for (const [a, b] of [[-wide / 2, pass[0]], [pass[1], wide / 2]]) F.box((a + b) / 2, 0.084, (pass[2] + 1.585) / 2, b - a, 0.012, 1.585 - pass[2], shade(dado, 0.86))
-  } else F.box(0, 0.084, 1.24, wide, 0.012, 0.69, shade(dado, 0.86))
+  F.box(0, 0.084, 1.24, wide, 0.012, 0.69, shade(dado, 0.86))
   times(up, (j) =>
     times(across, (i) => {
       const tw = wide / across,
         th = 0.69 / up
-      const tone = shade(glaze[(i * 7 + j * 5) % 3], vary(0.96, 1.03)),
-        [a, b] = [(i - across / 2) * tw + 0.0025, (i + 1 - across / 2) * tw - 0.0025],
-        z = 0.895 + (j + 0.5) * th
-      for (const [m, n] of pass && z > pass[2] ? [[a, Math.min(b, pass[0])], [Math.max(a, pass[1]), b]] : [[a, b]])
-        if (n - m > 0.004) F.box((m + n) / 2, 0.092, z, n - m, 0.012, th - 0.005, tone)
+      F.box((i - (across - 1) / 2) * tw, 0.092, 0.895 + (j + 0.5) * th, tw - 0.005, 0.012, th - 0.005, shade(glaze[(i * 7 + j * 5) % 3], vary(0.96, 1.03)))
     }),
   )
   F.box(0, 0.094, 1.592, wide, 0.022, 0.014, brass)

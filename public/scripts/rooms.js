@@ -364,7 +364,7 @@ export const layout = [
     53.0,
     36.2,
     -150,
-    'The Bistro’s own kitchen, a separate staff room of about 250 square feet behind the menu wall. A chilled bench for salads and sandwiches faces a prep sink, a countertop oven and two induction rings under a steel hood, so there is no cooking range. Staff come in from the left of the Bistro counter, through a closed door at the end of the restroom passage, and a framed opening leads to the Scullery. Food reaches the counter through an open pass-through with a marble sill. An exhaust fan above the street window carries cooking air straight outside.',
+    'The Bistro’s own kitchen, a separate staff room of about 250 square feet behind the menu wall. A chilled bench for salads and sandwiches faces a prep sink, a countertop oven and two induction rings under a steel hood, so there is no cooking range. A staff door behind the Bistro counter leads in, away from the restrooms, and a framed opening leads to the Scullery. An exhaust fan above the street window carries cooking air straight outside.',
   ],
 ].map(([name, x, y, w, h, px, py, yaw, description], id) => ({
   id,

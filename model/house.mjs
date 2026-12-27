@@ -1,7 +1,7 @@
 import { layout } from '../public/scripts/rooms.js'
-import { restrooms, POWDER, REST, STAFF, PUBLIC, KITCHEN_DOOR } from './rooms/restrooms.mjs'
+import { restrooms, POWDER, REST, STAFF, PUBLIC } from './rooms/restrooms.mjs'
 import { fitOut } from './rooms/interiors.mjs'
-import { bistro, PASS } from './rooms/bistro.mjs'
+import { bistro, STAFF_DOOR } from './rooms/bistro.mjs'
 import { shadedWindow } from './rooms/tearoom.mjs'
 import { AIR, kitchen } from './rooms/kitchen.mjs'
 import { support } from './rooms/support.mjs'
@@ -431,16 +431,6 @@ function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height
       prev = at + width / 2
       continue
     }
-    if (glazed === 'pass') {
-      // The pass-through from the kitchen to the Bistro counter. Its frame is in bistro.mjs.
-      const [lo, hi] = PASS.z
-      part(at, lo / 2, width, 0.15, lo, field)
-      part(at, (hi + height) / 2, width, 0.15, height - hi, field)
-      solid(vertical ? fixed : at, vertical ? at : fixed, vertical ? 0.15 : width, vertical ? width : 0.15)
-      each(at - width / 2, at + width / 2, (F, m, n, plain) => runWall(F, m, n, 0.075, field, { plain }))
-      prev = at + width / 2
-      continue
-    }
     const rise = glazed ? 1.023 : Math.min(0.77, width * 0.5)
     part(at, (height + (glazed ? 2.272 : 2.24) + rise) / 2, width, 0.15, height - (glazed ? 2.272 : 2.24) - rise, field)
     if (glazed) {
@@ -773,10 +763,11 @@ function arrival() {
   // Members reach the Bistro from the Welcome Gallery through the same door as at the desk.
   apart(() => membersDoor(37, 1, true))
   reseed(1541844536)
-  // One door, to the left of the counter, leads to a short passage. The public restrooms open off
-  // it, and a staff door at its far end leads to the kitchen, which opens to the Scullery.
-  east(47.34, 35.6, 41.3, [[36.24, 0.92, 'members'], [PASS.y, 2 * PASS.half, 'pass']], cream)
-  east(50.7, 35.6, 39.9, [[KITCHEN_DOOR, 0.9, 'members']], cream)
+  // Two doors: the one to the left of the counter leads guests to the public restrooms and nowhere
+  // else. The one behind the counter, by the window, is for staff and leads to the kitchen, which
+  // opens to the Scullery.
+  east(47.34, 35.6, 41.3, [[36.24, 0.92, 'members'], [STAFF_DOOR, 0.92, 'members']], cream)
+  east(50.7, 35.6, 39.9, [], cream)
   north(39.9, 47.34, 50.7, [], cream)
   north(PUBLIC.y0, 47.34, 50.7, PUBLIC.doors.map((x) => [x, 0.95, 'square']), whitePaint)
   east(PUBLIC.mid, PUBLIC.y0, 39.9, [], whitePaint)

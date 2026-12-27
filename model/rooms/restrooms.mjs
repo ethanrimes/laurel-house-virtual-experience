@@ -5,7 +5,7 @@ import { glassVase } from './bistro.mjs'
 import { counter, archMirror, drumSconce, votive, front, downlight } from './suites.mjs'
 import { clad, drum, FACE } from './parlors.mjs'
 import { stack } from './hall.mjs'
-import { feature, hiddenDoor, powderPaper } from '../building/millwork.mjs'
+import { feature, powderPaper } from '../building/millwork.mjs'
 
 // The restrooms: two private powder rooms off the Welcome Gallery, one beside the studios,
 // and private toilet rooms inside the Dressing Suite.
@@ -290,24 +290,9 @@ function publicRoom(s) {
   N.box(0, 0.096, 3.02, 0.54, 0.014, 0.13, plateGreen)
   N.print(0, 0.1045, 3.02, 1, letterQuads(s < 0 ? 'Men' : 'Family', 0.06), ink)
 }
-// The staff door at the far end of the passage. It is paneled like the wall and stays closed, so
-// guests at the restrooms never see into the kitchen.
-export const KITCHEN_DOOR = 36.3
 function lobby() {
-  const W = at(PUBLIC.x1, 0, pi / 2),
-    w = 0.9
-  hiddenDoor(W, KITCHEN_DOOR, 0.078, { w, field: white, pull: true })
-  for (const k of [0, 1]) W.print(KITCHEN_DOOR, 0.0885 + k * 0.004, 1.72, 1, letterQuads('Staff Only', 0.05), plateGreen)
-  // Its kitchen side: two plain panels and a brass handle.
-  const B = at(PUBLIC.x1, KITCHEN_DOOR, -pi / 2)
-  B.box(0, 0.05, 1.94, w, 0.05, 3.86, white)
-  for (const [z, h] of [[0.62, 0.8], [2.1, 1.7]])
-    for (const s of sides) {
-      B.box(s * (w / 2 - 0.14), 0.08, z, 0.022, 0.012, h, white)
-      B.box(0, 0.08, z + s * (h / 2), w - 0.28, 0.012, 0.022, white)
-    }
-  const u = w / 2 - 0.07
-  B.cord([[u, 0.08, 1.08], [u, 0.12, 1.1], [u, 0.12, 1.26], [u, 0.08, 1.28]], 0.007, brass, 8)
+  // Prints between sconces at the end of the view from the counter.
+  stack(at(PUBLIC.x1, 36.3, pi / 2), 0, 0.077, { z: 1.36, reach: 0.45, w: 0.5, h: 0.4 })
   drum(at(0, 0), 49.02, 36.3, 2.95, 0.3, 0.22, 4)
 }
 

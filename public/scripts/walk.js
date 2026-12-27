@@ -244,7 +244,7 @@ export async function start(unavailable, careful) {
         whole = { yaw: w > h ? 90 : 0, pitch: -24, zoom: 1, lens: 1.3 }
       // The fireplaces of the Dogwood Room and the Library are on the right, so look toward that side.
       // The Back Kitchen has a bench along each side, so look down between them.
-      else whole = { yaw: r.id === 32 ? -20 : turn + (w > h * 2.6 ? -8 : r.id === 17 || r.id === 18 ? 24 : -24), pitch: -50, zoom: 1, lens: 3.1 }
+      else whole = { yaw: r.id === 32 ? 0 : turn + (w > h * 2.6 ? -8 : r.id === 17 || r.id === 18 ? 24 : -24), pitch: -50, zoom: 1, lens: 3.1 }
     }
     el('stage').classList.toggle('whole', !!whole)
     el('whole-label').textContent = whole ? 'Walk in this room' : 'See the whole room'

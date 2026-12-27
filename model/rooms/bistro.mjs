@@ -1114,13 +1114,15 @@ const posy = (F, u, v, z, k = 1) => {
   glassVase(F, u, v, z, 0.55 * k, 5, { bare: true })
   gardenRoses(F, u, v, z + 0.15 * k, 0.135 * k, { tones: ['fffdf6', 'faf6ea', 'f5f1dd'], blooms: 6, buds: 4, tall: 0.95 })
 }
-// The menu card on each table: deep green with a brass sprig, in a small brass stand.
+// The menu card on each table: warm ivory like the menu board, with a soft sage edge, a brass sprig
+// and fine green lines of print, in a small brass stand. Real lettering this small would break up.
 const card = (F, u, v, z) => {
   F.box(u, v, z + 0.006, 0.055, 0.04, 0.012, brass)
   F.ball(u, v + 0.008, z + 0.018, 0.011, 0.011, 0.011, brass, 8)
-  F.box(u, v - 0.004, z + 0.092, 0.115, 0.005, 0.155, material('414c33', 6))
-  sprig(F, u, v, z + 0.118, 0.055, 1, agedBrass)
-  F.print(u, v + 0.0005, z + 0.066, 1, letterQuads('THE BISTRO', 0.0085), material('ead9ab'))
+  F.box(u, v - 0.004, z + 0.092, 0.118, 0.005, 0.158, material('94a07c', 6))
+  F.box(u, v - 0.004, z + 0.092, 0.107, 0.0058, 0.147, material('fffaf0'))
+  sprig(F, u, v, z + 0.126, 0.056, 1, agedBrass)
+  ;[[0.054, 0.003], [0.07, 0.002], [0.058, 0.002], [0.066, 0.002]].forEach(([w, h], i) => F.box(u, v - 0.0005, z + (i ? 0.074 - i * 0.012 : 0.078), w, 0.003, h, material(i ? '7d8a66' : '3c4730')))
 }
 const garden = (F, u, v, z, k) => glassVase(F, u, v, z, k * 0.72, 8, { tones: ['fbf8ee', 'f6f0df', 'fffdf6', 'f1ecd8'] })
 // A tall arched window or mirror with a slim bronze grid.

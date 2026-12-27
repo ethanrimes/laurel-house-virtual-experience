@@ -1,7 +1,7 @@
 import { material, shade, pi } from '../building/mesh.mjs'
 import { at, times, sides, vary, smooth, plate, folded } from './boutique.mjs'
 import { downlight } from './suites.mjs'
-import { breadBasket, bowls, plates, boards, jug, herbPot } from './bistro.mjs'
+import { PASS, bowls, plates, boards, jug, herbPot } from './bistro.mjs'
 import { leaf } from './restrooms.mjs'
 import { feature } from '../building/millwork.mjs'
 import { fitted, cupboard, drawers, fridge, warmer, bins, shelf, basket, sprayTap } from './scullery.mjs'
@@ -76,13 +76,13 @@ function coldBench() {
   jug(F, 1.15, 0.25, 1.661, 0.85)
   times(3, (i) => basket(F, -0.85 + i * 0.85, 0.27, 2.081, 0.5, 0.28, 0.2, i % 2 === 0))
 }
-// The rest of the cupboards fill the far end of the room, behind the Bistro's menu wall.
+// The rest of the cupboards fill the far end of the room, under the pass-through to the Bistro.
 function pantryBench() {
   const wide = 1.24,
-    F = fitted(at(47.415, 40.6, -pi / 2), [cupboard, drawers], { wide })
-  breadBasket(F, -0.3, 0.36, TOP)
-  plates(F, 0.16, 0.36, TOP, 12, 0.135)
-  bowls(F, 0.45, 0.36, TOP, 5, 0.1)
+    middle = 40.6 - PASS.y,
+    F = fitted(at(47.415, 40.6, -pi / 2), [cupboard, drawers], { wide, pass: [middle - PASS.half, middle + PASS.half, PASS.z[0]] })
+  // The counter stays clear in front of the pass-through to the Bistro.
+  plates(F, 0.43, 0.36, TOP, 12, 0.135)
   for (const z of [1.64, 2.06]) shelf(F, z, -wide / 2, wide / 2)
   F.box(0, 0.36, 1.614, wide - 0.1, 0.02, 0.012, glow)
   F.light(0, 0.4, 1.54, 0.8, 1.6)

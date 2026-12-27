@@ -1,7 +1,7 @@
 import { material, shade, letterQuads, pi } from '../building/mesh.mjs'
 import { at, times, sides, vary, smooth, scaled, plate, bowl, hydrangeas, gardenRoses, branches, weave, sprig, topiary, candle } from './boutique.mjs'
 import { softDamask, joinery } from '../building/millwork.mjs'
-import { feature, hiddenDoor } from '../building/millwork.mjs'
+import { feature, hiddenDoor, ring, FRAME, FRAMEWIDE, whiteTrim } from '../building/millwork.mjs'
 import { tubChair, tubStool, bench, greenVelvet, creamVelvet, leafPrint } from './tearoom.mjs'
 import { clad, gameChair, chandelier } from './parlors.mjs'
 import { haloArch, pictureLight } from '../building/layers.mjs'
@@ -1238,6 +1238,30 @@ function mural(F, c, half, v) {
   ;['Coffee & Espresso', 'Morning Pastries', 'Garden Salads', 'Sandwiches', 'Crab Cakes', 'Lobster Rolls', 'Afternoon Tea'].forEach((t, i) => F.print(c, d + 0.002, 2.45 - i * 0.137, 1, letterQuads(t, 0.06), ink))
   for (const s of sides) F.light(c + s * 0.4, 0.55, 3.2, 0.5, 1.9)
 }
+// An open pass-through in the white wall beside the arches, so food goes from the kitchen straight
+// to the counter. It is framed like the paneling around it and has no door.
+export const PASS = { y: 40.71, half: 0.33, z: [1.048, 1.585] }
+function passThrough() {
+  const F = at(47.34, PASS.y, pi / 2),
+    face = 0.163,
+    wide = PASS.half + 0.054,
+    [z0, z1] = PASS.z
+  feature(F, 'gap', 0, face, 2 * wide, 1.0, 3.3, { recess: true, half: PASS.half, base: z0, spring: z1, rise: 0 })
+  // The lining of the opening, with a marble sill, and a flat casing on the kitchen side.
+  const back = -0.18,
+    deep = face - back,
+    v = (face + back) / 2
+  F.box(0, v + 0.008, z0 + 0.013, 2 * PASS.half, deep + 0.04, 0.026, marble)
+  F.box(0, face + 0.015, z0 + 0.013, 2 * PASS.half + 0.05, 0.03, 0.026, marble)
+  F.box(0, v, z1 - 0.007, 2 * PASS.half, deep, 0.014, whiteTrim)
+  for (const s of sides) {
+    F.box(s * (PASS.half - 0.01), v, (z0 + z1) / 2, 0.02, deep, z1 - z0, whiteTrim)
+    F.box(s * (PASS.half + 0.012), back - 0.002, (z0 + z1) / 2, 0.044, 0.014, z1 - z0, whiteTrim)
+  }
+  ring(F, -wide, wide, z0 - 0.04, z1 + 0.054, face, FRAME, whiteTrim)
+  // The panel above it, as tall as the rest of the paneling.
+  ring(F, -wide, wide, 1.72, 3.27, face, FRAMEWIDE, whiteTrim)
+}
 function backBar() {
   // The end wall, after the inspiration room: one piece of green joinery with three arches. The
   // large one in the center holds the menu, on a mural of climbing leaves, and a smaller arch of
@@ -1266,9 +1290,9 @@ function backBar() {
       }
     B.cord([[swing * (w / 2 - 0.07), 0.08, 1.08], [swing * (w / 2 - 0.07), 0.12, 1.1], [swing * (w / 2 - 0.07), 0.12, 1.26], [swing * (w / 2 - 0.07), 0.08, 1.28]], 0.007, brass, 8)
   }
-  feature(W, 'art', q(40.66), 0.163, 0.66, 1.2, 2.46)
+  passThrough()
   // A little more light on the white wall at each end.
-  for (const s of sides) W.light(q(38.45 + s * 2.2), 1.2, 3.0, 1.0, 2.6)
+  for (const s of sides) W.light(q(38.45 + s * 2.2), 1.2, 3.0, s < 0 ? 1.0 : 0.6, 2.6)
   const F = at(47.18, 38.47, pi / 2),
     mid = 0,
     half = 1.74,
@@ -1375,9 +1399,10 @@ function backBar() {
   times(5, (i) => F.box(0.66, 0.32, z + 0.012 + i * 0.022, 0.3, 0.22, 0.02, i % 2 ? linen : sage))
   // Small brass letters on the restroom door.
   for (const k of [0, 1]) at(47.34, 36.24, pi / 2).print(0, 0.174 + k * 0.004, 1.72, 1, letterQuads('Restrooms', 0.058), agedBrass)
-  // A small framed motto hangs on the wall by the window.
-  const S = at(47.171, 40.66, pi / 2),
-    [w, low, side, bow] = [0.27, 1.3, 2.3, 0.07],
+  // A small framed motto hangs on the wall by the window, above the pass-through.
+  const S = at(47.171, PASS.y, pi / 2),
+    lift = 0.46,
+    [w, low, side, bow] = [0.24, 1.92, 2.7, 0.06],
     head = (q) => side + bow * Math.sqrt(Math.max(0, 1 - q * q)),
     moss = material('36402a', 6)
   S.sheet(28, 24, (i, j) => { const q = -Math.cos(unit(i) * pi); return [q * w, 0.012, low + (head(q) - low) * (0.5 - 0.5 * Math.cos(unit(j) * pi))] }, material('ddd6c0', 6), () => [0, 1, 0])
@@ -1387,9 +1412,9 @@ function backBar() {
     pts.push([w + g, 0.014, low - g], [0, 0.014, low - g])
     S.cord(pts, r, brass, 8)
   }
-  sprig(S, 0, 0.015, 2.2, 0.12, 1, agedBrass)
-  ;['LIFE IS', 'BETTER', 'WITH TEA'].forEach((t, i) => S.print(0, 0.0145, 1.995 - i * 0.135, 1, letterQuads(t, 0.052), moss))
-  sprig(S, 0, 0.015, 1.52, 0.12, 1, agedBrass)
+  sprig(S, 0, 0.015, 2.2 + lift, 0.12, 1, agedBrass)
+  ;['LIFE IS', 'BETTER', 'WITH TEA'].forEach((t, i) => S.print(0, 0.0145, 1.995 + lift - i * 0.135, 1, letterQuads(t, 0.047), moss))
+  sprig(S, 0, 0.015, 1.52 + lift, 0.12, 1, agedBrass)
 }
 function domePendant(x, y, z = 2.45, r = 0.29) {
   const F = at(x, y)

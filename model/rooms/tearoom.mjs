@@ -193,7 +193,7 @@ export function shadedWindow(x, y, width, { deep, sill, daylight, field, linen, 
 }
 // The window itself, in any opening: returns, two white sashes, a stone sill and the shade.
 // glass and face are the depths of the panes and of the wall around the opening.
-export function sashWindow(G, at0, width, { sill, head, glass, face, daylight, linen }) {
+export function sashWindow(G, at0, width, { sill, head, glass, face, daylight, linen, fixed = false }) {
   const W = {
       box: (u, v, z, w, d, t, c) => G.box(at0 + u, v, z, w, d, t, c),
       sheet: (a, b, f, c, n) => G.sheet(a, b, (i, j) => { const [u, v, z] = f(i, j); return [at0 + u, v, z] }, c, n),
@@ -219,10 +219,11 @@ export function sashWindow(G, at0, width, { sill, head, glass, face, daylight, l
     for (const z of [sill + 0.09, head - 0.08]) put(c, z, pane - 0.06, 0.04, glass + 0.036, 0.06)
     if (r > 0.62) put(c, mid, 0.02, h - 0.2, glass + 0.026, 0.036)
     times(rows - 1, (i) => put(c, sill + 0.11 + ((i + 1) * (h - 0.21)) / rows, pane - 0.08, 0.02, glass + 0.026, 0.034))
-    // A small brass latch on each sash.
-    W.box(s * 0.062, glass + 0.075 * k, sill + 0.86, 0.014, 0.018, 0.1, brass)
+    // A small brass latch on each sash that opens.
+    if (!fixed) W.box(s * 0.062, glass + 0.075 * k, sill + 0.86, 0.014, 0.018, 0.1, brass)
   }
   W.box(0, (glass + face + 0.0225) / 2, sill - 0.03, width - 0.004, face + 0.0225 - glass, 0.06, stone)
+  if (!linen) return
   // The shade: a flat length of linen, then four soft folds stacked at the bottom.
   const v0 = Math.max(face - 0.0775, glass + 0.1 * k + 0.012),
     wide = width - 0.03

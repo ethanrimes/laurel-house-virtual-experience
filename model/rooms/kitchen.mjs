@@ -3,7 +3,8 @@ import { at, times, sides, vary, smooth, plate, folded } from './boutique.mjs'
 import { downlight } from './suites.mjs'
 import { PASS, bowls, plates, boards, jug, herbPot } from './bistro.mjs'
 import { leaf } from './restrooms.mjs'
-import { feature } from '../building/millwork.mjs'
+import { sashWindow } from './tearoom.mjs'
+import { feature, taupe } from '../building/millwork.mjs'
 import { fitted, cupboard, drawers, fridge, warmer, bins, shelf, basket, sprayTap } from './scullery.mjs'
 
 // The Bistro kitchen. The menu is light: pastries, salads, sandwiches, crab cakes and lobster
@@ -143,6 +144,46 @@ function refrigerator() {
   times(4, (i) => F.box(0, 0.664, 1.92 + i * 0.026, w - 0.06, 0.012, 0.012, steel))
   F.box(0, 0.32, 0.03, w - 0.04, 0.56, 0.06, smoked)
 }
+// A window onto the street, in line with the Bistro's, with an exhaust fan in the panel above the
+// glass. The fan blows straight out through a louvered vent. The glass does not open, and the vent
+// is more than 10 feet from the nearest Bistro window, so the air cannot drift back in.
+export const AIR = { x: 50.75, half: 0.65 }
+function airWindow(daylight) {
+  const F = at(AIR.x, 41.3, pi),
+    white = material('f0eee4', 16),
+    [sill, head, top] = [1.13, 2.6, 3.3],
+    front = 0.07,
+    outside = -0.203,
+    z = (head + top) / 2 - 0.01,
+    R = 0.215
+  sashWindow(F, 0, 2 * AIR.half, { sill, head, glass: outside, face: 0.0775, daylight, fixed: true })
+  F.box(0, (front + outside) / 2 - 0.004, (head + top) / 2 + 0.004, 2 * AIR.half, front - outside - 0.008, top - head - 0.008, white)
+  F.sheet(14, 8, (i, j) => [(i - 0.5) * 2 * AIR.half, front, head + (top - head) * j], white, () => [0, 1, 0])
+  // One smooth face of wall above and below, so the shadows of the sill and casing fall evenly.
+  for (const [z0, z1, rows] of [[0.21, sill - 0.03, 7], [top + 0.06, 3.654, 3]]) F.sheet(18, rows, (i, j) => [-1.09 + 2.5 * i, 0.0785, z0 + (z1 - z0) * j], taupe, () => [0, 1, 0])
+  F.sheet(18, 1, (i, j) => [-1.09 + 2.5 * i, 0.076 + 0.047 * j, 3.655], white, () => [0, 0, -1])
+  // The casing goes around the glass and the fan together.
+  for (const s of sides) F.box(s * (AIR.half + 0.03), 0.086, (sill + top) / 2 - 0.03, 0.075, 0.026, top - sill + 0.06, white)
+  F.box(0, 0.086, top + 0.035, 2 * AIR.half + 0.135, 0.026, 0.075, white)
+  F.box(0, 0.08, head + 0.012, 2 * AIR.half, 0.03, 0.03, white)
+  // The fan: a steel collar, five blades and a wire guard.
+  const ringAt = (r, v, n = 40) => Array.from({ length: n + 1 }, (_, i) => [Math.cos((i / n) * 2 * pi) * r, v, z + Math.sin((i / n) * 2 * pi) * r])
+  F.sheet(32, 1, (i, j) => [Math.cos(i * 2 * pi) * R * j, front + 0.003, z + Math.sin(i * 2 * pi) * R * j], smoked, () => [0, 1, 0])
+  for (const [r, s] of [[R, 1], [R - 0.012, -1]]) F.sheet(40, 1, (i, j) => [Math.cos(i * 2 * pi) * r, front + 0.055 * j, z + Math.sin(i * 2 * pi) * r], steel, (i) => [s * Math.cos(i * 2 * pi), 0, s * Math.sin(i * 2 * pi)])
+  times(5, (k) => F.sheet(4, 3, (i, j) => {
+    const a = (k / 5) * 2 * pi + (i - 0.5) * (0.75 + 0.2 * j),
+      r = 0.04 + 0.145 * j
+    return [Math.cos(a) * r, front + 0.012 + 0.02 * i, z + Math.sin(a) * r]
+  }, brushed, () => [0, 1, 0]))
+  F.ball(0, front + 0.028, z, 0.045, 0.02, 0.045, steel, 16)
+  F.cord(ringAt(R - 0.004, front + 0.057), 0.011, steel, 8)
+  for (const r of [0.075, 0.125, 0.17]) F.cord(ringAt(r, front + 0.057, 28), 0.0025, steel, 5)
+  times(8, (i) => { const a = (i / 8) * 2 * pi; F.cord([[Math.cos(a) * 0.03, front + 0.057, z + Math.sin(a) * 0.03], [Math.cos(a) * R, front + 0.057, z + Math.sin(a) * R]], 0.0025, steel, 5) })
+  // Outside: a white louvered vent.
+  times(6, (i) => F.box(0, outside - 0.02, z - 0.2 + i * 0.08, 0.5, 0.05, 0.022, white))
+  for (const s of sides) F.box(s * 0.255, outside - 0.02, z, 0.02, 0.06, 0.46, white)
+  F.light(0, 0.3, 1.9, 2.6, 4)
+}
 function passage() {
   // Aprons on oak pegs.
   const F = at(49.15, 39.9)
@@ -157,11 +198,12 @@ function passage() {
     F.cord([[u - 0.06, 0.12, 1.7], [u, 0.13, 1.79], [u + 0.06, 0.12, 1.7]], 0.004, i % 2 ? apron : linen, 6)
   })
 }
-export function kitchen() {
+export function kitchen({ daylight }) {
   coldBench()
   pantryBench()
   hotBench()
   refrigerator()
+  airWindow(daylight)
   passage()
   const H = at(0, 0)
   for (const [x, y] of [[52.3, 36.6], [52.3, 38.2], [52.3, 39.8], [49.9, 40.6], [48.3, 40.6]]) downlight(H, x, y, 1.9)

@@ -3,7 +3,7 @@ import { restrooms, POWDER, REST, STAFF, PUBLIC, KITCHEN_DOOR } from './rooms/re
 import { fitOut } from './rooms/interiors.mjs'
 import { bistro, PASS } from './rooms/bistro.mjs'
 import { shadedWindow } from './rooms/tearoom.mjs'
-import { kitchen } from './rooms/kitchen.mjs'
+import { AIR, kitchen } from './rooms/kitchen.mjs'
 import { support } from './rooms/support.mjs'
 import { boutique, at, apart } from './rooms/boutique.mjs'
 import { gallery, CENTER } from './rooms/gallery.mjs'
@@ -393,9 +393,9 @@ function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height
   let prev = from
   // Stop wall panels and chair rails at each window reveal.
   if (!vertical && (fixed === 0 || fixed === 41.3)) {
-    for (const x of fixed === 0 ? rearBays : streetBays) {
+    for (const x of fixed === 0 ? rearBays : [...streetBays, AIR.x]) {
       const doors = x === 27,
-        half = doors ? 1.255 : fixed === 0 ? 1.09 : 1.16
+        half = doors ? 1.255 : x === AIR.x ? AIR.half : fixed === 0 ? 1.09 : 1.16
       span(prev, x - half)
       span(x - half, x + half, true, doors ? 0 : fixed === 0 ? 0.395 : 1.13)
       prev = x + half
@@ -432,7 +432,7 @@ function wall(vertical, fixed, from, to, doors = [], finish = whitePaint, height
       continue
     }
     if (glazed === 'pass') {
-      // The pass-through from the kitchen to the Bistro counter. Its panel is in bistro.mjs.
+      // The pass-through from the kitchen to the Bistro counter. Its frame is in bistro.mjs.
       const [lo, hi] = PASS.z
       part(at, lo / 2, width, 0.15, lo, field)
       part(at, (hi + height) / 2, width, 0.15, height - hi, field)
@@ -780,7 +780,7 @@ function arrival() {
   north(39.9, 47.34, 50.7, [], cream)
   north(PUBLIC.y0, 47.34, 50.7, PUBLIC.doors.map((x) => [x, 0.95, 'square']), whitePaint)
   east(PUBLIC.mid, PUBLIC.y0, 39.9, [], whitePaint)
-  apart(kitchen)
+  apart(() => kitchen({ daylight }))
 }
 
 const limestone = material('efece4', 15),

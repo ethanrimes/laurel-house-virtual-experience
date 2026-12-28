@@ -287,7 +287,7 @@ export const layout = [
     36.6,
     4.6,
     75,
-    'Deliveries arrive at an outside loading door. An industrial laundry, open shelves of folded linens and robes, a folding table and four screened workstations keep the house running. Sixty small lockers, each sized for a backpack, line the wall by the door for the team. A cleaning closet beside the staff restroom holds a floor sink, tools and a locked cabinet.',
+    'Deliveries arrive at an outside loading door. An industrial laundry, open shelves of folded linens and robes, a folding table and four screened workstations keep the house running. Sixty team lockers, each with room for a winter coat and a backpack, stand by the entrance and near the staff restroom. A cleaning closet beside the staff restroom holds a floor sink, tools and a locked cabinet.',
   ],
   [
     'Red Light Room',

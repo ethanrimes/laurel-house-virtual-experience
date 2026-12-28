@@ -29,7 +29,8 @@ const pi = Math.PI,
   glass = material('ffffff', 22),
   card = material('c9a878', 6),
   rubber = material('6b665c'),
-  porthole = material('7d8f90', 3)
+  porthole = material('7d8f90', 3),
+  camel = material('b8946a', 6)
 
 // Washer-extractor: a stainless cabinet with one large porthole.
 function washer(F, u) {
@@ -119,8 +120,8 @@ function shelving(F, lo, hi, kinds) {
   })
 }
 // Standing-height folding table with a padded linen top and shelves below.
-function foldingTable(x, y) {
-  const F = at(x, y),
+function foldingTable(x, y, turn = 0) {
+  const F = at(x, y, turn),
     [w, d] = [3, 1.15]
   F.solid(0, 0, w, d)
   F.box(0, 0, 0.9, w, d, 0.05, oak)
@@ -270,29 +271,64 @@ function stations(x, y) {
       taskChair(F, u - s * 0.08, k(1.12), t)
     }
 }
-// Small lockers for the team, each sized for a backpack and shared by the day: about 12 in wide,
-// 18 in high and 18 in deep, four high, with a brass latch and number plate on every door.
-const CUBBY = { wide: 0.305, high: 0.457, deep: 0.46, base: 0.1, rows: 4 }
-function lockers(y0, n) {
-  const F = at(35.7, 0, -pi / 2),
-    { wide, high, deep, base, rows } = CUBBY,
-    f = 0.1 + deep,
+// Lockers for the team, shared by the day. Each is 15 in wide, 18 in deep and 36 in high, a
+// standard size that takes a winter coat on a hook with a backpack beneath it, two high.
+const LOCKER = { wide: 0.381, high: 0.914, deep: 0.46, base: 0.1 }
+function staffLockers(F, lo, n, open = -1) {
+  const { wide, high, deep, base } = LOCKER,
+    back = 0.1,
+    f = back + deep,
     long = n * wide,
-    mid = -(y0 + long / 2),
-    top = base + rows * high
-  F.solid(mid, 0.1 + deep / 2, long + 0.04, deep)
-  F.box(mid, 0.1 + deep / 2, (base + top) / 2, long + 0.036, deep, top - base, shade(green, 0.8))
-  F.box(mid, 0.1 + (deep - 0.05) / 2, base / 2, long, deep - 0.05, base, bronze)
-  F.box(mid, 0.1 + (deep + 0.03) / 2, top + 0.022, long + 0.07, deep + 0.03, 0.044, green)
-  times(n, (i) =>
-    times(rows, (j) => {
-      const u = -(y0 + (i + 0.5) * wide),
-        z = base + (j + 0.5) * high
+    mid = lo + long / 2,
+    top = base + 2 * high,
+    shell = shade(green, 0.8),
+    door = (u, z) => {
       F.box(u, f + 0.008, z, wide - 0.008, 0.018, high - 0.008, green)
-      F.box(u, f + 0.019, z + high / 2 - 0.06, 0.07, 0.005, 0.032, brass)
-      F.box(u + wide / 2 - 0.035, f + 0.026, z, 0.016, 0.018, 0.075, brass)
-    })
-  )
+      F.box(u, f + 0.019, z + high / 2 - 0.09, 0.085, 0.005, 0.036, brass)
+      F.box(u - wide / 2 + 0.04, f + 0.028, z, 0.016, 0.022, 0.13, brass)
+      for (const k of [0, 1, 2]) F.box(u, f + 0.0175, z - high / 2 + 0.09 + k * 0.028, 0.16, 0.003, 0.008, shell)
+    }
+  F.solid(mid, back + deep / 2, long + 0.04, deep)
+  F.box(mid, back + (deep - 0.05) / 2, base / 2, long, deep - 0.05, base, bronze)
+  F.box(mid, back + (deep + 0.03) / 2, top + 0.022, long + 0.07, deep + 0.03, 0.044, green)
+  const body = (a, b, z0, z1) => b > a && F.box((a + b) / 2, back + deep / 2, (z0 + z1) / 2, b - a, deep, z1 - z0, shell)
+  if (open < 0) body(lo - 0.018, lo + long + 0.018, base, top)
+  else {
+    // One upper locker stands open, to show how a coat and a backpack fit.
+    const a = lo + open * wide,
+      b = a + wide,
+      u = (a + b) / 2,
+      z = base + high
+    body(lo - 0.018, a, base, top)
+    body(b, lo + long + 0.018, base, top)
+    body(a, b, base, z)
+    for (const t of [a + 0.005, b - 0.005]) F.box(t, back + deep / 2, z + high / 2, 0.01, deep, high, taupe)
+    F.box(u, back + 0.006, z + high / 2, wide, 0.012, high, taupe)
+    F.box(u, back + deep / 2, z + 0.008, wide, deep, 0.016, taupe)
+    F.box(u, back + deep / 2, top - 0.008, wide, deep, 0.016, taupe)
+    F.cord([[u, back + 0.2, top - 0.016], [u, back + 0.2, top - 0.06], [u, back + 0.225, top - 0.075], [u, back + 0.24, top - 0.055]], 0.006, brass, 8)
+    // The coat: narrow at the collar, full at the hem, folded softly down its length.
+    const coat = (t) => [0.055 + 0.105 * Math.max(0, Math.min(1, t * 6)) ** 0.6 + 0.008 * t, 0.035 + 0.05 * Math.max(0, Math.min(1, t * 4))]
+    F.sheet(44, 26, (p, t) => {
+      const c = p * 2 * pi,
+        [w, d] = coat(t),
+        fold = 1 + 0.07 * t * Math.sin(c * 7 + 1.3 * t)
+      return [u + Math.cos(c) * w * fold, back + 0.135 + Math.sin(c) * d * fold, top - 0.07 - t * 0.74]
+    }, camel, (p) => [Math.cos(p * 2 * pi), Math.sin(p * 2 * pi), 0.1])
+    F.box(u, back + 0.224, top - 0.46, 0.006, 0.004, 0.6, shade(camel, 0.7))
+    // The backpack, standing in front of it.
+    F.padded(u, back + 0.32, z + 0.2, 0.28, 0.16, 0.38, sage, 0, 0.3)
+    F.padded(u, back + 0.405, z + 0.13, 0.21, 0.06, 0.19, shade(sage, 0.88), 0, 0.3)
+    F.box(u, back + 0.436, z + 0.2, 0.12, 0.004, 0.008, brass)
+    F.cord([[u - 0.04, back + 0.31, z + 0.375], [u - 0.03, back + 0.31, z + 0.425], [u + 0.03, back + 0.31, z + 0.425], [u + 0.04, back + 0.31, z + 0.375]], 0.008, shade(sage, 0.7), 8)
+    // Its door, swung wide on the far side.
+    F.box(b - 0.01, f + wide / 2, z + high / 2, 0.018, wide - 0.008, high - 0.008, green)
+    F.box(b - 0.026, f + wide - 0.04, z + high / 2, 0.022, 0.016, 0.13, brass)
+    F.light(u, f + 0.25, top - 0.1, 0.35, 0.7)
+  }
+  times(n, (i) => {
+    for (const k of [0, 1]) if (i !== open || !k) door(lo + (i + 0.5) * wide, base + (k + 0.5) * high)
+  })
 }
 
 // Built-in cupboards for files and supplies.
@@ -389,20 +425,24 @@ function cleaning() {
 export function backOfHouse({ daylight }) {
   reseed(90214417)
   const N = at(0, 7.2, pi)
-  lockers(0.75, 15)
+  // Sixty lockers: twenty-six beside the entrance and thirty-four in receiving, near the staff restroom.
+  staffLockers(at(35.7, 0, -pi / 2), -5.31, 13, 2)
+  staffLockers(at(47.1, 0, -pi / 2), -3.75, 9)
+  staffLockers(at(54, 0, pi / 2), 1.3, 8)
   stations(39.4, 2.35)
   cupboards(at(38.7, 0, pi / 2), 5.12, 6.6, 3)
   washer(N, -42.92)
   washer(N, -44.02)
   dryer(N, -45.11)
   dryer(N, -46.16)
-  foldingTable(44.6, 2.15)
-  hamper(42.75, 0.95, pi / 2)
-  hamper(46.5, 0.95, pi / 2)
+  // Clean linen is kept beside the folding table, away from coats and deliveries.
+  foldingTable(44.6, 1.95, pi / 2)
+  shelving(at(42.14, 0, -pi / 2), -3.15, -0.1, ['blankets', 'robes', 'towels'])
+  shelving(at(47.1, 0, pi / 2), 0.45, 3.75, ['towels', 'sheets'])
+  hamper(44.6, 5.3)
+  hamper(49.3, 3.1, pi / 2)
   dockDoor(51.4, daylight)
   flatbed(49.0, 1.7, 1.35)
   shelving(N, -49.85, -47.45, ['robes', 'robes', 'sheets'])
   cleaning()
-  shelving(at(47.1, 0, -pi / 2), -3.75, -0.45, ['towels', 'sheets'])
-  shelving(at(54, 0, pi / 2), 1.3, 4.35, ['blankets', 'robes', 'towels'])
 }

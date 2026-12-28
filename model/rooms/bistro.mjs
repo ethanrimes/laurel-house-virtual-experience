@@ -1250,10 +1250,10 @@ function backBar() {
   const [W, q] = clad('east', 47.34, 35.68, 41.22, [], joinery)
   for (const [y, w, swing] of [[36.24, 0.92, 1], [STAFF_DOOR, 0.92, -1]]) {
     const guests = y < 38
-    hiddenDoor(W, q(y), 0.163, { w, field: joinery, pull: !guests })
-    if (guests) {
-      // A tall brass handle, so guests find the door at once.
-      const u = q(y) - w / 2 + 0.056
+    hiddenDoor(W, q(y), 0.163, { w, field: joinery })
+    {
+      // The same tall brass handle on both, each on the side away from the arches.
+      const u = q(y) - swing * (w / 2 - 0.056)
       W.tube(u, 0.252, 1.16, 0.0155, 0.78, brass, 0.0155, 20)
       for (const s of sides) {
         W.ball(u, 0.252, 1.16 + s * 0.39, 0.021, 0.021, 0.021, brass, 14)

@@ -57,8 +57,8 @@ function connectUnreal(onUpdated) {
     current.onerror = fail
     current.onclose = (event) => {
       if (socket !== current) return
+      lost()
       if (event.code === 4009) onUpdated()
-      else lost()
     }
     current.onopen = () => {
       if (socket !== current) return
@@ -150,7 +150,12 @@ export async function start(unavailable, careful) {
     createRenderer(canvas),
     fetch('/house/collision.json', { cache: 'no-store' }).then((r) => r.json()),
   ])
-  const unreal = connectUnreal(() => unavailable(room))
+  // The GPU holds another version of the house. Offer a refresh only if the site has a newer one,
+  // because the GPU itself may be the one that is behind.
+  const unreal = connectUnreal(async () => {
+    const latest = await fetch('/house/house.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => null)
+    if (active && latest && latest.hash !== draw.meshId) unavailable(room)
+  })
   let visits = 0
   const pressed = new Set()
   // Preserve short taps even if a slow frame spans both key events.

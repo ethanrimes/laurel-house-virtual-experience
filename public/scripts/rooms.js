@@ -287,7 +287,7 @@ export const layout = [
     36.6,
     4.6,
     75,
-    'Deliveries arrive at an outside loading door. An industrial laundry, open shelves of folded linens and robes, a folding table and four screened workstations keep the house running.',
+    'Deliveries arrive at an outside loading door. An industrial laundry, open shelves of folded linens and robes, a folding table and four screened workstations keep the house running. Sixty small lockers, each sized for a backpack, line the wall by the door for the team. A cleaning closet beside the staff restroom holds a floor sink, tools and a locked cabinet.',
   ],
   [
     'Red Light Room',
@@ -364,7 +364,7 @@ export const layout = [
     53.0,
     36.2,
     -150,
-    'The Bistro’s own kitchen, a separate staff room of about 250 square feet behind the menu wall. A chilled bench for salads and sandwiches faces a prep sink, a countertop oven and two induction rings under a steel hood, so there is no cooking range. A staff door behind the Bistro counter leads in, away from the restrooms, and a framed opening leads to the Scullery. An exhaust fan above the street window carries cooking air straight outside.',
+    'The Bistro’s own kitchen, a separate staff room of about 250 square feet behind the menu wall. A chilled bench for salads and sandwiches faces a prep sink, a countertop oven and two induction rings under a steel hood, so there is no cooking range. A staff door behind the Bistro counter leads in, away from the restrooms, and a framed opening leads to the Scullery.',
   ],
 ].map(([name, x, y, w, h, px, py, yaw, description], id) => ({
   id,

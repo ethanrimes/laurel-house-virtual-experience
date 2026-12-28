@@ -5,6 +5,7 @@ import { bistro, STAFF_DOOR } from './rooms/bistro.mjs'
 import { shadedWindow } from './rooms/tearoom.mjs'
 import { AIR, kitchen } from './rooms/kitchen.mjs'
 import { support } from './rooms/support.mjs'
+import { CLEAN } from './rooms/backofhouse.mjs'
 import { boutique, at, apart } from './rooms/boutique.mjs'
 import { gallery, CENTER } from './rooms/gallery.mjs'
 import { ironBlack, sashBars, fanBars } from './building/windows.mjs'
@@ -594,7 +595,7 @@ function shell() {
           if (j) light(cx, 39.6, 3.1, 1.5, 4.6)
           else if (i) crystalRound(27, 37.4, 2.78, 1.1)
         } else if (id === 1) return // Recessed lights in every coffer. See coffers.mjs.
-        else if (id === 25 && cy > REST.y0 && ((cx > REST.x0 && cx < REST.x1) || cx > STAFF.x0)) return // Inside the two restrooms.
+        else if (id === 25 && cy > REST.y0 && ((cx > REST.x0 && cx < REST.x1) || cx > CLEAN.x0)) return // Inside the two restrooms and the cleaning closet.
         else if (id === 26 || id === 27) return // Recessed lights, drawn with the rooms.
         else if (id === 2) return // Lit with the tables, the kitchen and the restrooms.
         else if ([2, 9, 16, 17, 19].includes(id)) pendant(cx, cy, 2.92, 3.88, id === 17 ? 0.54 : 0.31)
@@ -863,6 +864,9 @@ function movement() {
   east(REST.x0, REST.y0, REST.y1, [], cream)
   north(STAFF.y0, STAFF.x0, STAFF.x1, [[STAFF.door, 0.95, 'square']], cream)
   east(STAFF.x0, STAFF.y0, STAFF.y1, [], cream)
+  // The cleaning closet, sharing a wall with the staff restroom.
+  north(CLEAN.y0, CLEAN.x0, CLEAN.x1, [[CLEAN.door, 0.95, 'square']], cream)
+  east(CLEAN.x0, CLEAN.y0, CLEAN.y1, [], cream)
   apart(restrooms)
 }
 

@@ -1,6 +1,6 @@
 import { material, shade, pi } from '../building/mesh.mjs'
-import { at, times, sides, vary, smooth, plate, folded } from './boutique.mjs'
-import { downlight } from './suites.mjs'
+import { at, times, sides, vary, smooth, plate } from './boutique.mjs'
+import { downlight, front } from './suites.mjs'
 import { bowls, plates, boards, jug, herbPot } from './bistro.mjs'
 import { leaf } from './restrooms.mjs'
 import { sashWindow } from './tearoom.mjs'
@@ -9,8 +9,8 @@ import { fitted, cupboard, drawers, fridge, warmer, bins, shelf, basket, sprayTa
 
 // The Bistro kitchen. The menu is light: pastries, salads, sandwiches, crab cakes and lobster
 // rolls, so there is no range line. One side is a cold bench for salads and sandwiches. The
-// other has a prep sink, a countertop oven, two induction rings and a sandwich press under a
-// plain steel hood. It is finished like the Scullery, which it opens into.
+// other has a prep sink, a countertop oven and two induction rings under a plain steel hood, and
+// ends in a built-in refrigerator. It is finished like the Scullery, which it opens into.
 const steel = material('d2d0ca', 3),
   brushed = material('b9b6af', 3),
   smoked = material('4a433a', 3),
@@ -20,6 +20,7 @@ const steel = material('d2d0ca', 3),
   block = material('c8b494', 2),
   linen = material('f4ecdf', 6),
   apron = material('6e755d', 6),
+  cabinet = apron,
   peg = material('ab9478', 2),
   glow = material('fff0d4', 4),
   ember = material('f2a659', 4)
@@ -67,6 +68,10 @@ function coldBench() {
   plates(F, 1.62, 0.36, TOP, 12, 0.135)
   bowls(F, 1.92, 0.36, TOP, 5, 0.1)
   boards(F, -1.72, TOP)
+  // Sandwich press.
+  F.padded(1.12, 0.36, TOP + 0.05, 0.38, 0.36, 0.08, brushed, 0, 0.2)
+  F.padded(1.12, 0.36, TOP + 0.14, 0.38, 0.36, 0.08, steel, 0, 0.2)
+  F.cord([[0.96, 0.53, TOP + 0.15], [0.96, 0.6, TOP + 0.17], [1.28, 0.6, TOP + 0.17], [1.28, 0.53, TOP + 0.15]], 0.01, smoked, 10)
   for (const z of [1.64, 2.06]) shelf(F, z)
   F.box(0, 0.36, 1.614, WIDE - 0.1, 0.02, 0.012, glow)
   for (const u of [-1.4, -0.47, 0.47, 1.4]) F.light(u, 0.4, 1.54, 0.6, 1.5)
@@ -77,7 +82,9 @@ function coldBench() {
   times(5, (i) => basket(F, -1.6 + i * 0.8, 0.27, 2.081, 0.5, 0.28, 0.2, i % 2 === 0))
 }
 function hotBench() {
-  const F = fitted(at(53.925, 39.1, pi / 2), [cupboard, bins, warmer, drawers, drawers, cupboard], { sink: -1.4 })
+  // The counter stops at the refrigerator, which stands at the street end of the same wall.
+  fitted(at(53.925, 38.7, pi / 2), [cupboard, bins, warmer, drawers, drawers], { sink: -1, wide: 3.32 })
+  const F = at(53.925, 39.1, pi / 2)
   sprayTap(F, -1.4)
   // Countertop convection oven with a glass door.
   const o = -0.3
@@ -93,11 +100,6 @@ function hotBench() {
   F.lathe(0.43, 0.37, TOP + 0.032, [[0, 0], [0.12, 0], [0.142, 0.045], [0.146, 0.046], [0.124, 0.006], [0, 0.005]], steel, 36)
   F.cord([[0.43, 0.5, TOP + 0.07], [0.43, 0.6, TOP + 0.095], [0.43, 0.7, TOP + 0.1]], 0.009, steel, 10)
   times(3, (i) => F.ball(0.43 + Math.cos(i * 2.1) * 0.06, 0.37 + Math.sin(i * 2.1) * 0.06, TOP + 0.05, 0.036, 0.036, 0.013, material('c99a5c', 49), 14))
-  // Sandwich press.
-  F.padded(1.26, 0.36, TOP + 0.05, 0.38, 0.36, 0.08, brushed, 0, 0.2)
-  F.padded(1.26, 0.36, TOP + 0.14, 0.38, 0.36, 0.08, steel, 0, 0.2)
-  F.cord([[1.1, 0.53, TOP + 0.15], [1.1, 0.6, TOP + 0.17], [1.42, 0.6, TOP + 0.17], [1.42, 0.53, TOP + 0.15]], 0.01, smoked, 10)
-  folded(F, 1.78, 0.36, TOP, 4, { w: 0.36, d: 0.28, cols: [linen] })
   // A plain steel hood over the oven and the rings.
   const h = 0.3
   F.box(h, 0.33, 2.13, 1.86, 0.64, 0.24, steel)
@@ -108,65 +110,41 @@ function hotBench() {
     F.lathe(h + s * 0.55, 0.36, 1.99, [[0, 0], [0.045, 0], [0.05, 0.008]], glow, 20)
     F.light(h + s * 0.55, 0.42, 1.85, 0.9, 1.9)
   }
-  for (const z of [1.64, 2.06]) {
-    shelf(F, z, -2.06, -0.72)
-    shelf(F, z, 1.32, 2.06)
-  }
+  for (const z of [1.64, 2.06]) shelf(F, z, -2.06, -0.72)
   times(3, (i) => bowls(F, -1.8 + i * 0.4, 0.25, 1.661, 4, 0.115))
   times(2, (i) => basket(F, -1.7 + i * 0.6, 0.27, 2.081, 0.46, 0.28, 0.2, i === 0))
-  plates(F, 1.52, 0.25, 1.661, 10, 0.12)
-  jug(F, 1.84, 0.25, 1.661, 0.8)
-  basket(F, 1.7, 0.27, 2.081, 0.46, 0.28, 0.2, true)
 }
 function refrigerator() {
-  // One upright steel refrigerator on the street wall.
-  const F = at(52.25, 41.22, pi),
-    [w, tall] = [0.78, 2.04]
-  F.solid(0, 0.36, w, 0.72)
-  F.box(0, 0.34, tall / 2 + 0.03, w, 0.64, tall - 0.06, brushed)
-  F.padded(0, 0.68, 1.02, w - 0.02, 0.06, 1.7, steel, 0, 0.04)
-  F.cord([[-0.3, 0.7, 0.75], [-0.3, 0.755, 0.75], [-0.3, 0.755, 1.45], [-0.3, 0.7, 1.45]], 0.013, steel, 12)
-  times(4, (i) => F.box(0, 0.664, 1.92 + i * 0.026, w - 0.06, 0.012, 0.012, steel))
-  F.box(0, 0.32, 0.03, w - 0.04, 0.56, 0.06, smoked)
+  // A built-in refrigerator that ends the working wall, faced in the same green as the cupboards.
+  const w = 0.78,
+    tall = 2.24,
+    F = at(53.925, 40.77, pi / 2)
+  F.solid(0, 0.35, w, 0.7)
+  F.box(0, 0.32, tall / 2 + 0.05, w, 0.6, tall - 0.1, shade(cabinet, 0.96))
+  F.box(0, 0.3, 0.05, w - 0.02, 0.5, 0.1, smoked)
+  for (const [z, h] of [[0.4, 0.58], [1.38, 1.34], [2.145, 0.15]]) front(F, 0, z, w - 0.03, h, 0.62, cabinet, { pull: '' })
+  // Long brass handles on the door and on the freezer drawer.
+  const u = -w / 2 + 0.075
+  for (const [a, b] of [[[u, 1.0], [u, 1.62]], [[-0.24, 0.6], [0.24, 0.6]]]) {
+    F.cord([[a[0], 0.69, a[1]], [b[0], 0.69, b[1]]], 0.011, brass, 12)
+    for (const t of [0.12, 0.88]) {
+      const [p, z] = [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]
+      F.cord([[p, 0.69, z], [p, 0.635, z]], 0.008, brass, 8)
+    }
+  }
 }
-// A window onto the street, in line with the Bistro's, with an exhaust fan in the panel above the
-// glass. The fan blows straight out through a louvered vent. The glass does not open, and the vent
-// is more than 10 feet from the nearest Bistro window, so the air cannot drift back in.
+// A plain window onto the street, in line with the Bistro's.
 export const AIR = { x: 50.75, half: 0.65 }
-function airWindow(daylight) {
+function streetWindow(daylight) {
   const F = at(AIR.x, 41.3, pi),
     white = material('f0eee4', 16),
-    [sill, head, top] = [1.13, 2.6, 3.3],
-    front = 0.07,
-    outside = -0.203,
-    z = (head + top) / 2 - 0.01,
-    R = 0.215
-  sashWindow(F, 0, 2 * AIR.half, { sill, head, glass: outside, face: 0.0775, daylight, fixed: true })
-  F.box(0, (front + outside) / 2 - 0.004, (head + top) / 2 + 0.004, 2 * AIR.half, front - outside - 0.008, top - head - 0.008, white)
-  F.sheet(14, 8, (i, j) => [(i - 0.5) * 2 * AIR.half, front, head + (top - head) * j], white, () => [0, 1, 0])
+    [sill, top] = [1.13, 3.3]
+  sashWindow(F, 0, 2 * AIR.half, { sill, head: top, glass: -0.203, face: 0.0775, daylight })
   // One smooth face of wall above and below, so the shadows of the sill and casing fall evenly.
   for (const [z0, z1, rows] of [[0.21, sill - 0.03, 7], [top + 0.06, 3.654, 3]]) F.sheet(18, rows, (i, j) => [-1.09 + 2.5 * i, 0.0785, z0 + (z1 - z0) * j], taupe, () => [0, 1, 0])
   F.sheet(18, 1, (i, j) => [-1.09 + 2.5 * i, 0.076 + 0.047 * j, 3.655], white, () => [0, 0, -1])
-  // The casing goes around the glass and the fan together.
   for (const s of sides) F.box(s * (AIR.half + 0.03), 0.086, (sill + top) / 2 - 0.03, 0.075, 0.026, top - sill + 0.06, white)
   F.box(0, 0.086, top + 0.035, 2 * AIR.half + 0.135, 0.026, 0.075, white)
-  F.box(0, 0.08, head + 0.012, 2 * AIR.half, 0.03, 0.03, white)
-  // The fan: a steel collar, five blades and a wire guard.
-  const ringAt = (r, v, n = 40) => Array.from({ length: n + 1 }, (_, i) => [Math.cos((i / n) * 2 * pi) * r, v, z + Math.sin((i / n) * 2 * pi) * r])
-  F.sheet(32, 1, (i, j) => [Math.cos(i * 2 * pi) * R * j, front + 0.003, z + Math.sin(i * 2 * pi) * R * j], smoked, () => [0, 1, 0])
-  for (const [r, s] of [[R, 1], [R - 0.012, -1]]) F.sheet(40, 1, (i, j) => [Math.cos(i * 2 * pi) * r, front + 0.055 * j, z + Math.sin(i * 2 * pi) * r], steel, (i) => [s * Math.cos(i * 2 * pi), 0, s * Math.sin(i * 2 * pi)])
-  times(5, (k) => F.sheet(4, 3, (i, j) => {
-    const a = (k / 5) * 2 * pi + (i - 0.5) * (0.75 + 0.2 * j),
-      r = 0.04 + 0.145 * j
-    return [Math.cos(a) * r, front + 0.012 + 0.02 * i, z + Math.sin(a) * r]
-  }, brushed, () => [0, 1, 0]))
-  F.ball(0, front + 0.028, z, 0.045, 0.02, 0.045, steel, 16)
-  F.cord(ringAt(R - 0.004, front + 0.057), 0.011, steel, 8)
-  for (const r of [0.075, 0.125, 0.17]) F.cord(ringAt(r, front + 0.057, 28), 0.0025, steel, 5)
-  times(8, (i) => { const a = (i / 8) * 2 * pi; F.cord([[Math.cos(a) * 0.03, front + 0.057, z + Math.sin(a) * 0.03], [Math.cos(a) * R, front + 0.057, z + Math.sin(a) * R]], 0.0025, steel, 5) })
-  // Outside: a white louvered vent.
-  times(6, (i) => F.box(0, outside - 0.02, z - 0.2 + i * 0.08, 0.5, 0.05, 0.022, white))
-  for (const s of sides) F.box(s * 0.255, outside - 0.02, z, 0.02, 0.06, 0.46, white)
   F.light(0, 0.3, 1.9, 2.6, 4)
 }
 function passage() {
@@ -187,7 +165,7 @@ export function kitchen({ daylight }) {
   coldBench()
   hotBench()
   refrigerator()
-  airWindow(daylight)
+  streetWindow(daylight)
   passage()
   const H = at(0, 0)
   for (const [x, y] of [[52.3, 36.6], [52.3, 38.2], [52.3, 39.8], [49.9, 40.6], [48.3, 40.6]]) downlight(H, x, y, 1.9)

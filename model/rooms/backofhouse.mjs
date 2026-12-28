@@ -1,4 +1,6 @@
-import { material, shade, reseed } from '../building/mesh.mjs'
+import { material, shade, reseed, letterQuads } from '../building/mesh.mjs'
+import { recessed } from '../building/coffers.mjs'
+import { leaf } from './restrooms.mjs'
 import { at, times, sides, vary, folded, weave } from './boutique.mjs'
 import { front } from './suites.mjs'
 
@@ -268,19 +270,29 @@ function stations(x, y) {
       taskChair(F, u - s * 0.08, k(1.12), t)
     }
 }
-// Tall lockers for the team, in the house green.
+// Small lockers for the team, each sized for a backpack and shared by the day: about 12 in wide,
+// 18 in high and 18 in deep, four high, with a brass latch and number plate on every door.
+const CUBBY = { wide: 0.305, high: 0.457, deep: 0.46, base: 0.1, rows: 4 }
 function lockers(y0, n) {
-  const F = at(35.7, 0, -pi / 2)
-  times(n, (i) => {
-    const u = -(y0 + (i + 0.5) * 0.56)
-    F.box(u, 0.36, 1.2, 0.556, 0.52, 2.24, green)
-    front(F, u, 1.25, 0.55, 2.1, 0.62, green, { pull: 'left' })
-    F.box(u, 0.65, 2.0, 0.09, 0.006, 0.05, brass)
-  })
-  const mid = -(y0 + n * 0.28)
-  F.solid(mid, 0.36, n * 0.56, 0.56)
-  F.box(mid, 0.38, 2.36, n * 0.56 + 0.04, 0.6, 0.08, green)
-  F.box(mid, 0.34, 0.04, n * 0.56, 0.48, 0.08, bronze)
+  const F = at(35.7, 0, -pi / 2),
+    { wide, high, deep, base, rows } = CUBBY,
+    f = 0.1 + deep,
+    long = n * wide,
+    mid = -(y0 + long / 2),
+    top = base + rows * high
+  F.solid(mid, 0.1 + deep / 2, long + 0.04, deep)
+  F.box(mid, 0.1 + deep / 2, (base + top) / 2, long + 0.036, deep, top - base, shade(green, 0.8))
+  F.box(mid, 0.1 + (deep - 0.05) / 2, base / 2, long, deep - 0.05, base, bronze)
+  F.box(mid, 0.1 + (deep + 0.03) / 2, top + 0.022, long + 0.07, deep + 0.03, 0.044, green)
+  times(n, (i) =>
+    times(rows, (j) => {
+      const u = -(y0 + (i + 0.5) * wide),
+        z = base + (j + 0.5) * high
+      F.box(u, f + 0.008, z, wide - 0.008, 0.018, high - 0.008, green)
+      F.box(u, f + 0.019, z + high / 2 - 0.06, 0.07, 0.005, 0.032, brass)
+      F.box(u + wide / 2 - 0.035, f + 0.026, z, 0.016, 0.018, 0.075, brass)
+    })
+  )
 }
 
 // Built-in cupboards for files and supplies.
@@ -297,12 +309,87 @@ function cupboards(F, lo, hi, n) {
   })
 }
 
+// The cleaning closet, beside the staff restroom so the two share a plumbing wall: a floor sink
+// for mops, a tool rail, shelves, a locking cabinet for chemicals and a housekeeping cart.
+export const CLEAN = { x0: 50, x1: 51.86, y0: 5.05, y1: 7.2, door: 50.72 }
+function sprayer(F, u, v, z, col) {
+  F.lathe(u, v, z, [[0, 0], [0.036, 0.002], [0.036, 0.13], [0.014, 0.165], [0.014, 0.19]], col, 14)
+  F.box(u, v + 0.014, z + 0.205, 0.024, 0.075, 0.03, sheet)
+  F.box(u, v + 0.03, z + 0.172, 0.012, 0.01, 0.045, sheet)
+}
+function cleaning() {
+  const { x0, x1, y0, y1, door } = CLEAN,
+    N = at(0, y1, pi),
+    E = at(x1, 0, pi / 2)
+  leaf(x0 + 0.17, y0 + 0.12, 0.93, pi / 2)
+  // Floor sink in the corner, with a wall tap and a hose.
+  const s = -51.45
+  N.solid(s, 0.4, 0.62, 0.6)
+  N.box(s, 0.4, 0.05, 0.62, 0.6, 0.1, joinery)
+  for (const t of sides) {
+    N.box(s + t * 0.285, 0.4, 0.17, 0.05, 0.6, 0.18, joinery)
+    N.box(s, 0.4 + t * 0.275, 0.17, 0.52, 0.05, 0.18, joinery)
+  }
+  N.lathe(s, 0.4, 0.101, [[0, 0.004], [0.045, 0.004], [0.05, 0]], brushed, 18)
+  N.box(s, 0.103, 0.72, 0.62, 0.006, 0.9, steel)
+  N.box(s, 0.12, 0.98, 0.24, 0.03, 0.06, brushed)
+  for (const t of sides) N.ball(s + t * 0.09, 0.155, 0.98, 0.026, 0.022, 0.026, brushed, 12)
+  N.cord([[s, 0.13, 0.98], [s, 0.24, 1.0], [s, 0.27, 0.97], [s, 0.27, 0.9]], 0.013, brushed, 10)
+  N.cord(Array.from({ length: 15 }, (_, i) => { const t = i / 14; return [s + 0.1 - 0.1 * Math.cos(t * pi), 0.27 - 0.14 * t, 0.9 - 0.38 * Math.sin(t * pi)] }), 0.011, sage, 8)
+  // Oak shelves, with a locking steel cabinet above them.
+  const c = -50.58,
+    w = 0.94
+  N.solid(c, 0.29, w, 0.4)
+  for (const t of sides) N.box(c + t * (w / 2 - 0.0125), 0.29, 0.62, 0.025, 0.38, 1.24, bronze)
+  for (const z of [0.12, 0.5, 0.88, 1.24]) N.box(c, 0.29, z, w + 0.02, 0.4, 0.03, oak)
+  for (const t of sides) {
+    N.lathe(c + t * 0.21, 0.29, 0.135, [[0, 0], [0.12, 0], [0.15, 0.27], [0.142, 0.27], [0.115, 0.02]], t > 0 ? sage : joinery, 24)
+    folded(N, c + t * 0.24, 0.29, 0.515, 5, { w: 0.34, d: 0.3, cols: t > 0 ? [sage, linen] : [sheet, taupe] })
+  }
+  times(6, (i) => N.lathe(c - 0.36 + (i % 3) * 0.13, 0.22 + 0.14 * (i > 2), 0.895, [[0.018, 0], [0.055, 0], [0.055, 0.24], [0.018, 0.24]], paper, 16))
+  times(3, (i) => sprayer(N, c + 0.12 + i * 0.12, 0.33, 0.895, [sage, linen, taupe][i]))
+  N.box(c, 0.27, 1.72, w, 0.34, 0.66, brushed)
+  for (const t of sides) {
+    N.box(c + (t * w) / 4, 0.446, 1.72, w / 2 - 0.012, 0.014, 0.63, steel)
+    N.box(c + t * 0.05, 0.463, 1.72, 0.014, 0.022, 0.16, brass)
+  }
+  N.ball(c + 0.1, 0.456, 1.86, 0.014, 0.008, 0.014, brass, 12)
+  // Mops, brooms and a dustpan hang from a rail.
+  E.box(5.95, 0.115, 1.72, 1.1, 0.03, 0.06, oak)
+  ;[5.52, 5.8, 6.1, 6.38].forEach((u, i) => {
+    E.box(u, 0.145, 1.72, 0.05, 0.05, 0.04, brass)
+    E.cord([[u, 0.165, 1.86], [u, 0.165, i === 3 ? 1.32 : 0.98]], 0.012, oak, 8)
+    if (i === 3) E.box(u, 0.16, 1.2, 0.24, 0.05, 0.26, sage)
+    else if (i % 2) {
+      E.box(u, 0.165, 0.965, 0.28, 0.045, 0.035, oak)
+      times(9, (k) => E.box(u + (k - 4) * 0.03, 0.165, 0.895, 0.026, 0.036, 0.105, taupe))
+    }
+    else times(7, (k) => E.cord([[u + (k - 3) * 0.012, 0.165, 1.0], [u + (k - 3) * 0.03, 0.17, 0.86], [u + (k - 3) * 0.026, 0.165, 0.72 + (k % 2) * 0.03]], 0.014, sheet, 6))
+  })
+  // The housekeeping cart, parked beneath them.
+  const u = 5.68
+  E.solid(u, 0.36, 0.8, 0.44)
+  for (const z of [0.18, 0.62]) E.box(u, 0.36, z, 0.8, 0.44, 0.03, oak)
+  for (const t of sides) for (const k of sides) {
+    E.box(u + t * 0.385, 0.36 + k * 0.205, 0.42, 0.022, 0.022, 0.6, bronze)
+    E.ball(u + t * 0.35, 0.36 + k * 0.18, 0.05, 0.05, 0.02, 0.05, rubber, 12)
+  }
+  folded(E, u - 0.2, 0.36, 0.2, 3, { w: 0.34, d: 0.32, cols: [sheet, linen] })
+  E.box(u + 0.2, 0.36, 0.33, 0.3, 0.34, 0.26, linen)
+  recessed([x0 + 0.2, x1 - 0.2, y0 + 0.2, y1 - 0.2], 1, 2, 0.4, 3.876)
+  // Its name beside the door, to match the staff restroom.
+  const P = at(door + 0.9, y0 - 0.082, pi)
+  P.box(0, 0.008, 1.53, 0.34, 0.014, 0.1, brass)
+  P.box(0, 0.014, 1.53, 0.324, 0.012, 0.084, material('4c5a3e', 3))
+  P.print(0, 0.0215, 1.53, 1, letterQuads('Cleaning', 0.034), sheet)
+}
+
 // Three connected rooms: offices, laundry, then linens and receiving at the far end,
 // so noise and deliveries stay away from the desks.
 export function backOfHouse({ daylight }) {
   reseed(90214417)
   const N = at(0, 7.2, pi)
-  lockers(1.0, 7)
+  lockers(0.75, 15)
   stations(39.4, 2.35)
   cupboards(at(38.7, 0, pi / 2), 5.12, 6.6, 3)
   washer(N, -42.92)
@@ -314,7 +401,8 @@ export function backOfHouse({ daylight }) {
   hamper(46.5, 0.95, pi / 2)
   dockDoor(51.4, daylight)
   flatbed(49.0, 1.7, 1.35)
-  shelving(N, -51.7, -47.45, ['baskets', 'towels', 'robes', 'robes', 'sheets'])
+  shelving(N, -49.85, -47.45, ['robes', 'robes', 'sheets'])
+  cleaning()
   shelving(at(47.1, 0, -pi / 2), -3.75, -0.45, ['towels', 'sheets'])
   shelving(at(54, 0, pi / 2), 1.3, 4.35, ['blankets', 'robes', 'towels'])
 }

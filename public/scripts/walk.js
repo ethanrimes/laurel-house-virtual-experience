@@ -16,7 +16,9 @@ function stillWidth() {
 }
 
 // Only one camera request in flight. A late frame never replaces a newer pose.
-function connectUnreal(onFailure) {
+// The tour is complete without this connection: while the GPU is off or away, the
+// browser's own drawing stays on screen and the connection is tried again later.
+function connectUnreal(onUpdated) {
   const img = el('remote')
   const label = el('status')
   let releaseTimer, deadline, heartbeat
@@ -24,6 +26,7 @@ function connectUnreal(onFailure) {
     url,
     pending,
     revision = 0,
+    rest = 0,
     next = 0,
     frameUrl
   function invalidate() {
@@ -38,17 +41,24 @@ function connectUnreal(onFailure) {
     socket = null
     pending = null
   }
+  function lost() {
+    release()
+    invalidate()
+    rest = performance.now() + 60000
+  }
   function open() {
     if (socket) return
     const current = new WebSocket(url)
     socket = current
     const fail = () => {
-      if (socket === current) onFailure()
+      if (socket === current) lost()
     }
     deadline = setTimeout(fail, 8000)
     current.onerror = fail
     current.onclose = (event) => {
-      if (socket === current) onFailure(event.code === 4009)
+      if (socket !== current) return
+      if (event.code === 4009) onUpdated()
+      else lost()
     }
     current.onopen = () => {
       if (socket !== current) return
@@ -93,6 +103,7 @@ function connectUnreal(onFailure) {
   let rateLimit = 0,
     sent = 0
   function send(pose, time) {
+    if (!url || performance.now() < rest) return
     open()
     if (socket.readyState !== 1 || time < rateLimit || pending !== null) return
     clearTimeout(releaseTimer)
@@ -100,7 +111,7 @@ function connectUnreal(onFailure) {
     pending = revision
     sent = performance.now()
     socket.send(JSON.stringify([x, y, yaw, pitch, fov, height, stillWidth()]))
-    deadline = setTimeout(onFailure, 8000)
+    deadline = setTimeout(lost, 8000)
     rateLimit = time + 175
   }
   return {
@@ -139,7 +150,8 @@ export async function start(unavailable, careful) {
     createRenderer(canvas),
     fetch('/house/collision.json', { cache: 'no-store' }).then((r) => r.json()),
   ])
-  const unreal = connectUnreal((changed) => unavailable(room, changed))
+  const unreal = connectUnreal(() => unavailable(room))
+  let visits = 0
   const pressed = new Set()
   // Preserve short taps even if a slow frame spans both key events.
   const taps = new Set()
@@ -497,14 +509,19 @@ export async function start(unavailable, careful) {
   el('expand').onclick = () =>
     document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen()
   return {
-    visit(r, url, above = false) {
+    // `service` resolves to the GPU's address, or to nothing when there is no GPU.
+    visit(r, service, above = false) {
       enterRoom(r)
       look(r, above)
       if (!active) {
-        const endpoint = new URL(url)
-        endpoint.searchParams.set('mesh', draw.meshId)
-        unreal.start(endpoint, pose)
         active = true
+        const visit = ++visits
+        service.then((url) => {
+          if (!url || !active || visit !== visits) return
+          const endpoint = new URL(url)
+          endpoint.searchParams.set('mesh', draw.meshId)
+          unreal.start(endpoint, pose)
+        })
         requestAnimationFrame(render)
         setTimeout(draw.prepareWhole, 4000)
       }

@@ -1,6 +1,7 @@
-// Probe the same path that delivers the tour. An HTTP 200 from Vercel or
-// an open gateway socket alone does not mean that the GPU is rendering.
-export async function checkRenderer(room) {
+// Find out whether a GPU is there to sharpen the still view. The tour never waits for it.
+// An HTTP 200 from Vercel or an open gateway socket alone does not mean that it is rendering.
+export const findRenderer = (room) => checkRenderer(room).catch(() => null)
+async function checkRenderer(room) {
   const response = await fetch('/api/render', { cache: 'no-store', signal: AbortSignal.timeout(5000) })
   if (!response.ok) throw new Error('Frame service unavailable')
   const { url } = await response.json()

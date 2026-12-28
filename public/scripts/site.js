@@ -1,5 +1,5 @@
 import { spaces } from './rooms.js'
-import { checkRenderer } from './backend.js'
+import { findRenderer } from './backend.js'
 const el = (id) => document.getElementById(id)
 const ctx = el('crest').getContext('2d')
 ctx.fillStyle = ctx.strokeStyle = '#fff5dd'
@@ -98,47 +98,24 @@ function reset() {
   cover.hidden = false
   loading.hidden = true
 }
-function unavailable(room, changed = false) {
+function unavailable(room, paused) {
   reset()
   if (room) history.replaceState(null, '', '#' + slugFor(room))
   retryRoom = room
-  const paused = changed === 'paused'
-  offline.querySelector('h2').textContent = paused
-    ? 'Your visit is paused'
-    : changed
-    ? 'The house has been updated'
-    : 'The walkthrough is offline'
+  offline.querySelector('h2').textContent = paused ? 'Your visit is paused' : 'The house has been updated'
   offline.querySelector('p').textContent = paused
     ? 'Your browser needed the memory for something else. Continue in the room you were in.'
-    : changed
-    ? 'Refresh to load the latest rooms and continue your visit.'
-    : 'The GPU renderer is unavailable, so the live 3D tour is paused. Please try again in a few minutes.'
+    : 'Refresh to load the latest rooms and continue your visit.'
   offline.hidden = false
   enter.disabled = false
-  enter.textContent = paused ? 'Continue the tour' : changed ? 'Refresh the tour' : 'Try again'
-  enter.onclick = changed ? () => location.reload() : startVisit
+  enter.textContent = paused ? 'Continue the tour' : 'Refresh the tour'
+  enter.onclick = () => location.reload()
 }
 async function prepare(room, above) {
   enter.onclick = startVisit
   if (!room) sessionStorage.removeItem('visiting')
   const request = ++generation
-  enter.disabled = true
   loading.hidden = true
-  enter.textContent = 'Checking availability…'
-  let url
-  // Loading a new version takes the renderer away for under a minute, so wait for it to return.
-  for (let tries = 0; !url; tries++) {
-    try {
-      url = await checkRenderer(room ?? spaces[15])
-    } catch {
-      if (request !== generation) return
-      if (tries === 9) return unavailable(room)
-      enter.textContent = 'Refreshing the house…'
-      await new Promise((done) => setTimeout(done, 5000))
-      if (request !== generation) return
-    }
-  }
-  if (request !== generation) return
   retryRoom = null
   offline.hidden = true
   enter.innerHTML = 'Enter the house <span>⟶</span>'
@@ -150,6 +127,7 @@ async function prepare(room, above) {
   }
   enter.disabled = true
   enter.textContent = 'Preparing the house…'
+  const service = findRenderer(room)
   sessionStorage.setItem('visiting', '1')
   try {
     initializing ??= import('./walk.js').then((m) => m.start(unavailable, careful))
@@ -157,7 +135,7 @@ async function prepare(room, above) {
     if (request !== generation) return
     cover.hidden = true
     el('stage').hidden = false
-    walk.visit(room, url, above)
+    walk.visit(room, service, above)
   } catch (error) {
     initializing = null
     if (request !== generation) return
@@ -223,16 +201,6 @@ function visitLink() {
     prepare()
   }
 }
-// Check again after an idle cover, including a restored browser tab.
-let lastCheck = Date.now()
-function refreshCover() {
-  if (document.hidden || cover.hidden || enter.disabled || !offline.hidden || !loading.hidden) return
-  if (Date.now() - lastCheck < 30000) return
-  lastCheck = Date.now()
-  prepare()
-}
-document.addEventListener('visibilitychange', refreshCover)
-setInterval(refreshCover, 30000)
 window.addEventListener('hashchange', visitLink)
 // After such a crash, wait on the cover instead of loading, and perhaps failing, again and again.
 if (careful) prepare()

@@ -8,7 +8,7 @@ Walk and turn with the arrow buttons on screen, or with the arrow keys. A and D 
 
 ## Running the experience
 
-Serve `public/` over HTTP with `python3 -m http.server 8080 --directory public` to preview the static offline cover. Entering the tour requires a working `/api/render` route, an allowed origin on the frame service and a decoded Unreal frame. See [operations](docs/handoff.md) for deployment. The visitor needs WebGL 2 and gzip DecompressionStream for the moving view. The Unreal Engine label indicates a live GPU frame is on screen. The cover is a generated concept illustration.
+Serve `public/` over HTTP with `python3 -m http.server 8080 --directory public` to walk through the tour. No GPU is needed. When a GPU is running, sharper still pictures also need a working `/api/render` route and an allowed origin on the frame service. See [operations](docs/handoff.md) for deployment. The visitor needs WebGL 2 and gzip DecompressionStream for the moving view. The Unreal Engine label indicates a live GPU frame is on screen. The cover is a generated concept illustration.
 
 ## Where things are
 

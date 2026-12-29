@@ -192,22 +192,22 @@ h2 {
     aspect-ratio: 4 / 5;
   }
 }
-/* The invitation: a slim band of laurel green with a few words from the founder and a way to say hello. */
+/* The invitation: a band of laurel green with a few words from the founder and a way to say hello. */
 footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px clamp(36px, 6vw, 120px);
   min-height: 176px;
-  padding: 28px var(--edge);
+  padding: max(3.2vw, 38px) var(--edge);
   background: #56705d;
 }
 footer div {
   flex: 0 1 auto;
-  max-width: 40em;
 }
 footer p {
-  font: var(--lead) / 1.5 var(--serif);
+  max-width: 48em;
+  font: var(--closing) / 1.65 var(--serif);
   text-wrap: pretty;
 }
 /* A full empty line separates the quotation from the name. */
@@ -220,7 +220,7 @@ footer cite {
 @media (max-width: 600px) {
   footer {
     flex-wrap: wrap;
-    padding-block: 26px 18px;
+    padding-block: 34px 22px;
   }
 }
 .call {

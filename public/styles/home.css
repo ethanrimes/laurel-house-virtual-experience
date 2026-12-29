@@ -194,38 +194,33 @@ h2 {
 }
 /* The invitation: a band of laurel green with a few words from the founder and a way to say hello. */
 footer {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px clamp(36px, 6vw, 120px);
-  min-height: 176px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
   padding: max(3.2vw, 38px) var(--edge);
   background: #56705d;
 }
-footer div {
-  flex: 0 1 auto;
+footer blockquote {
+  display: contents;
 }
 footer p {
-  max-width: 48em;
-  font: var(--closing) / 1.65 var(--serif);
+  grid-column: 1 / -1;
+  font: var(--text) / 1.65 var(--serif);
   text-wrap: pretty;
 }
 /* A full empty line separates the quotation from the name. */
 footer cite {
   display: block;
-  margin-top: 1.7em;
+  margin-top: 2.2em;
   color: #e6dabb;
   font: clamp(14px, 1.05vw, 20px) / 1.7 Lato, 'Gill Sans MT', Arial, sans-serif;
 }
 @media (max-width: 600px) {
   footer {
-    flex-wrap: wrap;
     padding-block: 34px 22px;
   }
 }
 .call {
-  flex: none;
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 0.8em;

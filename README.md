@@ -22,7 +22,8 @@ model/                builds the house in metres
   artwork/            lettering, the logo and the painted mural
   tools/              packs the house, translates the shaders, checks the walking paths
 public/               the website
-  index.html
+  index.html          the landing page, at /
+  tour.html           the walk through the house, at /tour
   scripts/            navigation, walking, the floor plan and the browser renderer
   styles/  images/  fonts/
   shaders/            materials for the browser, translated for Unreal by model/tools

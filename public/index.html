@@ -2,114 +2,47 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#1e3228" />
-    <link rel="icon" href="/images/caldarium.webp" />
-    <title>The Laurel House | Private Wellness and Social Club, Northern Virginia</title>
-    <meta name="description" content="Take a virtual walk through The Laurel House, a private wellness and social club planned for Northern Virginia, with thermal pools, a spa, movement studios, a library and a bistro." />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#263e35" />
+    <script>
+      // Links shared before the tour had its own page, such as /#bistro, still open the room.
+      if (location.hash) location.replace('/tour' + location.hash)
+    </script>
+    <title>The Laurel House | Private Wellness and Social Club for Women in Northern Virginia</title>
+    <meta name="description" content="The Laurel House is a private wellness and social club for women, coming to Northern Virginia. Step inside on the virtual tour." />
+    <link rel="canonical" href="https://mylaurelhouse.com/" />
+    <link rel="icon" href="/images/favicon.svg" type="image/svg+xml" />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mylaurelhouse.com/" />
     <meta property="og:title" content="The Laurel House" />
-    <meta property="og:description" content="Take a virtual walk through The Laurel House, a private wellness and social club planned for Northern Virginia, with thermal pools, a spa, movement studios, a library and a bistro." />
-    <meta property="og:image" content="https://laurel-house-virtual-experience.vercel.app/images/caldarium.webp" />
-    <link rel="stylesheet" href="/styles/style.css" />
+    <meta property="og:description" content="The Laurel House is a private wellness and social club for women, coming to Northern Virginia. Step inside on the virtual tour." />
+    <meta property="og:image" content="https://mylaurelhouse.com/images/home/share.jpg" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="stylesheet" href="/styles/home.css" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://mylaurelhouse.com/#website","url":"https://mylaurelhouse.com/","name":"The Laurel House"},{"@type":"Organization","@id":"https://mylaurelhouse.com/#club","name":"The Laurel House","url":"https://mylaurelhouse.com/","logo":"https://mylaurelhouse.com/images/favicon.svg","image":"https://mylaurelhouse.com/images/home/share.jpg","description":"The Laurel House is a private wellness and social club for women, coming to Northern Virginia. Step inside on the virtual tour.","founder":[{"@type":"Person","name":"Heidi Kallett"}],"areaServed":{"@type":"Place","name":"Northern Virginia"}}]}</script>
   </head>
   <body>
     <main>
-      <div id="stage" hidden>
-        <canvas
-          id="local"
-          aria-label="Use arrow keys to walk, A and D to turn, W and S to look up and down, or drag to look. M opens the room directory."
-          tabindex="0"
-        ></canvas>
-        <img id="remote" alt="" draggable="false" />
-        <div id="room">
-          <button id="details" class="glass" aria-haspopup="dialog" title="Choose a room (M)">
-            <span id="room-name"></span><i aria-hidden="true"></i>
-          </button>
-          <button id="whole" class="glass" title="Switch between the whole room and walking (V)">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20.5 7.5v9L12 21l-8.5-4.5v-9zM3.5 7.5 12 12l8.5-4.5M12 12v9" /></svg>
-            <span id="whole-label">See the whole room</span>
-          </button>
+      <section class="welcome">
+        <img class="scene" src="/images/home/cover/caldarium.webp" width="1674" height="1674" alt="The Caldarium, with warm water falling like rain into a candlelit pool beneath limestone arches" fetchpriority="high" />
+        <div class="over">
+          <h1><img src="/images/home/cover/logo-clear.webp" width="1140" height="740" alt="The Laurel House" /></h1>
+          <p>Where women come to feel&nbsp;well, live&nbsp;well and belong.</p>
+          <a class="go" href="/tour">Take the virtual tour <svg viewBox="0 0 48 14" aria-hidden="true"><path d="M0 7h46M40 1l6.5 6-6.5 6" /></svg></a>
         </div>
-        <div id="arrows" role="group" aria-label="Walk and turn">
-          <button data-go="Forward" aria-label="Walk forward" title="Walk forward">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V5M5 11.5 12 4.5l7 7" /></svg>
-          </button>
-          <button data-go="Left" aria-label="Turn left" title="Turn left">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 19v-4a5 5 0 0 0-5-5H5M10.5 4 4.5 10l6 6" /></svg>
-          </button>
-          <button data-go="Right" aria-label="Turn right" title="Turn right">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19v-4a5 5 0 0 1 5-5h10M13.5 4l6 6-6 6" /></svg>
-          </button>
-          <button data-go="Back" aria-label="Walk backward" title="Walk backward">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v15M5 12.5l7 7 7-7" /></svg>
-          </button>
-        </div>
-        <div id="guide" class="glass"></div>
-        <button id="sit" class="glass" hidden>Take a seat</button>
-        <div id="controls">
-          <button id="help" class="glass" aria-label="How to move">?</button>
-          <button id="expand" class="glass" aria-label="Toggle fullscreen">
-            <svg
-              width="19"
-              height="19"
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.4"
-            >
-              <path d="M2 8V2H8M12 2H18V8M18 12V18H12M8 18H2V12" />
-            </svg>
-          </button>
-        </div>
-        <button id="here" title="Open the floor plan (M)" aria-haspopup="dialog">
-          <canvas id="minimap" width="756" height="600" aria-hidden="true"></canvas>
-          <span>You are here</span>
-          <strong id="here-name"></strong>
-        </button>
-        <div class="render-status" id="status"></div>
-      </div>
-      <section id="cover">
-        <div class="intro">
-          <div class="eyebrow">Northern Virginia</div>
-          <h1>The Laurel House</h1>
-          <p>A private wellness &amp; social club</p>
-          <div id="offline" role="status" hidden>
-            <h2></h2>
-            <p></p>
-          </div>
-          <button id="enter" class="primary">Enter the house <span>⟶</span></button>
-        </div>
-        <footer><span>The Caldarium &nbsp; / &nbsp; Concept view</span><span>24,000 sq ft</span></footer>
       </section>
-      <header>
-        <button id="home" aria-label="Laurel House home">
-          <canvas width="224" height="184" id="crest"></canvas>
-        </button>
-      </header>
-      <dialog id="map">
-        <button class="close" aria-label="Close">×</button>
-        <h2>The floor plan</h2>
-        <select id="rooms" aria-label="Choose a room"></select>
-        <div class="eyebrow">Rear of building</div>
-        <div id="drawing"></div>
-        <div class="eyebrow">▲ &nbsp; Front entrance</div>
-        <div class="detail">
-          <div>
-            <h3></h3>
-            <p></p>
-          </div>
-          <div class="choices">
-            <button id="visit-whole" class="primary">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20.5 7.5v9L12 21l-8.5-4.5v-9zM3.5 7.5 12 12l8.5-4.5M12 12v9" /></svg>
-              Whole room
-            </button>
-            <button id="visit" class="primary">Walk in <span>⟶</span></button>
-          </div>
+
+      <section class="story">
+        <figure><img src="/images/home/club/welcome.webp" width="979" height="1499" alt="Two soft ivory chairs around a low stone table laid for tea, with a pool glimpsed through an arch" loading="lazy" /></figure>
+        <div class="copy">
+          <h2>This One Is for You</h2>
+          <p class="lead">You take care of everyone. Imagine a place that takes care of you.</p>
+          <p>The Laurel House is a private wellness and social club for women, coming to Northern Virginia. Think of a country club, built around wellbeing instead of golf.</p>
+          <p>Slip into warm water before the day begins. Stay for lunch because the conversation is too good to leave. Read by the fire, breathe a little deeper, and go home feeling like yourself again.</p>
+          <p>It is small by design, so you are always greeted by name and there is always a chair waiting beside a friend.</p>
+          <p class="closing">Rooted in friendship, devoted to wellbeing.</p>
         </div>
-      </dialog>
-      <div id="loading" role="status" hidden>Preparing the house…</div>
+      </section>
     </main>
-    <script type="module" src="/scripts/site.js"></script>
   </body>
 </html>

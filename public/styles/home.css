@@ -1,0 +1,197 @@
+@font-face {
+  font-family: Lato;
+  src: url('/fonts/lato.woff2') format('woff2');
+  font-display: swap;
+}
+:root {
+  color-scheme: light;
+  --green: #263e35;
+  --cream: #f5f2eb;
+  --brass: #bfae83;
+  --gold: #d3c194;
+  --edge: max(5vw, 22px);
+  /* One size for each job: the title, the opening line, reading text, the closing line. */
+  --title: clamp(29px, 3.1vw, 60px);
+  --lead: clamp(19px, 1.72vw, 33px);
+  --text: clamp(16.5px, 1.45vw, 28px);
+  --closing: clamp(16px, 1.35vw, 25px);
+  --serif: Georgia, Gelasio, 'Times New Roman', serif;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--green);
+  color: var(--cream);
+  font: var(--text) / 1.6 Lato, 'Gill Sans MT', Arial, sans-serif;
+  /* Keeps light letters on green from looking heavier than they are. */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+h1,
+h2,
+p,
+figure {
+  margin: 0;
+  padding: 0;
+}
+h2 {
+  color: var(--gold);
+  font: 400 var(--title) / 1.2 var(--serif);
+  text-wrap: balance;
+}
+:focus-visible {
+  outline: 3px solid var(--brass);
+  outline-offset: 3px;
+}
+/* The way in: one fine gold line with the logo's scooped corners. The arrow leans forward now and then. */
+.go {
+  --frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' width='40' height='40'%3E%3Cpath d='M10 1h20v2a7 7 0 0 0 7 7h2v20h-2a7 7 0 0 0-7 7v2h-20v-2a7 7 0 0 0-7-7h-2v-20h2a7 7 0 0 0 7-7z' fill='none' stroke='%23d3c194' stroke-width='1'/%3E%3C/svg%3E");
+  display: inline-flex;
+  align-items: center;
+  position: relative;
+  gap: 1em;
+  min-height: 42px;
+  padding: 0 1.6em;
+  border: 1px solid transparent;
+  border-image: var(--frame) 14 fill / 14px stretch;
+  color: var(--cream);
+  font: clamp(14px, 1vw, 19px) / 1.3 Lato, 'Gill Sans MT', Arial, sans-serif;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.go:hover {
+  --frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40' width='40' height='40'%3E%3Cpath d='M10 1h20v2a7 7 0 0 0 7 7h2v20h-2a7 7 0 0 0-7 7v2h-20v-2a7 7 0 0 0-7-7h-2v-20h2a7 7 0 0 0 7-7z' fill='%23d3c194' stroke='%23d3c194' stroke-width='1'/%3E%3C/svg%3E");
+  color: var(--green);
+}
+.go svg {
+  flex: none;
+  width: 1.5em;
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 1.8;
+  animation: lean 3.6s ease-in-out infinite;
+}
+.go:hover svg {
+  stroke: currentColor;
+}
+@keyframes lean {
+  0%,
+  60%,
+  100% {
+    transform: none;
+  }
+  80% {
+    transform: translateX(0.3em);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .go svg {
+    animation: none;
+  }
+}
+/* The photograph fills the screen. The club's green deepens behind the logo so the gold reads clearly. */
+.welcome {
+  display: grid;
+  grid-template: 100% / 100%;
+  height: 100vh;
+  height: 100svh;
+  min-height: 520px;
+  overflow: hidden;
+}
+.welcome > * {
+  grid-area: 1 / 1;
+}
+.scene {
+  object-position: 50% 78%;
+}
+.over {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4svh;
+  padding: 4svh 50% 4svh var(--edge);
+  background: linear-gradient(90deg, rgb(38 62 53 / 0.98), rgb(38 62 53 / 0.94) 40%, rgb(38 62 53 / 0.72) 52%, rgb(38 62 53 / 0) 72%);
+  text-align: center;
+}
+.over h1 {
+  width: min(100%, 68svh, 760px);
+}
+.over h1 img {
+  height: auto;
+}
+.over p {
+  max-width: 24em;
+  font: italic clamp(20px, 2vw, 38px) / 1.4 var(--serif);
+  text-wrap: balance;
+}
+/* One tall photograph with the words to its right. */
+.story {
+  display: grid;
+  grid-template-columns: 38% 1fr;
+  min-height: 100svh;
+  border-top: 8px solid var(--cream);
+}
+.story figure {
+  position: relative;
+}
+.story figure img {
+  position: absolute;
+  inset: 0;
+}
+.copy {
+  align-self: center;
+  padding: max(5vw, 40px) var(--edge) max(5vw, 40px) 5vw;
+}
+.copy > * {
+  max-width: 38em;
+}
+.copy h2 {
+  max-width: none;
+  padding-bottom: 0.55em;
+  border-bottom: 2px solid var(--brass);
+}
+.copy p {
+  margin-top: 1.1em;
+}
+.copy .lead {
+  font: italic var(--lead) / 1.45 var(--serif);
+}
+.copy .closing {
+  margin-top: 1.6em;
+  color: var(--gold);
+  font: italic var(--closing) / 1.45 var(--serif);
+}
+/* On a phone the falling water stays above, the logo sits below it, and the tall photograph leads the words. */
+@media (max-width: 600px) {
+  .scene {
+    object-position: 86% 50%;
+  }
+  .over {
+    justify-content: flex-end;
+    gap: 22px;
+    padding: 0 22px 7svh;
+    background: linear-gradient(rgb(38 62 53 / 0) 24%, rgb(38 62 53 / 0.88) 52%, rgb(38 62 53 / 0.98));
+  }
+  .over h1 {
+    width: min(84%, 42svh);
+  }
+  .story {
+    grid-template-columns: 1fr;
+  }
+  .story figure {
+    aspect-ratio: 4 / 5;
+  }
+}

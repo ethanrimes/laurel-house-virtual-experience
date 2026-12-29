@@ -1,5 +1,19 @@
 {
   "outputDirectory": "public",
+  "cleanUrls": true,
+  "redirects": [
+    {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "laurel-house-virtual-experience.vercel.app"
+        }
+      ],
+      "destination": "/tour",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/house/house.lh",

@@ -198,6 +198,7 @@ footer {
   grid-template-columns: auto 1fr;
   align-items: baseline;
   padding: max(3.2vw, 38px) var(--edge);
+  border-top: 8px solid var(--cream);
   background: #56705d;
 }
 footer blockquote {

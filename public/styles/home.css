@@ -213,7 +213,7 @@ footer cite {
   display: block;
   margin-top: 2.2em;
   color: #e6dabb;
-  font: clamp(14px, 1.05vw, 20px) / 1.7 Lato, 'Gill Sans MT', Arial, sans-serif;
+  font: clamp(16px, 1.25vw, 24px) / 1.7 Lato, 'Gill Sans MT', Arial, sans-serif;
 }
 @media (max-width: 600px) {
   footer {

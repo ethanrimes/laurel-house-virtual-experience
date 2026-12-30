@@ -195,7 +195,7 @@ h2 {
 /* The invitation: a band of laurel green with a few words from the founder and a way to say hello. */
 footer {
   display: grid;
-  grid-template-columns: 1fr auto;
+  grid-template-columns: auto 1fr;
   align-items: baseline;
   padding: max(3.2vw, 38px) var(--edge);
   background: #56705d;
@@ -208,9 +208,10 @@ footer p {
   font: var(--text) / 1.65 var(--serif);
   text-wrap: pretty;
 }
-/* A full empty line separates the quotation from the name. */
+/* A full empty line separates the quotation from the name, which signs off at the right; the invitation sits at the left. */
 footer cite {
-  display: block;
+  order: 2;
+  justify-self: end;
   margin-top: 2.2em;
   color: #e6dabb;
   font: clamp(16px, 1.25vw, 24px) / 1.7 Lato, 'Gill Sans MT', Arial, sans-serif;
@@ -221,6 +222,7 @@ footer cite {
   }
 }
 .call {
+  order: 1;
   display: inline-flex;
   align-items: center;
   gap: 0.8em;

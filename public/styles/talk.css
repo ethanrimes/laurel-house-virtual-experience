@@ -1,0 +1,149 @@
+/* The Let's Talk page: the Library beside an invitation to say hello. */
+.copy h1 {
+  margin: 0;
+  padding-bottom: 0.55em;
+  border-bottom: 2px solid var(--brass);
+  color: var(--gold);
+  font: 400 var(--title) / 1.2 var(--serif);
+  text-wrap: balance;
+}
+.copy > * {
+  max-width: 46em;
+}
+.story {
+  min-height: calc(100svh - var(--menu));
+  border-top: 0;
+}
+.story figure img {
+  object-position: 24% 60%;
+}
+.logo {
+  display: block;
+  width: clamp(120px, 13vw, 250px);
+  margin: 0 auto 1.6em;
+}
+#thanks {
+  outline: none;
+}
+.onward {
+  padding-top: 1em;
+}
+form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.7em 2.2em;
+  margin-top: 1.9em;
+}
+.wide,
+fieldset,
+.send {
+  grid-column: 1 / -1;
+}
+b,
+legend {
+  display: block;
+  padding: 0;
+  font: 400 calc(var(--text) * 1.08) / 1.35 var(--serif);
+}
+input,
+textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.35em;
+  padding: 0.5em 0;
+  border: 0;
+  border-bottom: 1px solid var(--brass);
+  border-radius: 0;
+  background: none;
+  color: var(--cream);
+  font: var(--text) / 1.5 Lato, 'Gill Sans MT', Arial, sans-serif;
+  resize: vertical;
+}
+::placeholder {
+  color: #b9c2b8;
+  opacity: 1;
+}
+input:focus-visible,
+textarea:focus-visible {
+  outline: 0;
+  border-bottom-color: var(--gold);
+  box-shadow: 0 1px 0 var(--gold);
+}
+/* A browser's own filled-in answers keep the page's colors. */
+input:-webkit-autofill {
+  -webkit-text-fill-color: var(--cream);
+  box-shadow: 0 0 0 99px var(--green) inset;
+}
+fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6em;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+legend {
+  margin-bottom: 0.55em;
+}
+fieldset label {
+  position: relative;
+  cursor: pointer;
+}
+fieldset input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+fieldset span {
+  display: block;
+  padding: 0.55em 1em;
+  border: 1px solid rgb(211 193 148 / 0.6);
+  font-size: calc(var(--text) * 0.93);
+  line-height: 1.3;
+}
+fieldset label:hover span {
+  border-color: var(--gold);
+}
+fieldset :checked + span {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: var(--green);
+}
+fieldset :focus-visible + span {
+  outline: 2px solid var(--cream);
+  outline-offset: 2px;
+}
+.trap {
+  position: absolute;
+  left: -999em;
+}
+.send p {
+  margin-top: 1em;
+}
+.send a {
+  color: inherit;
+}
+button.go {
+  background: none;
+  cursor: pointer;
+}
+button.go:disabled {
+  opacity: 0.6;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 1000px) {
+  form {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 600px) {
+  .story figure {
+    aspect-ratio: 1;
+  }
+}

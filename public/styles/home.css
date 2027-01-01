@@ -221,9 +221,17 @@ footer cite {
   footer {
     padding-block: 34px 22px;
   }
+  footer nav {
+    flex-direction: column;
+  }
+}
+footer nav {
+  order: 1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2.4em;
 }
 .call {
-  order: 1;
   display: inline-flex;
   align-items: center;
   gap: 0.8em;
